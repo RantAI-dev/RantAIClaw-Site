@@ -33,6 +33,7 @@ export function useHeroCycle() {
   const [auto, setAuto] = useState(true)
   const [onScreen, setOnScreen] = useState(true)
   const [play, setPlay] = useState(0)
+  const [paused, setPaused] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const sunRef = useRef<HTMLDivElement>(null)
 
@@ -69,7 +70,7 @@ export function useHeroCycle() {
   }, [play, idx, reduce])
 
   useEffect(() => {
-    if (!auto || reduce || !onScreen) return
+    if (!auto || paused || reduce || !onScreen) return
     const t = setTimeout(
       () => {
         setAnimate(true)
@@ -80,7 +81,7 @@ export function useHeroCycle() {
       play === 0 ? HOLD_MS : HOLD_MS + 2100
     )
     return () => clearTimeout(t)
-  }, [auto, reduce, onScreen, idx, play])
+  }, [auto, paused, reduce, onScreen, idx, play])
 
   // The sun sinks as the page scrolls (one CSS variable, no re-render).
   useEffect(() => {
@@ -113,7 +114,7 @@ export function useHeroCycle() {
     setPlay((p) => p + 1)
   }
 
-  return { reduce, idx, skin: SKINS[idx], shown, typing, animate, pick, sectionRef, sunRef, onScreen }
+  return { reduce, idx, skin: SKINS[idx], shown, typing, animate, pick, sectionRef, sunRef, onScreen, paused, setPaused, play }
 }
 
 /** The dusk sky: gradient, the sinking sun, grain, the fade into the night, and the bar's dark marker. */
@@ -233,12 +234,11 @@ export function Dock({ idx, pick, className, labels = false }: { idx: number; pi
 }
 
 /** Review aid on the four hero pages only: flip between the hero layouts. Removed after the owner picks. */
-export function HeroSwitcher({ current }: { current: "current" | "a" | "b" | "c" }) {
+export function HeroSwitcher({ current }: { current: "current" | "a" | "b" }) {
   const items = [
     { id: "current", label: "Current", href: "/" },
     { id: "a", label: "A", href: "/hero-a/" },
     { id: "b", label: "B", href: "/hero-b/" },
-    { id: "c", label: "C", href: "/hero-c/" },
   ] as const
   return (
     <nav aria-label="Hero layouts (review)" className="fixed bottom-3 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-[#1b1411]/90 p-1 text-[12px] text-cream/70 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.7)] backdrop-blur-md">
