@@ -29,6 +29,23 @@
   --color-sky: #5cb6f9; /* the logo's own blue, used sparingly */
 }
 
+/* Lato for the Slack look-alike only: declared here, fetched by the browser only
+   when the Slack skin is on screen (nothing preloads it). OFL-1.1, latin subset. */
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/lato-latin-700.woff2") format("woff2");
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

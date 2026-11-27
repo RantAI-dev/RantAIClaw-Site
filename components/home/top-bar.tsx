@@ -4,7 +4,7 @@ import { useEffect, useId, useRef } from "react"
 import { Menu, X } from "lucide-react"
 
 import { LINKS, NAV_ANCHORS } from "@/lib/site"
-import { ClawMark } from "@/components/home/shared"
+import { ClawMark, Tip } from "@/components/home/shared"
 
 /**
  * The family top bar: rantai-page `components/layout/navbar.tsx`, 1:1 in
@@ -39,13 +39,11 @@ function LanguageSwitch({ size = "sm", className = "" }: { size?: "sm" | "lg"; c
       <span aria-current="true" className={`rounded-full font-medium ${pad} bg-[var(--bar-fg)] text-[var(--bar-bg)]`}>
         EN
       </span>
-      <span
-        aria-disabled="true"
-        title="Bahasa Indonesia is coming soon"
-        className={`rounded-full font-medium ${pad} cursor-default text-[var(--bar-fg)]/40`}
-      >
-        ID
-      </span>
+      <Tip label="Bahasa Indonesia is coming soon" className="[&_[role=tooltip]]:top-full [&_[role=tooltip]]:bottom-auto [&_[role=tooltip]]:mt-2 [&_[role=tooltip]]:mb-0">
+        <span aria-disabled="true" className={`rounded-full font-medium ${pad} cursor-default text-[var(--bar-fg)]/55`}>
+          ID
+        </span>
+      </Tip>
     </div>
   )
 }

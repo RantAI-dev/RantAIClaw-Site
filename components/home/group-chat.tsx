@@ -1,200 +1,179 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Bot, RotateCcw, ShieldAlert, ShieldX, Users } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { RotateCcw } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { si_telegram } from "@/lib/brand-paths"
 import { useReducedMotion, useSeen } from "@/lib/hooks"
-import { BrandGlyph } from "@/components/home/shared"
+import { TelegramWindow, TgAvatar, TgBubble, TgServicePill, type ChatLine } from "@/components/home/chat-skins"
 
 /**
- * S2's demo: one group chat, two people, one agent. A guest asks for a
- * shell command and is refused outright; the owner asks and gets an
- * approval prompt, which the visitor answers. It follows the README's
- * "Caller identity" and "Hygiene at the gate": guests have a hard ceiling
- * that is never escalated, owners approve, and a deny cancels the turn.
+ * S2's demo: a Telegram group in Telegram's own look. A guest asks for a
+ * shell command and is refused; the owner asks, and the bot posts the
+ * approval request the product really sends (src/channels/approval_relay.rs,
+ * `format_tool_approval_message`). RantAI Claw's Telegram channel has no
+ * inline-keyboard buttons for this: approval is a text reply, so the visitor
+ * answers by sending `/approve shell` or `/deny shell`, and the bot answers
+ * with the product's own acknowledgement (`resolve_tool`).
  *
- * Lines 1–4 are in the HTML, so without JavaScript the story still reads;
- * with it they arrive one by one once the window is on screen.
+ * The opening is in the HTML, so without JavaScript the story still reads;
+ * with it, the lines arrive one by one once the window is on screen.
  */
 
-type Msg =
-  | { kind: "text"; who: "dana" | "you" | "atlas"; text: string; time: string; tag?: { icon: "guest" | "ok"; text: string } }
-  | { kind: "approval"; time: string }
+const code = (t: string) => <code className="font-mono text-[0.92em]">{t}</code>
 
-const OPENING: Msg[] = [
-  { kind: "text", who: "dana", text: "@atlas restart the api server", time: "20:14" },
+const DANA = { text: "D", from: "#82b1ff", to: "#665fff" }
+const ATLAS = { text: "A", from: "#ffcd6a", to: "#ffa85c" }
+
+const OPENING: ChatLine[] = [
+  { side: "in", name: "Dana", nameColor: "#8544d6", avatar: DANA, body: "@atlas restart the api server", time: "20:14" },
+  { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: "Only an owner can run that, Dana. I left it alone.", time: "20:14" },
+  { side: "out", body: "@atlas go ahead, restart it", time: "20:16" },
   {
-    kind: "text",
-    who: "atlas",
-    text: "Only an owner can run that, Dana. I left it alone.",
-    time: "20:14",
-    tag: { icon: "guest", text: "Guest · shell refused" },
+    side: "in",
+    name: "Atlas",
+    nameColor: "#ce671b",
+    avatar: ATLAS,
+    time: "20:16",
+    body: (
+      <>
+        🔧 The agent wants to run the {code("shell")} tool — {code("systemctl restart api")}.
+        <br />
+        Request {code("4c1b7e")}.
+        <br />
+        Reply with one of:
+        <br />• {code("/approve shell")} — allow this call
+        <br />• {code("/approve 4c1b7e")} — answer this exact request
+        <br />• {code("/deny shell")} — reject it
+        <br />
+        No deadline — this waits until it is answered.
+      </>
+    ),
   },
-  { kind: "text", who: "you", text: "@atlas go ahead, restart it", time: "20:16" },
-  { kind: "approval", time: "20:16" },
 ]
 
-const PEOPLE = {
-  dana: { name: "Dana", color: "#7b6cd9", role: "guest" },
-  you: { name: "You", color: "#2f8f6b", role: "owner" },
-  atlas: { name: "Atlas", color: "#c2410c", role: "agent" },
-} as const
+type Answer = "approve" | "deny"
 
-function Line({ m, onAnswer, answered, fresh }: { m: Msg; onAnswer: (a: "approve" | "deny") => void; answered: boolean; fresh: boolean }) {
-  if (m.kind === "approval") {
-    return (
-      <li className={cn("flex gap-3", fresh && "cl-msg-in")}>
-        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full text-white" style={{ background: PEOPLE.atlas.color }}>
-          <Bot className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-[#ffb48a]">
-            Atlas <span className="ml-1 text-[11px] font-normal text-cream/55">{m.time}</span>
-          </p>
-          <div className="mt-1 max-w-[22rem] rounded-2xl rounded-tl-md bg-panel-3 p-3">
-            <p className="flex items-center gap-2 text-[13px] font-medium text-[#ffcf9e]">
-              <ShieldAlert aria-hidden="true" className="size-4" />
-              Needs your approval
-            </p>
-            <p className="mt-2 rounded-lg bg-night/70 px-2.5 py-2 font-mono text-[12.5px] break-all text-cream/90">systemctl restart api</p>
-            <p className="mt-2 text-[12px] text-cream/65">High risk · reply /approve or /deny</p>
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                disabled={answered}
-                onClick={() => onAnswer("approve")}
-                className="h-10 flex-1 rounded-full bg-ember-deep text-[13px] font-medium text-white transition-[background-color,transform,opacity] duration-200 hover:bg-ember-deeper active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                disabled={answered}
-                onClick={() => onAnswer("deny")}
-                className="h-10 flex-1 rounded-full border border-cream/15 text-[13px] font-medium text-cream transition-[background-color,border-color,transform,opacity] duration-200 hover:border-cream/30 hover:bg-cream/[0.06] active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
-              >
-                Deny
-              </button>
-            </div>
-          </div>
-        </div>
-      </li>
-    )
-  }
-  const p = PEOPLE[m.who]
-  return (
-    <li className={cn("flex gap-3", fresh && "cl-msg-in")}>
-      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-semibold text-white" style={{ background: p.color }}>
-        {m.who === "atlas" ? <Bot className="size-4" /> : p.name[0]}
-      </span>
-      <div className="min-w-0">
-        <p className="text-[13px] font-semibold" style={{ color: m.who === "atlas" ? "#ffb48a" : "#f7efe8" }}>
-          {p.name}
-          {m.who !== "atlas" && (
-            <span className={cn("ml-1.5 rounded px-1.5 py-px text-[10px] font-medium", p.role === "owner" ? "bg-[#2f8f6b]/25 text-[#8fe0bd]" : "bg-cream/10 text-cream/55")}>
-              {p.role}
-            </span>
-          )}
-          <span className="ml-1.5 text-[11px] font-normal text-cream/55">{m.time}</span>
-        </p>
-        <p className="mt-0.5 text-[14px] leading-snug text-cream/90">{m.text}</p>
-        {m.tag && (
-          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-cream/[0.06] px-2 py-1 text-[12px] text-cream/55">
-            {m.tag.icon === "guest" ? <ShieldX aria-hidden="true" className="size-3.5" /> : null}
-            {m.tag.text}
-          </p>
-        )}
-      </div>
-    </li>
-  )
+const REPLIES: Record<Answer, ChatLine[]> = {
+  approve: [
+    { side: "out", body: "/approve shell", time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: <>✅ Approved {code("shell")} for one call only — the agent will run it now.</>, time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: "Done. The api service restarted and is answering again.", time: "20:17" },
+  ],
+  deny: [
+    { side: "out", body: "/deny shell", time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: <>🚫 Denied {code("shell")}. The tool call will fail.</>, time: "20:17" },
+  ],
+}
+
+/** Mark the last bubble of each run, where Telegram shows the avatar and tail. */
+function withRuns(lines: ChatLine[]): ChatLine[] {
+  return lines.map((l, i) => {
+    const next = lines[i + 1]
+    const sameNext = next && next.side === l.side && next.name === l.name
+    return { ...l, last: !sameNext }
+  })
 }
 
 export function GroupChat() {
   const reduce = useReducedMotion()
   const { ref, seen } = useSeen<HTMLDivElement>(0.35)
-  const [count, setCount] = useState(OPENING.length) // SSR: the whole opening
+  const [count, setCount] = useState(OPENING.length)
   const [started, setStarted] = useState(false)
-  const [answer, setAnswer] = useState<null | "approve" | "deny">(null)
-  const [reply, setReply] = useState(false)
+  const [answer, setAnswer] = useState<Answer | null>(null)
+  const [draft, setDraft] = useState("")
+  const [sent, setSent] = useState(0) // how many reply lines are shown
   const [run, setRun] = useState(0)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
-  // Play the opening in once the window is on screen.
+  const clear = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
+
   useEffect(() => {
     if (!seen || reduce) return
     setStarted(true)
     setCount(0)
-    const timers = OPENING.map((_, i) => setTimeout(() => setCount(i + 1), 300 + i * 1100))
-    return () => timers.forEach(clearTimeout)
+    const t = OPENING.map((_, i) => setTimeout(() => setCount(i + 1), 300 + i * 1100))
+    return () => t.forEach(clearTimeout)
   }, [seen, reduce, run])
 
-  useEffect(() => {
-    if (!answer) return
+  useEffect(() => clear, [])
+
+  const respond = (a: Answer) => {
+    if (answer) return
+    clear()
+    setAnswer(a)
+    const text = REPLIES[a][0].body as string
     if (reduce) {
-      setReply(true)
+      setSent(REPLIES[a].length)
       return
     }
-    const t = setTimeout(() => setReply(true), 900)
-    return () => clearTimeout(t)
-  }, [answer, reduce])
-
-  const msgs: Msg[] = OPENING.slice(0, count)
-  if (answer) msgs.push({ kind: "text", who: "you", text: answer === "approve" ? "/approve" : "/deny", time: "20:16" })
-  if (answer && reply)
-    msgs.push(
-      answer === "approve"
-        ? { kind: "text", who: "atlas", text: "Done. The api service restarted and is answering again.", time: "20:16" }
-        : { kind: "text", who: "atlas", text: "Cancelled. Nothing ran, and I won't try another way.", time: "20:16" }
-    )
-  const waiting = count < OPENING.length && started && !reduce
-  const nextIsAgent = waiting && (count === 1 || count === 3)
+    // Type the command into Telegram's composer, send it, then the bot answers.
+    for (let i = 1; i <= text.length; i++) timers.current.push(setTimeout(() => setDraft(text.slice(0, i)), i * 45))
+    const typedAt = text.length * 45 + 250
+    timers.current.push(setTimeout(() => { setDraft(""); setSent(1) }, typedAt))
+    REPLIES[a].slice(1).forEach((_, i) => timers.current.push(setTimeout(() => setSent(i + 2), typedAt + 900 + i * 1000)))
+  }
 
   const replay = () => {
+    clear()
     setAnswer(null)
-    setReply(false)
+    setSent(0)
+    setDraft("")
     setRun((r) => r + 1)
   }
 
+  const lines = withRuns([...OPENING.slice(0, count), ...(answer ? REPLIES[answer].slice(0, sent) : [])])
+  const botTyping = started && !reduce && ((count < OPENING.length && (count === 1 || count === 3)) || (answer !== null && sent > 0 && sent < REPLIES[answer].length))
+  const ready = count >= OPENING.length
+
   return (
-    <div ref={ref} className="flex h-[520px] flex-col overflow-hidden rounded-[24px] bg-panel">
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-cream/[0.06] px-4">
-        <span aria-hidden="true" className="grid size-8 place-items-center rounded-[28%] bg-[#26A5E4] text-white">
-          <BrandGlyph path={si_telegram} className="size-[18px]" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold text-cream">ops-team</p>
-          <p className="flex items-center gap-1 truncate text-[12px] text-cream/55">
-            <Users aria-hidden="true" className="size-3" /> Telegram group · 3 members
-          </p>
-        </div>
-        {answer && reply && (
+    <div ref={ref}>
+      <div className="overflow-hidden rounded-[22px] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)]">
+        <TelegramWindow
+          className="h-[540px] sm:h-[560px]"
+          title="ops-team"
+          subtitle="3 members"
+          typing={botTyping ? "Atlas is typing…" : null}
+          avatar={<TgAvatar text="O" from="#72d5fd" to="#2a9ef1" size={40} />}
+          draft={draft || undefined}
+        >
+          <ol aria-live="polite" className="flex min-h-0 flex-1 flex-col justify-end gap-1 overflow-hidden px-2.5 pt-3 pb-2">
+            <TgServicePill>Today</TgServicePill>
+            {lines.map((l, i) => (
+              <TgBubble key={`${run}-${i}`} line={l} group fresh={started} />
+            ))}
+          </ol>
+        </TelegramWindow>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2 max-lg:justify-center">
+        <span className="text-[13px] text-cream/60">Reply as the owner:</span>
+        {(["approve", "deny"] as const).map((a) => (
+          <button
+            key={a}
+            type="button"
+            disabled={!ready || !!answer}
+            onClick={() => respond(a)}
+            className={cn(
+              "inline-flex h-10 items-center rounded-full px-4 font-mono text-[13px] transition-[background-color,border-color,transform,opacity] duration-200 active:scale-[0.97] disabled:cursor-default disabled:opacity-45",
+              a === "approve" ? "bg-ember-deep text-white hover:bg-ember-deeper" : "border border-cream/20 text-cream hover:border-cream/35 hover:bg-cream/[0.06]"
+            )}
+          >
+            /{a} shell
+          </button>
+        ))}
+        {answer && sent >= REPLIES[answer].length && (
           <button
             type="button"
             onClick={replay}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-cream/70 transition-[background-color,color] duration-200 hover:bg-cream/[0.07] hover:text-cream"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] text-cream/75 transition-[background-color,color] duration-200 hover:bg-cream/[0.07] hover:text-cream"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             Replay
           </button>
         )}
-      </div>
-      <ol aria-live="polite" className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-hidden px-4 pt-6 pb-5">
-        {msgs.map((m, i) => (
-          <Line key={`${run}-${i}`} m={m} answered={!!answer} onAnswer={setAnswer} fresh={started} />
-        ))}
-        {nextIsAgent && (
-          <li aria-hidden="true" className="flex items-center gap-3 pl-11">
-            <span className="cl-typing inline-flex gap-1">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="size-1.5 rounded-full bg-cream/40" />
-              ))}
-            </span>
-          </li>
-        )}
-      </ol>
-      <div aria-hidden="true" className="px-3 pb-3">
-        <span className="flex h-10 items-center rounded-full bg-cream/[0.05] px-4 text-[13px] text-cream/55">Message ops-team</span>
       </div>
     </div>
   )

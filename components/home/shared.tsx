@@ -130,25 +130,80 @@ export function PillLink({
   )
 }
 
-/** Small "Illustration" note under a mock (DESIGN.md §6). */
-export function IllustrationNote({ children = "Illustration", className }: { children?: React.ReactNode; className?: string }) {
+/** A small caption under a mock. */
+export function Note({ children, className }: { children: React.ReactNode; className?: string }) {
   return <p className={cn("text-[12px] text-cream/55", className)}>{children}</p>
 }
 
 /**
- * A long command that wraps at its slashes instead of mid-word, so it never
- * scrolls sideways (DESIGN.md §7). Copying still copies the plain text.
+ * The site's own tooltip (no native `title` tooltips on the page): shown on
+ * hover and on keyboard focus of the wrapped control, after a short delay.
  */
-export function WrapCommand({ text }: { text: string }) {
-  const parts = text.split(/(?<=\/)/)
+export function Tip({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("group/tip relative inline-flex", className)}>
+      {children}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 translate-y-1 rounded-lg bg-[#2a211d] px-2.5 py-1.5 text-[12px] leading-none font-medium whitespace-nowrap text-cream opacity-0 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)] transition-[opacity,translate] delay-0 duration-150 ease-out group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-[:focus-visible]/tip:translate-y-0 group-has-[:focus-visible]/tip:opacity-100"
+      >
+        {label}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * A shell command, coloured by token with a tiny hand-written tokenizer (no
+ * highlighter library): the command, its subcommand, flags, URLs and quoted
+ * strings, and the pipe. It wraps only at spaces and after a "/", never at a
+ * hyphen or inside a word, so nothing scrolls sideways (DESIGN.md §7).
+ * Copying still copies the plain text: the colours are spans, the breaks <wbr>.
+ */
+export const CMD_COLORS = {
+  command: "#ffd59e",
+  sub: "#ffb48a",
+  flag: "#9ecbff",
+  string: "#a8e3b4",
+  pipe: "rgb(247 239 232 / 0.55)",
+  text: "#f7efe8",
+}
+
+export function Cmd({ text }: { text: string }) {
+  const words = text.split(" ")
+  let expectCommand = true
+  let afterBinary = false
   return (
     <>
-      {parts.map((part, i) => (
-        <span key={i}>
-          {part}
-          {i < parts.length - 1 && <wbr />}
-        </span>
-      ))}
+      {words.map((w, i) => {
+        let color = CMD_COLORS.text
+        if (w === "|") {
+          color = CMD_COLORS.pipe
+          expectCommand = true
+        } else if (expectCommand) {
+          color = CMD_COLORS.command
+          expectCommand = false
+          afterBinary = w === "rantaiclaw"
+        } else if (afterBinary && /^[a-z]/.test(w)) {
+          color = CMD_COLORS.sub
+          afterBinary = false
+        } else if (w.startsWith("-")) color = CMD_COLORS.flag
+        else if (/^(https?:|["'])/.test(w) || w.includes("/")) color = CMD_COLORS.string
+        const parts = w.split(/(?<=\/)/)
+        return (
+          <span key={i}>
+            {i > 0 && " "}
+            <span style={{ color }}>
+              {parts.map((p, j) => (
+                <span key={j} className="whitespace-nowrap">
+                  {p}
+                  {j < parts.length - 1 && <wbr />}
+                </span>
+              ))}
+            </span>
+          </span>
+        )
+      })}
     </>
   )
 }

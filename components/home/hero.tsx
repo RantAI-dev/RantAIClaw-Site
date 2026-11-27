@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { useReducedMotion } from "@/lib/hooks"
 import { LINKS } from "@/lib/site"
-import { PillLink } from "@/components/home/shared"
-import { ChatCard, ChannelTile } from "@/components/home/chat-card"
+import { PillLink, Tip } from "@/components/home/shared"
+import { AppIcon } from "@/components/home/app-icon"
+import { ChatScreen } from "@/components/home/chat-skins"
 import { SKINS } from "@/components/home/channel-skins"
 
 const HOLD_MS = 4200 // how long a finished conversation stays before the next app
@@ -148,7 +149,7 @@ export function Hero() {
                   WhatsApp
                 </span>
                 <span key={skin.id} className={cn("absolute inset-0 flex items-center justify-center gap-[0.18em] whitespace-nowrap lg:justify-start", animate && "cl-word-in")}>
-                  <ChannelTile skin={skin} className="size-[0.82em]" />
+                  <AppIcon app={skin.id} className="size-[0.82em] shadow-[0_4px_14px_-6px_rgb(60_20_0/0.45)]" />
                   <span className="underline decoration-ember-deep/70 decoration-dotted decoration-[0.06em] underline-offset-[0.14em]">{skin.name}</span>
                 </span>
               </span>
@@ -168,35 +169,42 @@ export function Hero() {
               Read the docs
             </PillLink>
           </div>
-          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-ink/70 lg:justify-start">
-            <li>Free and open source (AGPL-3.0)</li>
-            <li aria-hidden="true">·</li>
-            <li>Runs on your machine or server</li>
-            <li aria-hidden="true" className="max-sm:hidden">
-              ·
-            </li>
-            <li className="max-sm:hidden">Linux, macOS, Windows</li>
-          </ul>
+          {/* One line at every width: the phone, tablet and desktop versions never wrap, so a "·" never ends a line. */}
+          <p className="mt-6 text-[13px] whitespace-nowrap text-ink/75">
+            <span className="sm:hidden">Free · Open source · Runs on your machine</span>
+            <span className="max-sm:hidden xl:hidden">Free, open source (AGPL-3.0) · Runs on your machine or server</span>
+            <span className="max-xl:hidden">Free and open source (AGPL-3.0) · Runs on your machine or server · Linux, macOS, Windows</span>
+          </p>
         </div>
 
         <div className="mx-auto w-full max-w-[400px] lg:mx-0">
-          <ChatCard skin={skin} shown={shown} typing={typing} animate={animate} className="h-[360px] sm:h-[420px] lg:h-[460px]" />
+          <div className="overflow-hidden rounded-[22px] shadow-[0_30px_80px_-30px_rgb(40_10_0/0.6)]">
+            <ChatScreen
+              key={skin.id}
+              app={skin.id}
+              lines={skin.lines.slice(0, shown)}
+              typing={typing}
+              fresh={animate}
+              className="h-[400px] sm:h-[440px] lg:h-[480px]"
+            />
+          </div>
           <div className="mx-auto mt-4 flex w-fit items-center justify-center gap-1 rounded-[20px] bg-ink/75 p-1 backdrop-blur-md" role="group" aria-label="Show the agent in another chat app">
             {SKINS.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => pick(i)}
-                aria-pressed={i === idx}
-                aria-label={s.name}
-                title={s.name}
-                className="group grid size-11 place-items-center rounded-2xl transition-[background-color,transform] duration-200 ease-out hover:bg-white/10 active:scale-95 aria-pressed:bg-white/[0.14]"
-              >
-                <ChannelTile
-                  skin={s}
-                  className="size-7 opacity-55 grayscale-[35%] transition-[opacity,filter,transform] duration-200 group-hover:opacity-100 group-hover:grayscale-0 group-aria-pressed:scale-110 group-aria-pressed:opacity-100 group-aria-pressed:grayscale-0"
-                />
-              </button>
+              <Tip key={s.id} label={s.name}>
+                <button
+                  type="button"
+                  onClick={() => pick(i)}
+                  aria-pressed={i === idx}
+                  aria-label={s.name}
+                  className="group grid size-11 place-items-center rounded-2xl transition-transform duration-200 ease-out active:scale-95"
+                >
+                  {/* Full colour always; the selected app is lifted and ringed. */}
+                  <AppIcon
+                    app={s.id}
+                    className="size-8 ring-0 ring-white/90 ring-offset-2 ring-offset-[#2a1a12] transition-[transform,box-shadow] duration-200 ease-out group-hover:-translate-y-0.5 group-aria-pressed:-translate-y-1 group-aria-pressed:ring-2"
+                  />
+                </button>
+              </Tip>
             ))}
           </div>
         </div>
