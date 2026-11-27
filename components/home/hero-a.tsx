@@ -205,7 +205,7 @@ export function HeroA() {
         <Reassure wide="lg" />
 
         {/* The stage. */}
-        <div className="relative mt-12 w-full overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(40_10_0/0.75)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-16 lg:aspect-[16/10] lg:max-w-[1120px]">
+        <div className="relative mt-12 w-full overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(40_10_0/0.75)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-16 lg:aspect-[4/3] lg:max-w-[1120px] xl:aspect-[16/10]">
           <DuskArt />
           <div aria-hidden="true" className="cl-grain pointer-events-none absolute inset-0" />
 
@@ -223,7 +223,7 @@ export function HeroA() {
             <div
               key={front === "console" ? "console" : `${skin.id}-${play}`}
               className={cn(
-                "cl-win-open absolute top-[7%] left-[7%] flex h-[72%] w-[56%] flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7),0_0_0_1px_rgb(0_0_0/0.25)]",
+                "cl-win-open absolute top-[5%] left-[5%] flex h-[76%] w-[54%] flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7),0_0_0_1px_rgb(0_0_0/0.25)]",
                 front === "terminal" ? "z-10" : "z-20"
               )}
             >
@@ -237,14 +237,22 @@ export function HeroA() {
               ) : (
                 <>
                   <TitleBar title={skin.name} />
-                  <ChatScreen app={skin.id} lines={skin.lines.slice(0, shown)} typing={typing} fresh={animate} className="min-h-0 flex-1" />
+                  <ChatScreen
+                    app={skin.id}
+                    lines={skin.lines.slice(0, shown)}
+                    typing={typing}
+                    fresh={animate}
+                    className="min-h-0 flex-1"
+                    // On the stage the conversation reads from the top and stops short of the terminal on the right.
+                    listClass="justify-start pr-[11%]"
+                  />
                 </>
               )}
             </div>
 
             <div
               className={cn(
-                "absolute right-[6%] bottom-[17%] flex h-[42%] w-[44%] flex-col overflow-hidden rounded-[12px] bg-[#1c1c1c] shadow-[0_30px_70px_-20px_rgb(20_5_0/0.75),0_0_0_1px_rgb(255_255_255/0.08)] transition-[transform] duration-300 ease-out",
+                "absolute top-[32%] right-[5%] flex h-[46%] w-[40%] flex-col overflow-hidden rounded-[12px] bg-[#1c1c1c] shadow-[0_30px_70px_-20px_rgb(20_5_0/0.75),0_0_0_1px_rgb(255_255_255/0.08)] transition-[transform] duration-300 ease-out",
                 front === "terminal" ? "z-30 scale-[1.04]" : "z-20"
               )}
               role="img"

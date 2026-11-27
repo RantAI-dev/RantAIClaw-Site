@@ -423,8 +423,11 @@ export function ChatScreen({
   fresh,
   className,
   theme = "dark",
+  listClass,
 }: {
   theme?: Theme
+  /** Extra classes for the message list, e.g. to anchor it to the top on a stage. */
+  listClass?: string
   app: SkinId
   lines: ChatLine[]
   typing: boolean
@@ -432,7 +435,7 @@ export function ChatScreen({
   className?: string
 }) {
   const list = (children: React.ReactNode, cls = "") => (
-    <ol className={cn("flex min-h-0 flex-1 flex-col justify-end gap-1.5 overflow-hidden pt-3 pb-2", cls)}>{children}</ol>
+    <ol className={cn("flex min-h-0 flex-1 flex-col justify-end gap-1.5 overflow-hidden pt-3 pb-2", cls, listClass)}>{children}</ol>
   )
 
   if (app === "telegram") {
