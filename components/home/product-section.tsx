@@ -4,10 +4,11 @@ import { useRef, useState, type KeyboardEvent } from "react"
 import { Globe, Puzzle, SquareTerminal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { withBase } from "@/lib/path"
 import { useSeen } from "@/lib/hooks"
 import { SectionHead } from "@/components/home/shared"
 import { TuiDemo } from "@/components/home/tui-demo"
+import { ConsoleDemo } from "@/components/home/console-demo"
+import { SkillsDemo } from "@/components/home/skills-demo"
 
 /**
  * S3 — the product itself. One large window with three views: the terminal
@@ -27,7 +28,7 @@ const TABS = [
     id: "console",
     label: "Web console",
     icon: Globe,
-    caption: "The optional web console: chats, channels, providers, schedules and memory in one place.",
+    caption: "The optional web console: chat, channels, providers, schedules, skills and memory in one place.",
   },
   {
     id: "skills",
@@ -37,36 +38,6 @@ const TABS = [
   },
 ] as const
 type TabId = (typeof TABS)[number]["id"]
-
-function Shot({ base, alt, phoneAlt }: { base: "webui" | "clawhub"; alt: string; phoneAlt: string }) {
-  return (
-    <>
-      <picture className="max-sm:hidden">
-        <source media="(min-width: 1100px)" srcSet={withBase(`/home/v2/${base}-1456.webp`)} />
-        {/* eslint-disable-next-line @next/next/no-img-element -- static export, no optimizer */}
-        <img
-          src={withBase(`/home/v2/${base}-960.webp`)}
-          alt={alt}
-          width={1456}
-          height={base === "webui" ? 906 : 850}
-          loading="lazy"
-          decoding="async"
-          className="block size-full object-cover object-top"
-        />
-      </picture>
-      {/* eslint-disable-next-line @next/next/no-img-element -- static export, no optimizer */}
-      <img
-        src={withBase(`/home/v2/${base}-phone.webp`)}
-        alt={phoneAlt}
-        width={720}
-        height={base === "webui" ? 1080 : 687}
-        loading="lazy"
-        decoding="async"
-        className="block size-full object-cover object-top sm:hidden"
-      />
-    </>
-  )
-}
 
 export function ProductSection() {
   const [active, setActive] = useState<TabId>("terminal")
@@ -137,28 +108,10 @@ export function ProductSection() {
           aria-labelledby={`product-tab-${tab.id}`}
           className="mx-auto mt-6 max-w-[1080px] overflow-hidden rounded-[20px] bg-panel shadow-[0_40px_120px_-40px_rgb(0_0_0/0.8)] sm:rounded-[24px]"
         >
-          <div
-            className={cn(
-              "relative w-full",
-              active === "terminal" ? "h-[460px] sm:h-[500px] lg:h-auto lg:aspect-[1456/780]" : "aspect-[580/1080] sm:aspect-[1456/906]",
-              active === "skills" && "aspect-[720/687] sm:aspect-[1456/850]"
-            )}
-          >
+          <div className={cn("relative w-full", active === "terminal" ? "h-[480px] sm:h-[520px] lg:h-auto lg:aspect-[1456/860]" : "sm:aspect-[1456/906]")}>
             {active === "terminal" && <TuiDemo active={visible} />}
-            {active === "console" && (
-              <Shot
-                base="webui"
-                alt="The RantAI Claw web console: navigation for chat, channels, providers, schedules, skills, knowledge bases and memory; a new chat; and the session's runtime, channels and active skills."
-                phoneAlt="The RantAI Claw web console's menu: chat, status, channels, MCP servers, providers, tools and autonomy, schedules, ClawHub skills, knowledge bases, memory, persona and configuration."
-              />
-            )}
-            {active === "skills" && (
-              <Shot
-                base="clawhub"
-                alt="ClawHub, the public skill registry, listing popular skills with stars and downloads."
-                phoneAlt="ClawHub's list of popular skills, each with a short description."
-              />
-            )}
+            {active === "console" && <ConsoleDemo active={visible} />}
+            {active === "skills" && <SkillsDemo active={visible} />}
           </div>
         </div>
         <p className="mx-auto mt-5 max-w-[40rem] text-center text-[14px] leading-relaxed text-cream/55">{tab.caption}</p>
