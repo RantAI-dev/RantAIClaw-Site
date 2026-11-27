@@ -313,19 +313,6 @@ footer [data-reveal="letter"][data-armed]:not([data-shown]) {
   }
 }
 
-/* Hero B's deck: a fan on wide screens, a vertical stack on phones. The
-   transform sits on the card's wrapper, so the card keeps its own layout. */
-[data-slot] {
-  transform: translateY(var(--sy)) scale(var(--ss));
-  transform-origin: 50% 0%;
-}
-@media (min-width: 1024px) {
-  [data-slot] {
-    transform: translateX(var(--fx)) rotate(var(--fr)) scale(var(--fs));
-    transform-origin: 50% 120%;
-  }
-}
-
 /* Hero A: a window opening from the dock, macOS-like. */
 @keyframes cl-win-open {
   from {

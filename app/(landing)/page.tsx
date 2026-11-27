@@ -1,7 +1,6 @@
-import { Hero } from "@/components/home/hero"
+import { HeroA } from "@/components/home/hero-a"
 import { FAQ } from "@/components/home/faq-section"
 import { PageRest } from "@/components/home/page-rest"
-import { HeroSwitcher } from "@/components/home/hero-kit"
 
 const jsonLd = [
   {
@@ -31,10 +30,8 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero />
+      <HeroA />
       <PageRest />
-      {/* Review aid while the owner compares hero layouts; remove after. */}
-      <HeroSwitcher current="current" />
     </>
   )
 }

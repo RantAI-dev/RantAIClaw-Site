@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 import { cn } from "@/lib/utils"
 import { useReducedMotion } from "@/lib/hooks"
@@ -130,6 +130,42 @@ export function Sky({ sunRef, sunClass, navDarkFrom = "68%" }: { sunRef: React.R
   )
 }
 
+/**
+ * The app's icon and name after "to", at a normal word space. Its box
+ * animates to each new name's width, so the centred line re-centres smoothly
+ * instead of reserving room for the widest name. Before JavaScript runs it is
+ * plain inline content.
+ */
+function AppName({ skin, animate }: { skin: HeroSkin; animate: boolean }) {
+  const innerRef = useRef<HTMLSpanElement>(null)
+  const [w, setW] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const el = innerRef.current
+    if (!el) return
+    const measure = () => setW(el.getBoundingClientRect().width)
+    measure()
+    document.fonts?.ready.then(measure).catch(() => {})
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [skin.id])
+  return (
+    <span
+      className="relative inline-flex h-[1.05em] items-center transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+      style={w == null ? undefined : { width: w }}
+    >
+      <span
+        ref={innerRef}
+        key={skin.id}
+        className={cn("flex items-center gap-[0.18em] whitespace-nowrap", w != null && "absolute inset-y-0 left-0", animate && "cl-word-in")}
+      >
+        <AppIcon app={skin.id} className="size-[0.82em] shadow-[0_4px_14px_-6px_rgb(60_20_0/0.45)]" />
+        <span className="underline decoration-ember-deep/70 decoration-dotted decoration-[0.06em] underline-offset-[0.14em]">{skin.name}</span>
+      </span>
+    </span>
+  )
+}
+
 /** "Lightweight AI agents / Speaks to ‹app›", the app name turning with the cycle. */
 export function Headline({ skin, animate, align = "responsive", size = "lg" }: { skin: HeroSkin; animate: boolean; align?: "responsive" | "center"; size?: "lg" | "xl" }) {
   const justify = align === "center" ? "justify-center" : "justify-center lg:justify-start"
@@ -148,17 +184,9 @@ export function Headline({ skin, animate, align = "responsive", size = "lg" }: {
         )}
       >
         <span>Speaks to</span>
-        <span className="relative inline-flex items-center">
-          {/* The widest name holds the space, so nothing shifts as names change. */}
-          <span className="invisible inline-flex items-center gap-[0.18em]">
-            <span className="size-[0.82em]" />
-            WhatsApp
-          </span>
-          <span key={skin.id} className={cn("absolute inset-0 flex items-center gap-[0.18em] whitespace-nowrap", justify, animate && "cl-word-in")}>
-            <AppIcon app={skin.id} className="size-[0.82em] shadow-[0_4px_14px_-6px_rgb(60_20_0/0.45)]" />
-            <span className="underline decoration-ember-deep/70 decoration-dotted decoration-[0.06em] underline-offset-[0.14em]">{skin.name}</span>
-          </span>
-        </span>
+        {/* Below 768 px the app always starts its own line, so the headline keeps two lines for every name. */}
+        <span aria-hidden="true" className="basis-full md:hidden" />
+        <AppName skin={skin} animate={animate} />
       </span>
     </h1>
   )
@@ -230,29 +258,5 @@ export function Dock({ idx, pick, className, labels = false }: { idx: number; pi
         )
       })}
     </div>
-  )
-}
-
-/** Review aid on the four hero pages only: flip between the hero layouts. Removed after the owner picks. */
-export function HeroSwitcher({ current }: { current: "current" | "a" | "b" }) {
-  const items = [
-    { id: "current", label: "Current", href: "/" },
-    { id: "a", label: "A", href: "/hero-a/" },
-    { id: "b", label: "B", href: "/hero-b/" },
-  ] as const
-  return (
-    <nav aria-label="Hero layouts (review)" className="fixed bottom-3 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-[#1b1411]/90 p-1 text-[12px] text-cream/70 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.7)] backdrop-blur-md">
-      <span className="px-2">Hero</span>
-      {items.map((it) => (
-        <a
-          key={it.id}
-          href={it.href}
-          aria-current={it.id === current ? "page" : undefined}
-          className="grid h-8 min-w-8 place-items-center rounded-full px-2.5 font-medium transition-colors hover:bg-cream/10 hover:text-cream aria-[current]:bg-cream aria-[current]:text-night"
-        >
-          {it.label}
-        </a>
-      ))}
-    </nav>
   )
 }

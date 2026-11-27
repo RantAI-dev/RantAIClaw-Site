@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
-import { Pause, Play } from "lucide-react"
+import { ArrowLeft, ArrowRight, Globe, Info, Pause, Play, Plus, RotateCcw, RotateCw, Star, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { withBase } from "@/lib/path"
+import { useReducedMotion } from "@/lib/hooks"
 import { ChatScreen } from "@/components/home/chat-skins"
 import { SKINS } from "@/components/home/channel-skins"
 import { AppIcon } from "@/components/home/app-icon"
@@ -17,23 +18,37 @@ const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then(
 })
 
 /**
- * Hero A, "a desktop with a dock": the headline above, and below it one
- * large stage painted in our dusk. On the stage sits the active chat app's
- * window (its own dark skin, under a desktop title bar) and, overlapping it
- * at the bottom right, a Terminal running `rantaiclaw daemon` that logs the
- * same message as it arrives and is answered: the chat happens in the app,
- * the agent runs on your machine. A dock holds the five chat apps, the
- * Terminal and the Console; the active one has a dot. Auto-cycles, with a
- * pause button in the stage's corner; still under reduced motion.
+ * The hero: the headline above a desktop painted in our dusk. On the
+ * desktop sit real windows a visitor can use: the active chat app (its own
+ * dark skin under a title bar), a Terminal running `rantaiclaw daemon` that
+ * logs the same message (the agent runs on your machine), and a browser with
+ * the web console (claw-ui is a web app served by `rantaiclaw ui start` at
+ * http://127.0.0.1:3939; there is no desktop app). Windows drag by their
+ * title bar, focus on click, close, minimise into the dock and zoom; the dock
+ * opens or focuses them. The demo cycles through the chat apps until the
+ * visitor touches anything, with a pause button; still under reduced motion.
  *
- * On phones the stage holds a phone screen instead: the active chat app,
- * full screen, over an iOS-style dock of the five apps.
+ * On phones the stage holds a phone instead: the active chat app over an
+ * iOS-style dock, and a home indicator that shows the home screen.
  */
 
-type Front = "chat" | "terminal" | "console"
+type WinId = "chat" | "terminal" | "browser"
+type Box = { x: number; y: number; w: number; h: number } // percent of the stage
+type WinState = Box & { open: boolean; min: boolean; z: number; zoomed: Box | null }
 
-/** The daemon's real output: the startup lines (src/daemon/mod.rs) and the
- *  dispatch log lines (src/channels/dispatch.rs, tracing's default format). */
+// Defaults: the terminal overlaps only the chat window's right edge (its padding), never its text.
+const DEFAULTS: Record<WinId, Box> = {
+  chat: { x: 5, y: 5, w: 54, h: 76 },
+  terminal: { x: 55, y: 32, w: 40, h: 46 },
+  browser: { x: 9, y: 6, w: 70, h: 76 },
+}
+const ZOOM: Box = { x: 2, y: 3, w: 96, h: 80 }
+const initialWins = (): Record<WinId, WinState> => ({
+  chat: { ...DEFAULTS.chat, open: true, min: false, z: 2, zoomed: null },
+  terminal: { ...DEFAULTS.terminal, open: true, min: false, z: 3, zoomed: null },
+  browser: { ...DEFAULTS.browser, open: false, min: false, z: 1, zoomed: null },
+})
+
 const SENDER: Record<string, { sender: string; id: number; ms: number }> = {
   telegram: { sender: "@you", id: 8812, ms: 1840 },
   discord: { sender: "nadia", id: 1311, ms: 2210 },
@@ -82,17 +97,6 @@ function DaemonLog({ step, app }: { step: number; app: (typeof SKINS)[number] })
   )
 }
 
-function TitleBar({ title, dark = true }: { title: string; dark?: boolean }) {
-  return (
-    <div className={cn("relative flex h-8 shrink-0 items-center gap-2 px-3", dark ? "bg-[#2a2a2c]" : "bg-[#ececec]")}>
-      <span className="size-3 rounded-full bg-[#ff5f57]" />
-      <span className="size-3 rounded-full bg-[#febc2e]" />
-      <span className="size-3 rounded-full bg-[#28c840]" />
-      <span className="absolute inset-x-16 truncate text-center text-[12px] font-medium text-white/70">{title}</span>
-    </div>
-  )
-}
-
 /** The stage's art: a painted dusk, drawn in SVG, with soft brushed edges and grain. */
 function DuskArt() {
   return (
@@ -135,11 +139,6 @@ function DuskArt() {
   )
 }
 
-const DOCK_EXTRA = [
-  { id: "terminal", name: "Terminal" },
-  { id: "console", name: "Console" },
-] as const
-
 function TerminalIcon({ className }: { className?: string }) {
   return (
     <span aria-hidden="true" className={cn("inline-grid shrink-0 place-items-center rounded-[24%] bg-[#1c1c1c] font-mono font-bold text-[#7ee2b3] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]", className)}>
@@ -148,134 +147,319 @@ function TerminalIcon({ className }: { className?: string }) {
   )
 }
 
-function ConsoleIcon({ className }: { className?: string }) {
+
+function BrowserIcon({ className }: { className?: string }) {
+  // A neutral browser tile: a globe, no browser maker's mark.
   return (
-    <span aria-hidden="true" className={cn("inline-grid shrink-0 place-items-center overflow-hidden rounded-[24%] bg-[#0b0f14] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the console's own mark (claw-ui public/rantaiclaw-mark.png) */}
-      <img src={withBase("/home/v2/rantaiclaw-mark.png")} alt="" width={96} height={96} className="size-[64%]" />
+    <span aria-hidden="true" className={cn("inline-grid shrink-0 place-items-center rounded-[24%] bg-gradient-to-b from-[#4f8ff7] to-[#2563eb] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)]", className)}>
+      <Globe className="size-[60%]" strokeWidth={1.8} />
+    </span>
+  )
+}
+
+/** The three traffic lights, real buttons with labels. */
+function Lights({ name, onClose, onMin, onZoom }: { name: string; onClose: () => void; onMin: () => void; onZoom: () => void }) {
+  const b = "group/l grid size-3 place-items-center rounded-full outline-offset-2 transition-[filter] hover:brightness-110"
+  return (
+    <span className="group/lights flex items-center gap-2" onPointerDown={(e) => e.stopPropagation()}>
+      <button type="button" onClick={onClose} aria-label={`Close ${name}`} className={cn(b, "bg-[#ff5f57]")}>
+        <X aria-hidden="true" className="size-2 text-[#4d0000] opacity-0 group-hover/lights:opacity-100" strokeWidth={3} />
+      </button>
+      <button type="button" onClick={onMin} aria-label={`Minimise ${name}`} className={cn(b, "bg-[#febc2e]")}>
+        <span aria-hidden="true" className="h-[1.5px] w-[7px] rounded bg-[#5a3e00] opacity-0 group-hover/lights:opacity-100" />
+      </button>
+      <button type="button" onClick={onZoom} aria-label={`Zoom ${name}`} className={cn(b, "bg-[#28c840]")}>
+        <Plus aria-hidden="true" className="size-2 text-[#004d00] opacity-0 group-hover/lights:opacity-100" strokeWidth={3} />
+      </button>
     </span>
   )
 }
 
 export function HeroA() {
-  const { idx, skin, shown, typing, animate, pick, sectionRef, sunRef, paused, setPaused, reduce, play } = useHeroCycle()
-  const [front, setFront] = useState<Front>("chat")
-  const [step, setStep] = useState(3) // daemon log lines for the current message
+  const { idx, skin, shown, typing, animate, pick, sectionRef, sunRef, paused, setPaused, play } = useHeroCycle()
+  const reduce = useReducedMotion()
+  const [wins, setWins] = useState(initialWins)
+  const [step, setStep] = useState(3)
+  const [touched, setTouched] = useState(false)
+  const [phoneHome, setPhoneHome] = useState(false)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const winRefs = useRef<Record<WinId, HTMLDivElement | null>>({ chat: null, terminal: null, browser: null })
+  const dockRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const zTop = useRef(3)
 
   // The daemon logs the message as the chat plays it: received, processing, reply.
   useEffect(() => {
     if (shown === 0) setStep(0)
-    else if (shown === 1 && !typing) setStep(1)
     else if (typing) setStep(2)
-    else if (shown >= 2) setStep(3)
+    else if (shown === 1) setStep(1)
+    else setStep(3)
   }, [shown, typing])
 
-  const chooseChat = (i: number) => {
-    setFront("chat")
-    pick(i)
-  }
-  const chooseOther = (f: Front) => {
-    setFront(f)
+  /** Any touch stops the demo for good (the pause button can start it again). */
+  const interact = useCallback(() => {
+    setTouched(true)
     setPaused(true)
+  }, [setPaused])
+
+  const patch = (id: WinId, p: Partial<WinState>) => setWins((w) => ({ ...w, [id]: { ...w[id], ...p } }))
+  const focus = (id: WinId) => {
+    zTop.current += 1
+    patch(id, { z: zTop.current })
   }
+
+  /** Animate a window to or from its dock icon (minimise / restore), or a small scale (close / open). */
+  const animateWin = (id: WinId, kind: "close" | "open" | "min" | "restore", dockKey: string) => {
+    const el = winRefs.current[id]
+    if (!el || reduce || !el.animate) return Promise.resolve()
+    el.getAnimations().forEach((a) => a.cancel())
+    const ease = "cubic-bezier(0.22, 1, 0.36, 1)"
+    if (kind === "close") return el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.92)" }], { duration: 180, easing: ease, fill: "forwards" }).finished.then(() => {})
+    if (kind === "open") return el.animate([{ opacity: 0, transform: "translateY(18px) scale(0.92)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: ease }).finished.then(() => {})
+    const d = dockRefs.current[dockKey]?.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    const dx = d ? d.left + d.width / 2 - (r.left + r.width / 2) : 0
+    const dy = d ? d.top + d.height / 2 - (r.top + r.height / 2) : r.height
+    const away = { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.06)` }
+    const frames = kind === "min" ? [{ opacity: 1, transform: "none" }, away] : [away, { opacity: 1, transform: "none" }]
+    return el.animate(frames, { duration: 380, easing: ease, fill: kind === "min" ? "forwards" : "none" }).finished.then(() => {})
+  }
+
+  const dockKeyOf = (id: WinId) => (id === "chat" ? skin.id : id)
+
+  const closeWin = async (id: WinId) => {
+    interact()
+    await animateWin(id, "close", dockKeyOf(id))
+    patch(id, { open: false, min: false })
+  }
+  const minWin = async (id: WinId) => {
+    interact()
+    await animateWin(id, "min", dockKeyOf(id))
+    patch(id, { min: true })
+  }
+  const zoomWin = (id: WinId) => {
+    interact()
+    setWins((w) => {
+      const cur = w[id]
+      return { ...w, [id]: cur.zoomed ? { ...cur, ...cur.zoomed, zoomed: null } : { ...cur, ...ZOOM, zoomed: { x: cur.x, y: cur.y, w: cur.w, h: cur.h } } }
+    })
+    focus(id)
+  }
+  /** Dock: focus an open window, restore a minimised one, or launch a closed one. */
+  const launch = (id: WinId, chatIndex?: number) => {
+    interact()
+    const cur = wins[id]
+    if (id === "chat" && chatIndex !== undefined && chatIndex !== idx) pick(chatIndex)
+    focus(id)
+    if (!cur.open) {
+      patch(id, { open: true, min: false })
+      requestAnimationFrame(() => animateWin(id, "open", dockKeyOf(id)))
+    } else if (cur.min) {
+      winRefs.current[id]?.getAnimations().forEach((a) => a.cancel())
+      patch(id, { min: false })
+      requestAnimationFrame(() => animateWin(id, "restore", id === "chat" && chatIndex !== undefined ? SKINS[chatIndex].id : dockKeyOf(id)))
+    }
+  }
+  const reset = () => {
+    setWins(initialWins())
+    zTop.current = 3
+    setTouched(false)
+    setPaused(false)
+  }
+
+  // Drag by the title bar, inside the stage. Pointer events; touch-action is
+  // off only on the title bars, and the desktop stage is not shown on phones.
+  const drag = useRef<{ id: WinId; sx: number; sy: number; bx: number; by: number } | null>(null)
+  const [dragging, setDragging] = useState<WinId | null>(null)
+  const onBarDown = (id: WinId) => (e: React.PointerEvent) => {
+    if (e.button !== 0) return
+    interact()
+    focus(id)
+    const w = wins[id]
+    drag.current = { id, sx: e.clientX, sy: e.clientY, bx: w.x, by: w.y }
+    setDragging(id)
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  }
+  const onBarMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    const stage = stageRef.current?.getBoundingClientRect()
+    if (!d || !stage) return
+    const w = wins[d.id]
+    const x = Math.min(100 - w.w, Math.max(0, d.bx + ((e.clientX - d.sx) / stage.width) * 100))
+    const y = Math.min(96 - 6, Math.max(0, d.by + ((e.clientY - d.sy) / stage.height) * 100))
+    patch(d.id, { x, y, zoomed: null })
+  }
+  const onBarUp = () => {
+    drag.current = null
+    setDragging(null)
+  }
+
+  const anyOpen = (Object.keys(wins) as WinId[]).some((k) => wins[k].open && !wins[k].min)
   const isPaused = paused || reduce
 
-  const dockItems = (dot: string) => (
-    <>
-      {SKINS.map((s, i) => {
-        const active = front === "chat" && i === idx
-        return (
-          <button key={s.id} type="button" onClick={() => chooseChat(i)} aria-pressed={active} aria-label={s.name} className="group relative flex flex-col items-center">
-            <AppIcon app={s.id} className="size-11 max-[379px]:size-10 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-[1.18] motion-reduce:transition-none lg:size-12" />
-            <span aria-hidden="true" className={cn("mt-1 size-1 rounded-full transition-opacity", dot, active ? "opacity-90" : "opacity-0")} />
-          </button>
-        )
-      })}
-    </>
+  const windowFrame = (id: WinId, title: React.ReactNode, body: React.ReactNode, opts: { name: string; chrome?: "mac" | "browser"; label?: string } ) => {
+    const w = wins[id]
+    if (!w.open) return null
+    return (
+      <div
+        ref={(el) => {
+          winRefs.current[id] = el
+        }}
+        role={opts.label ? "img" : undefined}
+        aria-label={opts.label}
+        onPointerDown={() => {
+          if (w.z !== zTop.current) focus(id)
+        }}
+        className={cn(
+          "absolute flex flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7),0_0_0_1px_rgb(0_0_0/0.3)]",
+          w.min && "invisible",
+          dragging !== id && "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        )}
+        style={{ left: `${w.x}%`, top: `${w.y}%`, width: `${w.w}%`, height: `${w.h}%`, zIndex: w.z }}
+      >
+        <div
+          onPointerDown={onBarDown(id)}
+          onPointerMove={onBarMove}
+          onPointerUp={onBarUp}
+          onPointerCancel={onBarUp}
+          onDoubleClick={() => zoomWin(id)}
+          className={cn("relative flex shrink-0 cursor-default touch-none items-center gap-2 select-none", opts.chrome === "browser" ? "h-10 bg-[#1f2023] pl-3" : "h-8 bg-[#2a2a2c] px-3")}
+        >
+          <Lights name={opts.name} onClose={() => closeWin(id)} onMin={() => minWin(id)} onZoom={() => zoomWin(id)} />
+          {title}
+        </div>
+        {body}
+      </div>
+    )
+  }
+
+  const dockBtn = (key: string, name: string, icon: React.ReactNode, running: boolean, onClick: () => void, dot: string) => (
+    <button
+      key={key}
+      ref={(el) => {
+        dockRefs.current[key] = el
+      }}
+      type="button"
+      onClick={onClick}
+      aria-label={running ? `${name} (open)` : name}
+      className="group relative flex flex-col items-center"
+    >
+      <span className="transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-[1.18] motion-reduce:transition-none">{icon}</span>
+      <span aria-hidden="true" className={cn("mt-1 size-1 rounded-full transition-opacity", dot, running ? "opacity-90" : "opacity-0")} />
+    </button>
   )
+  const iconCls = "size-12 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]"
+  const chatRunning = wins.chat.open
 
   return (
     <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       <Sky sunRef={sunRef} navDarkFrom="80%" sunClass="w-[150vw] left-[-25vw] top-[40%] max-w-none lg:w-[70vw] lg:left-[15vw] lg:top-[30%]" />
 
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 pt-28 pb-[14vh] text-center sm:px-8 lg:pt-32 lg:pb-[20vh]">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 pt-28 pb-[12vh] text-center sm:px-8 lg:pt-28 lg:pb-[14vh]">
         <Headline skin={skin} animate={animate} align="center" />
         <Lead className="mx-auto" />
         <Ctas className="justify-center" />
         <Reassure wide="lg" />
 
-        {/* The stage. */}
-        <div className="relative mt-12 w-full overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(40_10_0/0.75)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-16 lg:aspect-[4/3] lg:max-w-[1120px] xl:aspect-[16/10]">
+        {/* The stage: on a desktop it fits the screen under the bar, with room above and below. */}
+        <div
+          ref={stageRef}
+          className="relative mt-12 w-full scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(40_10_0/0.75)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-14 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
+          onDoubleClick={(e) => {
+            if (e.target === e.currentTarget && !anyOpen) reset()
+          }}
+        >
           <DuskArt />
           <div aria-hidden="true" className="cl-grain pointer-events-none absolute inset-0" />
 
-          <button
-            type="button"
-            onClick={() => setPaused(!paused)}
-            aria-label={isPaused ? "Play the demo" : "Pause the demo"}
-            className="absolute top-2.5 right-2.5 z-40 grid size-9 place-items-center rounded-full max-lg:size-8 bg-[#1d120c]/45 text-white backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[#1d120c]/65 active:scale-95"
-          >
-            {isPaused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
-          </button>
+          <div className="absolute top-2.5 right-2.5 z-[60] flex gap-1.5">
+            {touched && (
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1d120c]/45 px-3 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-[#1d120c]/65 max-lg:hidden"
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Reset
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setPaused(!paused)}
+              aria-label={isPaused ? "Play the demo" : "Pause the demo"}
+              className="grid size-9 place-items-center rounded-full bg-[#1d120c]/45 text-white backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[#1d120c]/65 active:scale-95 max-lg:size-8"
+            >
+              {isPaused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
+            </button>
+          </div>
 
-          {/* Desktop: the chat app window, the daemon terminal over it, the dock. */}
+          {/* Desktop. */}
           <div className="absolute inset-0 max-lg:hidden">
-            <div
-              key={front === "console" ? "console" : `${skin.id}-${play}`}
-              className={cn(
-                "cl-win-open absolute top-[5%] left-[5%] flex h-[76%] w-[54%] flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7),0_0_0_1px_rgb(0_0_0/0.25)]",
-                front === "terminal" ? "z-10" : "z-20"
-              )}
-            >
-              {front === "console" ? (
-                <>
-                  <TitleBar title="RantaiClaw Console" />
-                  <div className="relative min-h-0 flex-1">
-                    <ConsoleDemo active />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <TitleBar title={skin.name} />
-                  <ChatScreen
-                    app={skin.id}
-                    lines={skin.lines.slice(0, shown)}
-                    typing={typing}
-                    fresh={animate}
-                    className="min-h-0 flex-1"
-                    // On the stage the conversation reads from the top and stops short of the terminal on the right.
-                    listClass="justify-start pr-[11%]"
-                  />
-                </>
-              )}
-            </div>
+            {!anyOpen && (
+              <div className="absolute inset-0 grid place-items-center pb-[12%] text-center">
+                <p className="rounded-full bg-[#1d120c]/40 px-4 py-2 text-[13px] text-white backdrop-blur-md">Open an app from the dock</p>
+              </div>
+            )}
 
-            <div
-              className={cn(
-                "absolute top-[32%] right-[5%] flex h-[46%] w-[40%] flex-col overflow-hidden rounded-[12px] bg-[#1c1c1c] shadow-[0_30px_70px_-20px_rgb(20_5_0/0.75),0_0_0_1px_rgb(255_255_255/0.08)] transition-[transform] duration-300 ease-out",
-                front === "terminal" ? "z-30 scale-[1.04]" : "z-20"
-              )}
-              role="img"
-              aria-label={`Terminal: rantaiclaw daemon logs the ${skin.name} message as it is received and answered`}
-            >
-              <TitleBar title="you@laptop: ~ — rantaiclaw daemon" />
-              <DaemonLog step={front === "console" ? 3 : step} app={skin} />
-            </div>
+            {windowFrame(
+              "chat",
+              <span className="pointer-events-none absolute inset-x-24 truncate text-center text-[12px] font-medium text-white/70">{skin.name}</span>,
+              <div key={`${skin.id}-${play}`} className="cl-win-open flex min-h-0 flex-1 flex-col">
+                <ChatScreen
+                  app={skin.id}
+                  lines={skin.lines.slice(0, shown)}
+                  typing={typing}
+                  fresh={animate}
+                  className="min-h-0 flex-1"
+                  listClass="justify-start pr-[11%]"
+                />
+              </div>,
+              { name: skin.name }
+            )}
 
-            <div className="absolute inset-x-0 bottom-[3%] z-30 flex justify-center">
+            {windowFrame(
+              "terminal",
+              <span className="pointer-events-none absolute inset-x-24 truncate text-center text-[12px] font-medium text-white/70">you@laptop: ~ — rantaiclaw daemon</span>,
+              <div className="flex min-h-0 flex-1 flex-col bg-[#1c1c1c]">
+                <DaemonLog step={step} app={skin} />
+              </div>,
+              { name: "Terminal", label: `Terminal: rantaiclaw daemon logs the ${skin.name} message as it is received and answered` }
+            )}
+
+            {windowFrame(
+              "browser",
+              <span className="pointer-events-none ml-3 flex h-full min-w-0 items-end">
+                <span className="flex h-8 max-w-[220px] min-w-0 items-center gap-2 rounded-t-[10px] bg-[#35363a] px-3 text-[12px] text-white/85">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the console's own favicon mark */}
+                  <img src={withBase("/home/v2/rantaiclaw-mark.png")} alt="" width={16} height={16} className="size-4 shrink-0 rounded-[3px]" />
+                  <span className="truncate">RantaiClaw Console</span>
+                  <X aria-hidden="true" className="size-3 shrink-0 text-white/50" />
+                </span>
+                <Plus aria-hidden="true" className="mb-2 ml-2 size-4 shrink-0 text-white/50" />
+              </span>,
+              <>
+                <div aria-hidden="true" className="flex h-9 shrink-0 items-center gap-2 bg-[#35363a] px-2 text-white/60">
+                  <ArrowLeft className="size-4" />
+                  <ArrowRight className="size-4 text-white/30" />
+                  <RotateCw className="size-3.5" />
+                  <span className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202124] px-3 text-[12.5px]">
+                    <Info className="size-3.5 shrink-0" />
+                    <span className="truncate text-white/85">127.0.0.1:3939</span>
+                    <Star className="ml-auto size-3.5 shrink-0" />
+                  </span>
+                </div>
+                <div className="relative min-h-0 flex-1">{wins.browser.open && <ConsoleDemo active />}</div>
+              </>,
+              { name: "RantaiClaw Console" }
+            )}
+
+            <div className="absolute inset-x-0 bottom-[3%] z-[50] flex justify-center">
               <div role="group" aria-label="Dock" className="flex items-end gap-2.5 rounded-[22px] bg-white/30 px-3 pt-2.5 pb-1 shadow-[0_10px_30px_-10px_rgb(40_10_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.35)] backdrop-blur-xl">
-                {dockItems("bg-[#1d120c]")}
+                {SKINS.map((s, i) =>
+                  dockBtn(s.id, s.name, <AppIcon app={s.id} className={iconCls} />, chatRunning && i === idx, () => launch("chat", i), "bg-[#1d120c]")
+                )}
                 <span aria-hidden="true" className="mx-1 mb-3 h-9 w-px self-center bg-[#1d120c]/20" />
-                {DOCK_EXTRA.map((d) => (
-                  <button key={d.id} type="button" onClick={() => chooseOther(d.id)} aria-pressed={front === d.id} aria-label={d.name} className="group relative flex flex-col items-center">
-                    {d.id === "terminal" ? (
-                      <TerminalIcon className="size-12 text-[48px] shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-[1.18] motion-reduce:transition-none" />
-                    ) : (
-                      <ConsoleIcon className="size-12 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-[1.18] motion-reduce:transition-none" />
-                    )}
-                    <span aria-hidden="true" className={cn("mt-1 size-1 rounded-full bg-[#1d120c] transition-opacity", front === d.id ? "opacity-90" : "opacity-0")} />
-                  </button>
-                ))}
+                {dockBtn("terminal", "Terminal", <TerminalIcon className={cn(iconCls, "text-[48px]")} />, wins.terminal.open, () => launch("terminal"), "bg-[#1d120c]")}
+                {dockBtn("browser", "Browser: RantaiClaw Console", <BrowserIcon className={iconCls} />, wins.browser.open, () => launch("browser"), "bg-[#1d120c]")}
               </div>
             </div>
           </div>
@@ -288,13 +472,58 @@ export function HeroA() {
                 <span aria-hidden="true" className="absolute top-2 left-1/2 h-5 w-20 -translate-x-1/2 rounded-full bg-[#111]" />
                 <span aria-hidden="true" className="text-[11px]">●●● 5G</span>
               </div>
-              <div key={`${skin.id}-${play}`} className="cl-win-open flex min-h-0 flex-1 flex-col">
-                <ChatScreen app={skin.id} lines={skin.lines.slice(0, shown)} typing={typing} fresh={animate} className="min-h-0 flex-1" />
-              </div>
-              <div className="shrink-0 bg-black px-2.5 pt-2 pb-3">
-                <div role="group" aria-label="Apps" className="flex items-end justify-between rounded-[24px] bg-white/[0.14] px-2 pt-2 pb-1 backdrop-blur-xl">
-                  {dockItems("bg-white")}
+              {phoneHome ? (
+                <div className="relative isolate flex min-h-0 flex-1 flex-col">
+                  <DuskArt />
+                  <ul className="relative grid grid-cols-4 gap-x-2 gap-y-5 px-4 pt-8">
+                    {SKINS.map((s, i) => (
+                      <li key={s.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            interact()
+                            setPhoneHome(false)
+                            if (i !== idx) pick(i)
+                          }}
+                          className="flex w-full flex-col items-center gap-1"
+                        >
+                          <AppIcon app={s.id} className="size-[52px] shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]" />
+                          <span className="text-[11px] font-medium text-[#1d120c]">{s.name}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
+              ) : (
+                <div key={`${skin.id}-${play}`} className="cl-win-open flex min-h-0 flex-1 flex-col">
+                  <ChatScreen app={skin.id} lines={skin.lines.slice(0, shown)} typing={typing} fresh={animate} className="min-h-0 flex-1" />
+                </div>
+              )}
+              <div className="shrink-0 bg-black px-2 pt-2 pb-1">
+                <div role="group" aria-label="Apps" className="flex items-end justify-between rounded-[24px] bg-white/[0.14] px-2 pt-2 pb-1 backdrop-blur-xl">
+                  {SKINS.map((s, i) =>
+                    dockBtn(
+                      `p-${s.id}`,
+                      s.name,
+                      <AppIcon app={s.id} className="size-11 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] max-[379px]:size-10" />,
+                      !phoneHome && i === idx,
+                      () => {
+                        interact()
+                        setPhoneHome(false)
+                        if (i !== idx) pick(i)
+                      },
+                      "bg-white"
+                    )
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPhoneHome((h) => !h)}
+                  aria-label={phoneHome ? "Back to the app" : "Home screen"}
+                  className="mx-auto mt-1 grid h-6 w-32 place-items-center"
+                >
+                  <span aria-hidden="true" className="h-[5px] w-28 rounded-full bg-white/80" />
+                </button>
               </div>
             </div>
           </div>
