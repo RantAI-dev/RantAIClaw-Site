@@ -73,6 +73,31 @@ function useLoop(steps: number[], visible: boolean, reduce: boolean) {
   return phase
 }
 
+/**
+ * A chat panel that is always the size of its finished conversation (an
+ * invisible copy holds the space), with the live messages anchored to the
+ * bottom like a real chat: it never jumps, and it is never half empty.
+ */
+function ChatStage({ items, shown }: { items: React.ReactNode[]; shown: number }) {
+  const bg = { background: TG.wallpaper, backgroundSize: "180px 180px, auto, auto, auto, auto" }
+  return (
+    <div className="relative overflow-hidden rounded-2xl" style={bg}>
+      <div aria-hidden="true" className="invisible flex flex-col gap-1.5 p-3">
+        {items.map((it, i) => (
+          <div key={i}>{it}</div>
+        ))}
+      </div>
+      <ol className="absolute inset-0 flex flex-col justify-end gap-1.5 p-3">
+        {items.slice(0, shown).map((it, i) => (
+          <li key={i} className="cl-msg-in">
+            {it}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ */
 /* Fallback                                                            */
 /* ------------------------------------------------------------------ */
@@ -99,12 +124,15 @@ function FallbackDemo() {
   return (
     <div ref={ref} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4">
       {/* The chat the user sees. */}
-      <ol className="flex flex-col justify-center gap-1.5 rounded-2xl p-3" style={{ background: TG.wallpaper, backgroundSize: "180px 180px, auto, auto, auto, auto" }}>
-        <TgBubble line={{ side: "out", body: "Summarize today's tickets", time: "21:02" }} />
-        <li className={cn("transition-[opacity,translate] duration-500 ease-out", phase >= 5 ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}>
-          <TgBubble asDiv line={{ side: "in", body: "12 new, 3 urgent. The urgent ones are all about login.", time: "21:02" }} />
-        </li>
-      </ol>
+      <div className="flex flex-col justify-center">
+        <ChatStage
+          shown={phase >= 5 ? 2 : 1}
+          items={[
+            <TgBubble key="q" asDiv line={{ side: "out", body: "Summarize today's tickets", time: "21:02" }} />,
+            <TgBubble key="a" asDiv line={{ side: "in", body: "12 new, 3 urgent. The urgent ones are all about login.", time: "21:02" }} />,
+          ]}
+        />
+      </div>
 
       {/* The fallback order, top to bottom. */}
       <div className="relative rounded-2xl bg-night/60 p-3">
@@ -136,16 +164,18 @@ function FallbackDemo() {
                 >
                   <BrandGlyph path={p.path} className="size-4" />
                 </span>
-                <span className={cn("min-w-0 flex-1 truncate text-[13.5px] font-medium", failed ? "text-cream/60 line-through decoration-[#ff7b7b]/60" : "text-cream")}>{p.name}</span>
-                <span className={cn("flex shrink-0 items-center gap-1 text-[12px]", failed ? "text-[#ff9c8a]" : answered ? "text-ember" : "text-cream/55")}>
+                {/* The name never truncates; the status sits under it. */}
+                <span className="min-w-0 flex-1">
+                <span className={cn("block text-[13.5px] leading-tight font-medium whitespace-nowrap", failed ? "text-cream/60 line-through decoration-[#ff7b7b]/60" : "text-cream")}>{p.name}</span>
+                <span className={cn("mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight whitespace-nowrap", failed ? "text-[#ff9c8a]" : answered ? "text-ember" : "text-cream/55")}>
                   {failed ? (
                     <>
-                      <X aria-hidden="true" className="size-3.5" />
-                      429 rate limited
+                      <X aria-hidden="true" className="size-3" />
+                      429 · rate limited
                     </>
                   ) : answered ? (
                     <>
-                      <Check aria-hidden="true" className="size-3.5" />
+                      <Check aria-hidden="true" className="size-3" />
                       answered
                     </>
                   ) : asking ? (
@@ -155,6 +185,7 @@ function FallbackDemo() {
                   ) : (
                     "waiting"
                   )}
+                </span>
                 </span>
               </li>
             )
@@ -185,7 +216,7 @@ function KnowledgeDemo() {
   const reduce = useReducedMotion()
   const { ref, visible } = useSeen<HTMLDivElement>(0.35)
   // 1–4 files indexed · 5 question · 6 match · 7 passage · 8 answer
-  const phase = useLoop([500, 350, 350, 350, 900, 900, 900, 1000], visible, reduce)
+  const phase = useLoop([400, 250, 250, 250, 700, 800, 800, 900], visible, reduce)
   const indexed = Math.min(phase, 4)
   const chunks = [0, 12, 21, 27, 31][indexed]
 
@@ -236,27 +267,21 @@ function KnowledgeDemo() {
         {phase >= 6 ? "Best match: Refund Policy — Returns" : phase === 5 ? "Searching 31 chunks on this machine…" : "Indexed on this machine"}
       </p>
       {/* 2–4. The question, the passage it matched, the cited answer. */}
-      <ol className="flex flex-col gap-1.5 rounded-2xl p-3" style={{ background: TG.wallpaper, backgroundSize: "180px 180px, auto, auto, auto, auto" }}>
-        <li className={cn("transition-[opacity,translate] duration-500", phase >= 5 ? "opacity-100" : "translate-y-1 opacity-0")}>
-          <TgBubble asDiv line={{ side: "out", body: "Can I get a refund after 3 weeks?", time: "21:40" }} />
-        </li>
-        <li
-          className={cn(
-            "mx-auto w-[92%] rounded-xl bg-white/80 px-3 py-2 text-[12.5px] leading-snug text-[#1f2329] shadow-[0_1px_2px_rgba(16,35,47,0.12)] backdrop-blur-sm transition-[opacity,translate] duration-500",
-            phase >= 7 ? "opacity-100" : "translate-y-1 opacity-0"
-          )}
-        >
-          <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#646a73]">
-            <Quote aria-hidden="true" className="size-3 shrink-0" />
-            refund-policy.pdf · Returns
-          </p>
-          <p className="mt-1">
-            …unused items can be returned.{" "}
-            <mark className="rounded-[3px] bg-[#ffd8a8] px-0.5 text-[#1f2329]">Refunds are accepted within 30 days of purchase with a receipt.</mark>
-          </p>
-        </li>
-        <li className={cn("transition-[opacity,translate] duration-500", phase >= 8 ? "opacity-100" : "translate-y-1 opacity-0")}>
+      <ChatStage
+        shown={phase >= 8 ? 3 : phase >= 7 ? 2 : phase >= 5 ? 1 : 0}
+        items={[
+          <TgBubble key="q" asDiv line={{ side: "out", body: "Can I get a refund after 3 weeks?", time: "21:40" }} />,
+          <div key="p" className="mx-auto w-[92%] rounded-xl bg-white/85 px-3 py-2 text-[12.5px] leading-snug text-[#1f2329] shadow-[0_1px_2px_rgba(16,35,47,0.12)]">
+            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#646a73]">
+              <Quote aria-hidden="true" className="size-3 shrink-0" />
+              refund-policy.pdf · Returns
+            </p>
+            <p className="mt-1">
+              …unused items can be returned. <mark className="rounded-[3px] bg-[#ffd8a8] px-0.5 text-[#1f2329]">Refunds are accepted within 30 days of purchase with a receipt.</mark>
+            </p>
+          </div>,
           <TgBubble
+            key="a"
             asDiv
             line={{
               side: "in",
@@ -268,9 +293,9 @@ function KnowledgeDemo() {
                 </>
               ),
             }}
-          />
-        </li>
-      </ol>
+          />,
+        ]}
+      />
     </div>
   )
 }
