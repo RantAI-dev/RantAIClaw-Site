@@ -53,7 +53,7 @@ export const SKINS: HeroSkin[] = [
         avatar: { text: "R", from: "#2bac76", to: "#2bac76" },
         body: (
           <>
-            <span className="rounded-[3px] bg-[rgba(29,155,209,0.1)] px-0.5 text-[#1264a3]">@Atlas</span> what merged yesterday?
+            <span className="rounded-[3px] bg-[rgba(29,155,209,0.18)] px-0.5 text-[#1d9bd1]">@Atlas</span> what merged yesterday?
           </>
         ),
         time: "19:05",

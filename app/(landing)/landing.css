@@ -312,3 +312,34 @@ footer [data-reveal="letter"][data-armed]:not([data-shown]) {
     filter: none;
   }
 }
+
+/* Hero B's deck: a fan on wide screens, a vertical stack on phones. The
+   transform sits on the card's wrapper, so the card keeps its own layout. */
+[data-slot] {
+  transform: translateY(var(--sy)) scale(var(--ss));
+  transform-origin: 50% 0%;
+}
+@media (min-width: 1024px) {
+  [data-slot] {
+    transform: translateX(var(--fx)) rotate(var(--fr)) scale(var(--fs));
+    transform-origin: 50% 120%;
+  }
+}
+
+/* Hero C's rising replies: vertical motion only, faded in and out at the ends. */
+.cl-stream-mask {
+  mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 78%, transparent 100%);
+}
+@keyframes cl-rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cl-rise {
+    animation: cl-rise var(--rise, 50s) linear infinite;
+  }
+}

@@ -1,10 +1,7 @@
 import { Hero } from "@/components/home/hero"
-import { ChannelsSection } from "@/components/home/channels-section"
-import { ProductSection } from "@/components/home/product-section"
-import { LightSection } from "@/components/home/light-section"
-import { ModelsSection } from "@/components/home/models-section"
-import { InstallSection } from "@/components/home/install-section"
-import { FAQ, FaqSection } from "@/components/home/faq-section"
+import { FAQ } from "@/components/home/faq-section"
+import { PageRest } from "@/components/home/page-rest"
+import { HeroSwitcher } from "@/components/home/hero-kit"
 
 const jsonLd = [
   {
@@ -35,17 +32,9 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
-      <div className="relative">
-        <div aria-hidden="true" className="cl-stars pointer-events-none absolute inset-0" />
-        <div className="relative">
-          <ChannelsSection />
-          <ProductSection />
-          <LightSection />
-          <ModelsSection />
-          <InstallSection />
-          <FaqSection />
-        </div>
-      </div>
+      <PageRest />
+      {/* Review aid while the owner compares hero layouts; remove after. */}
+      <HeroSwitcher current="current" />
     </>
   )
 }

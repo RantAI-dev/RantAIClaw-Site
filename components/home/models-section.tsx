@@ -21,7 +21,7 @@ import {
   si_qwen,
 } from "@/lib/brand-paths"
 import { BrandGlyph, Cmd, SectionHead, Tip } from "@/components/home/shared"
-import { TG, TgBubble } from "@/components/home/chat-skins"
+import { Doodles, TG, TgBubble, tgVars } from "@/components/home/chat-skins"
 
 /**
  * S5 — models and knowledge, two cards side by side.
@@ -79,9 +79,10 @@ function useLoop(steps: number[], visible: boolean, reduce: boolean) {
  * bottom like a real chat: it never jumps, and it is never half empty.
  */
 function ChatStage({ items, shown }: { items: React.ReactNode[]; shown: number }) {
-  const bg = { background: TG.wallpaper, backgroundSize: "180px 180px, auto, auto, auto, auto" }
+  // Telegram's Night theme, like the rest of the night sections.
   return (
-    <div className="relative overflow-hidden rounded-2xl" style={bg}>
+    <div className="relative isolate overflow-hidden rounded-2xl" style={tgVars("dark")}>
+      <Doodles stroke={TG.doodle("dark")} />
       <div aria-hidden="true" className="invisible flex flex-col gap-1.5 p-3">
         {items.map((it, i) => (
           <div key={i}>{it}</div>
@@ -271,13 +272,13 @@ function KnowledgeDemo() {
         shown={phase >= 8 ? 3 : phase >= 7 ? 2 : phase >= 5 ? 1 : 0}
         items={[
           <TgBubble key="q" asDiv line={{ side: "out", body: "Can I get a refund after 3 weeks?", time: "21:40" }} />,
-          <div key="p" className="mx-auto w-[92%] rounded-xl bg-white/85 px-3 py-2 text-[12.5px] leading-snug text-[#1f2329] shadow-[0_1px_2px_rgba(16,35,47,0.12)]">
-            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#646a73]">
+          <div key="p" className="mx-auto w-[92%] rounded-xl bg-[#1e2c3a] px-3 py-2 text-[12.5px] leading-snug text-[#e4ecf2] shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#8a9aa9]">
               <Quote aria-hidden="true" className="size-3 shrink-0" />
               refund-policy.pdf · Returns
             </p>
             <p className="mt-1">
-              …unused items can be returned. <mark className="rounded-[3px] bg-[#ffd8a8] px-0.5 text-[#1f2329]">Refunds are accepted within 30 days of purchase with a receipt.</mark>
+              …unused items can be returned. <mark className="rounded-[3px] bg-[#ffd8a8] px-0.5 text-[#1d120c]">Refunds are accepted within 30 days of purchase with a receipt.</mark>
             </p>
           </div>,
           <TgBubble
@@ -289,7 +290,7 @@ function KnowledgeDemo() {
               body: (
                 <>
                   Yes. Refunds are accepted within 30 days with a receipt, so 3 weeks is fine.{" "}
-                  <span className="rounded-[4px] bg-[#e1eaff] px-1 text-[13px] whitespace-nowrap text-[#245bdb]">[Refund Policy — Returns]</span>
+                  <span className="rounded-[4px] bg-[#6ab2f2]/15 px-1 text-[13px] whitespace-nowrap text-[#8cc8ff]">[Refund Policy — Returns]</span>
                 </>
               ),
             }}
