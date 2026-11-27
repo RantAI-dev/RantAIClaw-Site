@@ -125,7 +125,9 @@ export function Hero() {
         className="cl-sun absolute -z-10 aspect-square w-[150vw] max-w-[1100px] rounded-full max-lg:top-[46%] max-lg:left-[-25vw] lg:top-[26%] lg:right-[0%] lg:w-[46vw]"
       />
       <div aria-hidden="true" className="cl-grain pointer-events-none absolute inset-0 -z-10" />
-      <div aria-hidden="true" data-nav-dark className="pointer-events-none absolute inset-x-0 top-[78%] bottom-0" />
+      {/* The sky's last light fades into the night, so the hero has no bottom edge. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[34vh] bg-gradient-to-b from-night/0 via-night/80 to-night" />
+      <div aria-hidden="true" data-nav-dark className="pointer-events-none absolute inset-x-0 top-[68%] bottom-0" />
 
       <div className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-5 pt-28 pb-[14vh] sm:px-8 lg:min-h-[100svh] lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:pt-32 lg:pb-[30vh] xl:gap-24">
         <div className="text-center lg:text-left">

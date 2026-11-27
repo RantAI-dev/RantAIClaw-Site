@@ -119,11 +119,11 @@ export function ProductSection() {
                 onClick={() => setActive(t.id)}
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
-                  "flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-medium transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] sm:text-sm",
+                  "flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] sm:text-sm",
                   on ? "bg-cream text-night" : "text-cream/65 hover:bg-cream/[0.06] hover:text-cream"
                 )}
               >
-                <Icon aria-hidden="true" className="size-4 max-[359px]:hidden" />
+                <Icon aria-hidden="true" className="size-4 shrink-0 max-[399px]:hidden" />
                 {t.label}
               </button>
             )
