@@ -40,8 +40,6 @@ export const viewport: Viewport = {
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${grotesk.variable} ${jbMono.variable} min-h-dvh bg-night font-sans text-cream`}>
-      {/* Lets CSS hide pieces that animate in, only when a script will reveal them. */}
-      <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       <a
         href="#main"
         className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-cream px-4 py-2 text-sm font-medium text-night transition-transform focus:translate-y-0"

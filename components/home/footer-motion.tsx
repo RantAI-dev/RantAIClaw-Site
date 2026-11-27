@@ -10,7 +10,7 @@ import { ArrowUp } from "lucide-react"
  * cursor, and on a desktop a pull past the end of the page reveals the
  * whole word. Here without the motion library: one observer and CSS
  * transitions (`[data-reveal]`, landing.css), so the footer costs almost no
- * JavaScript. Without JavaScript nothing is hidden (the `.js` class gates it).
+ * JavaScript. Without JavaScript nothing is hidden: only pieces the script arms can hide.
  */
 
 const DESKTOP = "(hover: hover) and (pointer: fine) and (min-width: 1024px)"
@@ -29,7 +29,14 @@ export function FooterReveal() {
       },
       { rootMargin: "0px 0px -60px 0px" }
     )
-    els.forEach((el) => io.observe(el))
+    // Arm only what is still below the screen, so nothing that is already
+    // visible blinks, and a page whose script never loads shows everything.
+    for (const el of els) {
+      if (el.getBoundingClientRect().top > window.innerHeight) {
+        el.setAttribute("data-armed", "")
+        io.observe(el)
+      }
+    }
     return () => io.disconnect()
   }, [])
   return null

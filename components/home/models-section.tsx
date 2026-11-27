@@ -90,8 +90,8 @@ function FallbackChain() {
                   answered ? "bg-ember-deep/25 shadow-[inset_0_0_0_1px_rgb(255_138_76/0.5)]" : asking ? "bg-cream/[0.09]" : "bg-cream/[0.04]"
                 )}
               >
-                <p className={cn("truncate text-[12.5px] font-medium transition-colors", failed ? "text-cream/35 line-through decoration-cream/30" : "text-cream")}>{c.label}</p>
-                <p className={cn("mt-0.5 flex items-center gap-1 truncate text-[11px] transition-colors", answered ? "text-ember" : failed ? "text-[#ff9c8a]" : "text-cream/35")}>
+                <p className={cn("truncate text-[12.5px] font-medium transition-colors", failed ? "text-cream/55 line-through decoration-cream/40" : "text-cream")}>{c.label}</p>
+                <p className={cn("mt-0.5 flex items-center gap-1 truncate text-[11px] transition-colors", answered ? "text-ember" : failed ? "text-[#ff9c8a]" : "text-cream/55")}>
                   {answered && <Check aria-hidden="true" className="size-3" />}
                   {failed ? c.note : answered ? c.note : asking ? "asking…" : i === 2 ? c.note : "primary"}
                 </p>
@@ -103,7 +103,7 @@ function FallbackChain() {
           )
         })}
       </ol>
-      <p className="mt-3 text-[11.5px] leading-snug text-cream/40">
+      <p className="mt-3 text-[11.5px] leading-snug text-cream/55">
         <span className="font-mono text-cream/55">note:</span> the reply came from fallback provider openrouter
       </p>
     </div>
@@ -139,7 +139,7 @@ function KnowledgeDemo() {
           const Icon = f.icon
           const on = i < lit
           return (
-            <li key={f.name} className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 transition-[background-color,color] duration-300", on ? "bg-cream/[0.06] text-cream/85" : "text-cream/30")}>
+            <li key={f.name} className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 transition-[background-color,color] duration-300", on ? "bg-cream/[0.06] text-cream/85" : "text-cream/50")}>
               <Icon aria-hidden="true" className={cn("size-3.5 shrink-0 transition-colors duration-300", on ? "text-ember" : "")} />
               <span className="text-[12px] sm:truncate">{f.name}</span>
             </li>
@@ -150,7 +150,7 @@ function KnowledgeDemo() {
         <p className="self-end rounded-2xl rounded-br-md bg-[#2b5278] px-3 py-2 text-[12.5px] leading-snug text-cream">Can I get a refund after 3 weeks?</p>
         <div className={cn("rounded-2xl rounded-bl-md bg-panel-3 px-3 py-2 text-[12.5px] leading-snug text-cream/90 transition-[opacity,transform] duration-500", answer ? "opacity-100" : "translate-y-1 opacity-0")}>
           Yes. Refunds are open for 30 days with a receipt.
-          <span className="mt-1.5 flex items-center gap-1 text-[11px] text-cream/45">
+          <span className="mt-1.5 flex items-center gap-1 text-[11px] text-cream/55">
             <FileType2 aria-hidden="true" className="size-3" /> refund-policy.pdf
           </span>
         </div>
@@ -181,7 +181,7 @@ export function ModelsSection() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-cream/40">
+            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-cream/55">
               <Server aria-hidden="true" className="size-3.5" /> Also OpenAI, Bedrock, Groq, xAI, LM Studio, llama.cpp and any OpenAI-compatible URL.
             </p>
             <div className="mt-auto pt-6">
@@ -200,7 +200,7 @@ export function ModelsSection() {
             <div className="mt-6 flex flex-1 flex-col">
               <KnowledgeDemo />
             </div>
-            <p className="mt-4 text-[12px] text-cream/40">Illustration · stored in a local SQLite index</p>
+            <p className="mt-4 text-[12px] text-cream/55">Illustration · stored in a local SQLite index</p>
           </article>
         </div>
       </div>

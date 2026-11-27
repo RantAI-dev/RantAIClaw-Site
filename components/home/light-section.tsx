@@ -70,7 +70,7 @@ export function LightSection() {
                     <span className="ml-1 text-[0.45em] font-normal tracking-normal text-ember">{s.unit}</span>
                   </p>
                   <p className="mt-2 text-[13px] text-cream/70 sm:text-[15px]">{s.label}</p>
-                  <p className="mt-1 text-[12px] leading-snug text-cream/40 max-sm:hidden">{s.detail}</p>
+                  <p className="mt-1 text-[12px] leading-snug text-cream/55 max-sm:hidden">{s.detail}</p>
                 </dd>
               </div>
             ))}
@@ -79,7 +79,7 @@ export function LightSection() {
           <figure className="rounded-[20px] bg-panel p-5 sm:p-8">
             <figcaption className="flex items-baseline justify-between gap-4">
               <span className="text-[15px] font-medium text-cream">Binary size, per platform</span>
-              <span className="text-[12px] text-cream/40">MiB</span>
+              <span className="text-[12px] text-cream/55">MiB</span>
             </figcaption>
             <ul className="mt-6 space-y-3.5" onMouseLeave={() => setHover(null)}>
               {FOOTPRINT.targets.map((t, i) => (
@@ -108,7 +108,7 @@ export function LightSection() {
                 </li>
               ))}
             </ul>
-            <p className="mt-7 text-[12px] leading-relaxed text-cream/45">
+            <p className="mt-7 text-[12px] leading-relaxed text-cream/55">
               Shipped {FOOTPRINT.version} binaries, measured {FOOTPRINT.measured}. Yours depends on the channels, providers and MCP servers you turn on.{" "}
               <a
                 href={LINKS.footprint}

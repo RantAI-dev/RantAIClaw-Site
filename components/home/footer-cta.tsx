@@ -57,7 +57,7 @@ export function FooterCta() {
                   {state === "copied" ? <Check aria-hidden="true" className="size-4 text-[#8fe0bd]" /> : <Copy aria-hidden="true" className="size-4" />}
                 </button>
               </div>
-              <p className="mt-2 text-right text-[11px] text-cream/40">
+              <p className="mt-2 text-right text-[11px] text-cream/55">
                 {state === "copied" ? "Copied. Paste it in a terminal." : "Windows: see Install above · 23:58"}
               </p>
             </div>

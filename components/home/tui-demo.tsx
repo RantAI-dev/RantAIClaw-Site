@@ -87,13 +87,13 @@ export function TuiDemo({ active }: { active: boolean }) {
         <div className="mb-auto pb-2">
           <p>
             <span className="font-bold text-[#7cc4ff]">RantaiClaw</span>
-            <span className="text-white/40">  v0.37.0-alpha</span>
+            <span className="text-white/50">  v0.37.0-alpha</span>
           </p>
           <p className="mt-2 font-bold text-[#f5c26b]">Available Channels</p>
           <p className="text-white/55">  telegram, discord</p>
           <p className="mt-1 font-bold text-[#f5c26b]">Available Skills</p>
           <p className="text-[#7cc4ff]/85">  research-assistant, web-search, summarizer, meeting-notes</p>
-          <p className="mt-1 text-white/35">Type a message or /help for commands.</p>
+          <p className="mt-1 text-white/50">Type a message or /help for commands.</p>
         </div>
 
         {msgs >= 1 && (
@@ -105,7 +105,7 @@ export function TuiDemo({ active }: { active: boolean }) {
           </div>
         )}
         {show(2) && (
-          <p className="cl-msg-in text-white/45">
+          <p className="cl-msg-in text-white/55">
             ✓ file_read <span className="text-white/65">notes/q3-review.md</span> · 2.1 KB
           </p>
         )}
@@ -116,7 +116,7 @@ export function TuiDemo({ active }: { active: boolean }) {
               {REPLY_1.map((r, i) =>
                 show(3 + i) ? (
                   <li key={r} className="cl-msg-in">
-                    <span className="text-white/40">• </span>
+                    <span className="text-white/50">• </span>
                     {r}
                   </li>
                 ) : null
@@ -133,7 +133,7 @@ export function TuiDemo({ active }: { active: boolean }) {
           </div>
         )}
         {show(9) && (
-          <p className="cl-msg-in text-white/45">
+          <p className="cl-msg-in text-white/55">
             ✓ shell <span className="text-white/65">git commit -m &quot;Q3 summary&quot;</span> · approved for this session
           </p>
         )}
@@ -150,7 +150,7 @@ export function TuiDemo({ active }: { active: boolean }) {
         {step === 8 ? (
           <div className="cl-msg-in rounded-md border border-[#f5a524] px-3 py-2">
             <p className="text-[#f5c26b]">
-              Approve shell · medium risk <span className="text-white/40">(from tui)</span>
+              Approve shell · medium risk <span className="text-white/50">(from tui)</span>
             </p>
             <p className="mt-1 break-all text-white/85">git commit -m &quot;Q3 summary&quot;</p>
             <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-white/55">
@@ -175,7 +175,7 @@ export function TuiDemo({ active }: { active: boolean }) {
               {composer ? (
                 <span>{composer}</span>
               ) : (
-                <span className="text-white/35">Type a message… (Enter sends · /help for commands)</span>
+                <span className="text-white/50">Type a message… (Enter sends · /help for commands)</span>
               )}
               <span aria-hidden="true" className={cn("ml-px inline-block h-[1.1em] w-[0.55em] translate-y-[0.15em] bg-[#e9e2dc]", !reduce && "cl-caret")} />
             </p>
@@ -187,7 +187,7 @@ export function TuiDemo({ active }: { active: boolean }) {
           <span>{msgs} msgs</span>
           <span className="text-white/25">│</span>
           <span className="text-[#7cc4ff]">Manual</span>
-          <span className="max-sm:hidden text-white/35">· Shift+Tab cycles autonomy</span>
+          <span className="max-sm:hidden text-white/50">· Shift+Tab cycles autonomy</span>
         </p>
       </div>
     </div>

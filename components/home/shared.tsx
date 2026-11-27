@@ -132,7 +132,7 @@ export function PillLink({
 
 /** Small "Illustration" note under a mock (DESIGN.md §6). */
 export function IllustrationNote({ children = "Illustration", className }: { children?: React.ReactNode; className?: string }) {
-  return <p className={cn("text-[12px] text-cream/40", className)}>{children}</p>
+  return <p className={cn("text-[12px] text-cream/55", className)}>{children}</p>
 }
 
 /**

@@ -67,7 +67,7 @@ function ChannelRoster() {
             </span>
             <span className="min-w-0">
               <span className="block text-[14px] leading-tight font-medium text-cream">{c.name}</span>
-              <span className="block truncate text-[12px] text-cream/45 max-sm:hidden">Replies in {c.render}</span>
+              <span className="block truncate text-[12px] text-cream/55 max-sm:hidden">Replies in {c.render}</span>
             </span>
           </li>
         ))}

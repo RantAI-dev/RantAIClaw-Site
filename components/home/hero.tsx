@@ -197,7 +197,6 @@ export function Hero() {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-center text-[12px] text-ink/60">Illustration · the agent&rsquo;s name and chats are made up</p>
         </div>
       </div>
     </section>

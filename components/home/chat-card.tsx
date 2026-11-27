@@ -180,6 +180,16 @@ export function ChatCard({
         </div>
       </div>
       <ol className="flex min-h-0 flex-1 flex-col justify-end gap-3 px-4 pt-4 pb-4" aria-label={`Conversation in ${skin.name}`}>
+        <li aria-hidden="true" className="mb-auto flex items-center justify-center gap-3 pt-1">
+          {skin.layout === "rows" && <span className="h-px flex-1" style={{ background: "rgb(255 255 255 / 0.08)" }} />}
+          <span
+            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+            style={{ background: skin.layout === "bubbles" ? "rgb(255 255 255 / 0.07)" : "transparent", color: skin.colors.meta }}
+          >
+            Today
+          </span>
+          {skin.layout === "rows" && <span className="h-px flex-1" style={{ background: "rgb(255 255 255 / 0.08)" }} />}
+        </li>
         {skin.lines.slice(0, shown).map((line, i) => (
           <Message key={`${skin.id}-${i}`} line={line} skin={skin} animate={animate} />
         ))}
@@ -202,6 +212,7 @@ export function ChatCard({
           style={{ background: skin.layout === "bubbles" ? c.header : "rgb(255 255 255 / 0.06)", color: c.sub }}
         >
           {skin.layout === "rows" ? `Message ${skin.title}` : "Message"}
+          <span className="ml-auto text-[11px]">Illustration</span>
         </span>
       </div>
     </div>

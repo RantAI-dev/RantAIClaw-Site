@@ -51,7 +51,7 @@ function Line({ m, onAnswer, answered, fresh }: { m: Msg; onAnswer: (a: "approve
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold text-[#ffb48a]">
-            Atlas <span className="ml-1 text-[11px] font-normal text-cream/40">{m.time}</span>
+            Atlas <span className="ml-1 text-[11px] font-normal text-cream/55">{m.time}</span>
           </p>
           <div className="mt-1 max-w-[22rem] rounded-2xl rounded-tl-md bg-panel-3 p-3">
             <p className="flex items-center gap-2 text-[13px] font-medium text-[#ffcf9e]">
@@ -59,7 +59,7 @@ function Line({ m, onAnswer, answered, fresh }: { m: Msg; onAnswer: (a: "approve
               Needs your approval
             </p>
             <p className="mt-2 rounded-lg bg-night/70 px-2.5 py-2 font-mono text-[12.5px] break-all text-cream/90">systemctl restart api</p>
-            <p className="mt-2 text-[12px] text-cream/50">High risk · reply /approve or /deny</p>
+            <p className="mt-2 text-[12px] text-cream/65">High risk · reply /approve or /deny</p>
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
@@ -97,7 +97,7 @@ function Line({ m, onAnswer, answered, fresh }: { m: Msg; onAnswer: (a: "approve
               {p.role}
             </span>
           )}
-          <span className="ml-1.5 text-[11px] font-normal text-cream/40">{m.time}</span>
+          <span className="ml-1.5 text-[11px] font-normal text-cream/55">{m.time}</span>
         </p>
         <p className="mt-0.5 text-[14px] leading-snug text-cream/90">{m.text}</p>
         {m.tag && (
@@ -164,7 +164,7 @@ export function GroupChat() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-cream">ops-team</p>
-          <p className="flex items-center gap-1 truncate text-[12px] text-cream/45">
+          <p className="flex items-center gap-1 truncate text-[12px] text-cream/55">
             <Users aria-hidden="true" className="size-3" /> Telegram group · 3 members
           </p>
         </div>
@@ -194,7 +194,7 @@ export function GroupChat() {
         )}
       </ol>
       <div aria-hidden="true" className="px-3 pb-3">
-        <span className="flex h-10 items-center rounded-full bg-cream/[0.05] px-4 text-[13px] text-cream/35">Message ops-team</span>
+        <span className="flex h-10 items-center rounded-full bg-cream/[0.05] px-4 text-[13px] text-cream/55">Message ops-team</span>
       </div>
     </div>
   )

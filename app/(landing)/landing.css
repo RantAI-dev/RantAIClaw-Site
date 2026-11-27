@@ -84,8 +84,7 @@
 .cl-grain {
   /* Film grain, as on the current site's photo, drawn instead of downloaded. */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.22;
-  mix-blend-mode: soft-light;
+  opacity: 0.09;
 }
 .cl-sun {
   /* The setting sun: it sinks and dims as the page scrolls (--sink, 0 → 1, sky.tsx). */
@@ -106,22 +105,8 @@
     radial-gradient(1.5px 1.5px at 70% 84%, rgb(255 236 220 / 0.3), transparent 60%),
     radial-gradient(1px 1px at 22% 47%, rgb(255 236 220 / 0.3), transparent 60%);
   background-size: 620px 540px;
-  mask-image: linear-gradient(180deg, transparent 0, #000 40vh);
+  opacity: 0.8;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .cl-stars {
-    animation: cl-twinkle 7s ease-in-out infinite alternate;
-  }
-}
-@keyframes cl-twinkle {
-  from {
-    opacity: 0.65;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* ---------------------------------------------------------------- */
 /* Chat and terminal motion                                          */
 /* ---------------------------------------------------------------- */
@@ -272,7 +257,7 @@
   }
 }
 
-/* Footer reveal (footer-motion.tsx). Hidden only once JavaScript is known to run. */
+/* Footer reveal (footer-motion.tsx). Only pieces the script has armed (below the fold) hide. */
 footer [data-reveal] {
   transition:
     opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -284,22 +269,22 @@ footer [data-reveal="letter"] {
   transition-duration: 1100ms;
   transition-delay: calc(var(--i, 0) * 60ms);
 }
-.js footer [data-reveal]:not([data-shown]) {
+footer [data-reveal][data-armed]:not([data-shown]) {
   opacity: 0;
   transform: translateY(24px);
   filter: blur(6px);
 }
-.js footer [data-reveal="letter"]:not([data-shown]) {
+footer [data-reveal="letter"][data-armed]:not([data-shown]) {
   transform: translateY(45%);
   filter: none;
 }
 @media (max-width: 767px) {
-  .js footer [data-reveal]:not([data-shown]) {
+  footer [data-reveal][data-armed]:not([data-shown]) {
     filter: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js footer [data-reveal]:not([data-shown]) {
+  footer [data-reveal][data-armed]:not([data-shown]) {
     opacity: 1;
     transform: none;
     filter: none;
