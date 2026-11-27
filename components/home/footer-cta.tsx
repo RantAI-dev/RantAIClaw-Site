@@ -4,7 +4,7 @@ import { Bot, Check, Copy } from "lucide-react"
 
 import { useCopy } from "@/lib/hooks"
 import { INSTALL, LINKS } from "@/lib/site"
-import { PillLink, WrapCommand } from "@/components/home/shared"
+import { Cmd, PillLink } from "@/components/home/shared"
 
 /**
  * The footer's call to action, Claw's own (DESIGN.md §5: designed per
@@ -15,7 +15,7 @@ import { PillLink, WrapCommand } from "@/components/home/shared"
 export function FooterCta() {
   const { state, copy } = useCopy()
   return (
-    <section aria-labelledby="footer-cta-title" className="grid gap-10 px-6 pt-16 sm:px-10 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:px-16">
+    <section aria-labelledby="footer-cta-title" className="grid gap-10 px-3 pt-16 min-[400px]:px-6 sm:px-10 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:px-16">
       <div data-reveal>
         <h2 id="footer-cta-title" className="max-w-[16ch] text-balance text-[2.125rem] leading-[1.02] font-medium tracking-[-0.045em] text-cream sm:text-[3.5rem] lg:text-[4.25rem]">
           Your agent doesn&rsquo;t clock out.
@@ -31,7 +31,7 @@ export function FooterCta() {
       </div>
 
       <div data-reveal style={{ "--i": 1 } as React.CSSProperties} className="w-full max-w-[34rem] lg:justify-self-end">
-        <ol aria-label="Illustration: a late message to the agent" className="space-y-3">
+        <ol aria-label="A late message to the agent" className="space-y-3">
           <li className="flex justify-end">
             <p className="max-w-[80%] rounded-2xl rounded-br-md bg-[#2b5278] px-3.5 py-2 text-[15px] text-cream">
               still up?
@@ -39,14 +39,14 @@ export function FooterCta() {
             </p>
           </li>
           <li className="flex gap-2.5">
-            <span aria-hidden="true" className="mt-auto grid size-8 shrink-0 place-items-center rounded-full bg-ember-deep text-white">
+            <span aria-hidden="true" className="mt-auto grid size-8 shrink-0 place-items-center rounded-full bg-ember-deep text-white max-[359px]:hidden">
               <Bot className="size-4" />
             </span>
             <div className="min-w-0 flex-1 rounded-2xl rounded-bl-md bg-panel-2 p-3.5">
               <p className="text-[15px] text-cream">Always. Set me up and I&rsquo;ll be here in the morning:</p>
               <div className="mt-3 flex items-start gap-2 rounded-xl bg-night/70 py-1.5 pr-1.5 pl-3">
-                <code className="min-w-0 flex-1 py-1.5 font-mono text-[12.5px] leading-[1.6] [overflow-wrap:anywhere] whitespace-pre-wrap text-cream/90 select-all">
-                  <WrapCommand text={INSTALL.unix} />
+                <code className="min-w-0 flex-1 py-1.5 font-mono text-[11.5px] leading-[1.6] min-[400px]:text-[12.5px] break-normal whitespace-normal text-cream/90 select-all">
+                  <Cmd text={INSTALL.unix} />
                 </code>
                 <button
                   type="button"

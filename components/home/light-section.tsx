@@ -4,7 +4,9 @@ import { useEffect, useState } from "react"
 
 import { FOOTPRINT, LINKS } from "@/lib/site"
 import { useReducedMotion, useSeen } from "@/lib/hooks"
-import { SectionHead } from "@/components/home/shared"
+import { BrandGlyph, SectionHead } from "@/components/home/shared"
+import { si_apple, si_linux, windows_mark } from "@/lib/brand-paths"
+import { ArrowUpRight } from "lucide-react"
 
 /**
  * S4 — why it is light. Only measured numbers, with where and when they
@@ -13,6 +15,14 @@ import { SectionHead } from "@/components/home/shared"
  * says so and links to the method. No comparisons: nobody has measured the
  * alternatives (the pillar's "TBD" columns).
  */
+
+/** OS marks: Apple and Tux from Simple Icons (CC0); Windows from Microsoft Learn's own file. */
+const OS = {
+  mac: { path: si_apple, hex: "#f5f5f7" },
+  linux: { path: si_linux, hex: "#FCC624" },
+  windows: { path: windows_mark, hex: "#3d9be9" },
+} as const
+const osOf = (triple: string) => (triple.includes("apple") ? OS.mac : triple.includes("windows") ? OS.windows : OS.linux)
 
 const CAP_MIB = 35 // the release gate, 35 MB (pillar 8, "Against the gate")
 
@@ -76,20 +86,30 @@ export function LightSection() {
             ))}
           </dl>
 
-          <figure className="rounded-[20px] bg-panel p-5 sm:p-8">
+          <figure className="flex flex-col rounded-[20px] bg-panel p-5 sm:p-8">
             <figcaption className="flex items-baseline justify-between gap-4">
               <span className="text-[15px] font-medium text-cream">Binary size, per platform</span>
               <span className="text-[12px] text-cream/55">MiB</span>
             </figcaption>
-            <ul className="mt-6 space-y-3.5" onMouseLeave={() => setHover(null)}>
+            <ul className="mt-6 flex flex-1 flex-col justify-between gap-3.5" onMouseLeave={() => setHover(null)}>
               {FOOTPRINT.targets.map((t, i) => (
                 <li
                   key={t.triple}
                   onMouseEnter={() => setHover(i)}
-                  className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[9.5rem_1fr_3.5rem]"
-                  title={t.triple}
+                  className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[13rem_1fr_3rem]"
                 >
-                  <span className={`text-[13px] transition-colors duration-200 sm:text-[14px] ${hover === i ? "text-cream" : "text-cream/65"}`}>{t.target}</span>
+                  <span className={`flex min-w-0 items-start gap-2.5 transition-colors duration-200 ${hover === i ? "text-cream" : "text-cream/70"}`}>
+                    {/* A fixed 16 px slot, so every label starts on the same line; brand colour on hover. */}
+                    <span aria-hidden="true" className="inline-flex h-[1.25rem] w-4 shrink-0 items-center justify-center">
+                      <span className="transition-colors duration-200" style={{ color: hover === i ? osOf(t.triple).hex : "currentColor" }}>
+                        <BrandGlyph path={osOf(t.triple).path} className="size-3.5" />
+                      </span>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[13px] leading-[1.25rem] sm:text-[14px]">{t.target}</span>
+                      <span className="block text-[11.5px] leading-tight text-cream/55 max-sm:hidden">{t.triple}</span>
+                    </span>
+                  </span>
                   <span className="h-3 overflow-hidden rounded-full bg-cream/[0.05] max-sm:order-3 max-sm:col-span-2">
                     <span
                       className="cl-grow block h-full rounded-full"
@@ -108,15 +128,16 @@ export function LightSection() {
                 </li>
               ))}
             </ul>
-            <p className="mt-7 text-[12px] leading-relaxed text-cream/55">
+            <p className="mt-6 text-[12px] leading-relaxed text-cream/55">
               Shipped {FOOTPRINT.version} binaries, measured {FOOTPRINT.measured}. Yours depends on the channels, providers and MCP servers you turn on.{" "}
               <a
                 href={LINKS.footprint}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-ember underline decoration-ember/30 underline-offset-4 transition-colors hover:text-cream"
+                className="whitespace-nowrap text-ember underline decoration-ember/30 underline-offset-4 transition-colors hover:text-cream"
               >
-                How it was measured
+                Measurement notes on GitHub
+                <ArrowUpRight aria-hidden="true" className="ml-0.5 inline size-3.5 align-[-2px]" />
               </a>
             </p>
           </figure>

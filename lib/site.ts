@@ -11,14 +11,16 @@ export const RELEASES = `${REPO}/releases/latest`
 export const CONTACT_EMAIL = "contacts@rantai.dev"
 
 export const LINKS = {
-  docs: "/docs",
-  install: "/docs/getting-started/install",
+  docs: "/docs/",
+  install: "/docs/getting-started/install/",
   repo: REPO,
   releases: RELEASES,
   license: `${REPO}/blob/main/LICENSE`,
   footprint: `${REPO}/blob/main/docs/pillars/8-install-release.md`,
   channels: `${REPO}/blob/main/docs/reference/channels.md`,
   providers: `${REPO}/blob/main/docs/reference/providers.md`,
+  providersDocs: "/docs/reference/providers/",
+  kbDocs: "/docs/knowledge-base/",
   clawhub: "https://clawhub.ai",
   rantai: "https://rantai.dev",
   email: `mailto:${CONTACT_EMAIL}`,
