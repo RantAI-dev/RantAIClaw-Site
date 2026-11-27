@@ -1,0 +1,150 @@
+import { ArrowUpRight, Mail } from "lucide-react"
+
+import { withBase } from "@/lib/path"
+import { CONTACT_EMAIL, LINKS, RANTAI_PRODUCTS, SOCIAL_LINKS } from "@/lib/site"
+import { ClawMark } from "@/components/home/shared"
+import { SocialIcon } from "@/components/home/social-icons"
+import { FooterCta } from "@/components/home/footer-cta"
+import { BackToTop, FooterReveal, FooterWordmark } from "@/components/home/footer-motion"
+
+/**
+ * S8 — the family footer: rantai-page `components/layout/footer.tsx`,
+ * 1:1 in markup, spacing and type (by way of the Lakehouse site's copy),
+ * with Claw's night colours by role (foreground → cream, muted → cream at
+ * 65 %) and Claw's content. The call to action above it is Claw's own.
+ */
+
+type FooterLink = { label: string; href: string; external?: boolean; logo?: React.ReactNode; current?: boolean }
+
+const linkUnderline =
+  "bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 hover:bg-[length:100%_1px] motion-reduce:transition-none"
+
+const columns: { title: string; links: FooterLink[] }[] = [
+  {
+    title: "Product",
+    links: [
+      { label: "Channels", href: "#channels" },
+      { label: "Product tour", href: "#product" },
+      { label: "Install", href: "#install" },
+      { label: "FAQ", href: "#faq" },
+    ],
+  },
+  {
+    title: "Connect",
+    links: [
+      { label: "Docs", href: LINKS.docs },
+      { label: "GitHub", href: LINKS.repo, external: true },
+      { label: "Releases", href: LINKS.releases, external: true },
+      { label: "Contact", href: LINKS.email },
+    ],
+  },
+  {
+    title: "RantAI products",
+    links: [
+      ...RANTAI_PRODUCTS.map((p) =>
+        p.href
+          ? {
+              label: p.label,
+              href: p.href,
+              external: true,
+              // eslint-disable-next-line @next/next/no-img-element -- a static SVG mark
+              logo: <img src={withBase(p.logo)} alt="" width={Math.round(14 * p.ratio)} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0" />,
+            }
+          : { label: p.label, href: "#top", current: true, logo: <ClawMark className="h-3.5 w-auto max-w-5 shrink-0 text-white" /> }
+      ),
+      {
+        label: "rantai.dev",
+        href: LINKS.rantai,
+        external: true,
+        // eslint-disable-next-line @next/next/no-img-element -- a static mark
+        logo: <img src={withBase("/logo/rantai.png")} alt="" width={14} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0 brightness-0 invert" />,
+      },
+    ],
+  },
+]
+
+const socials = [
+  ...SOCIAL_LINKS.map((s) => ({ label: s.label, href: s.href, icon: <SocialIcon id={s.id} size={16} />, external: true })),
+  { label: `Email ${CONTACT_EMAIL}`, href: LINKS.email, icon: <Mail aria-hidden="true" className="size-[17px]" />, external: false },
+]
+
+export function SiteFooter() {
+  return (
+    <footer data-nav-dark className="relative z-[1] flex flex-col gap-3 bg-night-2 px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4">
+      <FooterReveal />
+      <FooterCta />
+
+      <div className="relative overflow-clip px-6 pt-14 sm:px-10 lg:px-16 lg:pt-20">
+        <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-20">
+          <div data-reveal className="max-w-sm">
+            <a href="#top" aria-label="RantAI Claw, back to the top" className="inline-flex items-center gap-2.5 text-cream transition-opacity hover:opacity-75 max-sm:-my-1.5 max-sm:min-h-10">
+              <ClawMark className="h-7 w-auto" />
+              <span className="text-[19px] font-semibold tracking-[-0.03em]">RantAI Claw</span>
+            </a>
+            <p className="mt-4 text-sm leading-relaxed text-cream/65">A lightweight Rust runtime for AI agents that live in your chats. Open source, by RantAI.</p>
+            <ul className="mt-5 -ml-2 flex items-center gap-1">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    aria-label={s.label}
+                    {...(s.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="grid size-9 place-items-center rounded-full text-cream/55 transition-colors hover:bg-cream/5 hover:text-cream max-sm:size-10"
+                  >
+                    {s.icon}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <nav aria-label="Footer" className="grid grid-cols-[auto_auto] gap-x-2 gap-y-9 max-sm:justify-between sm:grid-cols-3 sm:gap-x-10 sm:gap-y-10 lg:gap-x-16">
+            {columns.map((column, i) => (
+              <div key={column.title} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className={i === 2 ? "max-sm:col-span-2" : undefined}>
+                <p className="text-sm font-medium text-cream">{column.title}</p>
+                <ul className="mt-2 sm:mt-4 sm:space-y-3">
+                  {column.links.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        aria-current={link.current ? "page" : undefined}
+                        {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        className={`group inline-flex items-center gap-1 text-sm text-cream/65 transition-colors hover:text-cream max-sm:min-h-10 max-sm:bg-none max-sm:text-[15px] ${linkUnderline}`}
+                      >
+                        {link.logo && <span className="mr-1 inline-flex w-5 shrink-0 justify-center">{link.logo}</span>}
+                        {link.label}
+                        {link.current && <span className="ml-1 rounded-full bg-ember/15 px-2 py-0.5 text-[11px] leading-4 font-medium text-ember max-sm:text-[12px]">This site</span>}
+                        {link.external && (
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            className="size-3.5 opacity-50 transition-[translate,opacity] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 motion-reduce:transition-none"
+                          />
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-2 border-t border-cream/10 pt-6 text-sm text-cream/65 sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <p>
+            © {new Date().getFullYear()} RantAI
+            <span className="mx-1.5 opacity-50">·</span>
+            Open source, AGPL-3.0
+          </p>
+          <div className="flex items-center justify-between gap-x-6 sm:justify-start">
+            <a href={LINKS.email} className={`hover:text-cream max-sm:inline-flex max-sm:min-h-10 max-sm:items-center max-sm:bg-none ${linkUnderline}`}>
+              {CONTACT_EMAIL}
+            </a>
+            <BackToTop />
+          </div>
+        </div>
+
+        <FooterWordmark text="Claw" className="mt-4 mb-[-0.2em] text-[clamp(6rem,24vw,21.75rem)] leading-[0.85] font-semibold tracking-[-0.06em]" />
+      </div>
+    </footer>
+  )
+}

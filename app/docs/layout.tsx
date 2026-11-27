@@ -1,3 +1,4 @@
+import './global.css'
 import { Footer, Layout, Navbar } from 'nextra-theme-docs'
 import { getPageMap } from 'nextra/page-map'
 import config from '../../theme.config'

@@ -1,166 +1,205 @@
 "use client"
 
-import Link from "next/link"
-import { useEffect, useState } from "react"
-import { motion, AnimatePresence, useReducedMotion } from "motion/react"
-import { ArrowRight, CheckIcon, CopyIcon } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
-import { withBase } from "@/lib/path"
-import { fadeInUp, defaultTransition as transition } from "@/lib/motion-variants"
-import { detectClientPlatform, type ClientPlatform } from "@/lib/platform"
+import { cn } from "@/lib/utils"
+import { useReducedMotion } from "@/lib/hooks"
+import { LINKS } from "@/lib/site"
+import { PillLink } from "@/components/home/shared"
+import { ChatCard, ChannelTile } from "@/components/home/chat-card"
+import { SKINS } from "@/components/home/channel-skins"
 
-const CHANNELS = [
-  { name: "Discord", icon: "/home/discord.png" },
-  { name: "Telegram", icon: "/home/telegram.png" },
-  { name: "Signal", icon: "/home/signal.png" },
-  { name: "iMessage", icon: "/home/imessage.png" },
-  { name: "DingTalk", icon: "/home/dingtalk.png" },
-] as const
+const HOLD_MS = 4200 // how long a finished conversation stays before the next app
 
-const INSTALL_COMMANDS = {
-  unix: "curl -fsSL https://raw.githubusercontent.com/RantAI-dev/RantAIClaw/main/scripts/bootstrap.sh | bash",
-  windows:
-    "iwr https://raw.githubusercontent.com/RantAI-dev/RantAIClaw/main/scripts/install.ps1 -UseBasicParsing | iex",
-} as const
+/**
+ * S1, the hero. Dusk: the headline says the agent "speaks to" a chat app,
+ * and the chat window beside it is that app, with the agent answering in it.
+ * Every few seconds both move to the next app; a visitor can also pick one.
+ *
+ * Without JavaScript, and on first paint, Telegram's conversation is drawn
+ * complete, so nothing waits on a script. Under reduced motion nothing turns
+ * by itself; picking an app still switches it, without the typing.
+ */
+export function Hero() {
+  const reduce = useReducedMotion()
+  const [idx, setIdx] = useState(0)
+  const [shown, setShown] = useState(SKINS[0].lines.length)
+  const [typing, setTyping] = useState(false)
+  const [animate, setAnimate] = useState(false)
+  const [auto, setAuto] = useState(true)
+  const [onScreen, setOnScreen] = useState(true)
+  const [play, setPlay] = useState(0) // bumps when a conversation should (re)play
+  const sectionRef = useRef<HTMLElement>(null)
+  const sunRef = useRef<HTMLDivElement>(null)
 
-const PLATFORM_LABELS: Partial<Record<ClientPlatform, string>> = {
-  linux: "Linux",
-  macos: "Mac",
-  windows: "Windows",
-}
+  const skin = SKINS[idx]
 
-export function HomeHero() {
-  const [channelIndex, setChannelIndex] = useState(0)
-  const [platform, setPlatform] = useState<ClientPlatform>("unknown")
-  const [copied, setCopied] = useState(false)
-  const shouldReduceMotion = useReducedMotion()
-
+  // Only turn while the hero is on screen and the tab is visible.
   useEffect(() => {
-    setPlatform(detectClientPlatform())
-    if (shouldReduceMotion) return
-
-    const id = setInterval(() => {
-      setChannelIndex((i) => (i + 1) % CHANNELS.length)
-    }, 2200)
-    return () => clearInterval(id)
-  }, [shouldReduceMotion])
-
-  const copyInstall = async () => {
-    if (platform === "mobile") return
-
-    const command =
-      platform === "windows" ? INSTALL_COMMANDS.windows : INSTALL_COMMANDS.unix
-    try {
-      await navigator.clipboard.writeText(command)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Clipboard unavailable (permissions/insecure context) — no feedback.
+    const el = sectionRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.2 })
+    io.observe(el)
+    const onVis = () => setOnScreen(!document.hidden && el.getBoundingClientRect().bottom > 0)
+    document.addEventListener("visibilitychange", onVis)
+    return () => {
+      io.disconnect()
+      document.removeEventListener("visibilitychange", onVis)
     }
+  }, [])
+
+  // Play the current conversation in: the question, the typing dots, the answer.
+  useEffect(() => {
+    if (play === 0) return
+    const lines = SKINS[idx].lines.length
+    if (reduce) {
+      setTyping(false)
+      setShown(lines)
+      return
+    }
+    const timers = [
+      setTimeout(() => setShown(1), 250),
+      setTimeout(() => setTyping(true), 900),
+      setTimeout(() => {
+        setTyping(false)
+        setShown(lines)
+      }, 2100),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [play, idx, reduce])
+
+  // Move on to the next app after a pause, while autoplay is on.
+  useEffect(() => {
+    if (!auto || reduce || !onScreen) return
+    const t = setTimeout(
+      () => {
+        setAnimate(true)
+        setShown(0)
+        setIdx((i) => (i + 1) % SKINS.length)
+        setPlay((p) => p + 1)
+      },
+      play === 0 ? HOLD_MS : HOLD_MS + 2100
+    )
+    return () => clearTimeout(t)
+  }, [auto, reduce, onScreen, idx, play])
+
+  const pick = (i: number) => {
+    setAuto(false)
+    setAnimate(!reduce)
+    setShown(reduce ? SKINS[i].lines.length : 0)
+    setTyping(false)
+    setIdx(i)
+    setPlay((p) => p + 1)
   }
 
-  const channel = CHANNELS[channelIndex]
+  // The sun sinks as the page scrolls (one CSS variable, no re-render).
+  useEffect(() => {
+    const sun = sunRef.current
+    const section = sectionRef.current
+    if (!sun || !section || reduce) return
+    let frame = 0
+    const apply = () => {
+      frame = 0
+      const h = section.offsetHeight
+      const k = Math.min(1, Math.max(0, window.scrollY / (h * 0.75)))
+      sun.style.setProperty("--sink", k.toFixed(3))
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
+    apply()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [reduce])
 
   return (
-    <section className="relative z-10 flex flex-col items-center px-4 pt-36 text-center sm:pt-44 lg:pt-[17.5rem]">
-      <motion.h1
-        className="font-grotesk text-[#0c0a09]"
-        {...(shouldReduceMotion ? {} : fadeInUp)}
-        transition={
-          shouldReduceMotion ? { duration: 0 } : { ...transition, delay: 0.1 }
-        }
-      >
-        <span className="block text-2xl tracking-[-0.02em] sm:text-3xl lg:text-[2.5rem] lg:leading-tight">
-          Lightweight AI Agents
-        </span>
-        <span className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-4xl tracking-[-0.02em] sm:gap-x-5 sm:text-5xl lg:text-[4rem] lg:leading-tight">
-          <span>Speaks to</span>
-          <span className="relative inline-flex items-center">
-            <AnimatePresence mode="wait" initial={!shouldReduceMotion}>
-              <motion.span
-                key={channel.name}
-                initial={
-                  shouldReduceMotion
-                    ? false
-                    : { y: 20, opacity: 0, filter: "blur(6px)" }
-                }
-                animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                exit={
-                  shouldReduceMotion
-                    ? undefined
-                    : { y: -20, opacity: 0, filter: "blur(6px)" }
-                }
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 0.32,
-                  ease: "easeOut",
-                }}
-                className="absolute left-0 inline-flex items-center gap-2 whitespace-nowrap"
-              >
-                <img
-                  src={withBase(channel.icon)}
-                  alt=""
-                  className="size-9 sm:size-12 lg:size-16"
-                  loading="eager"
-                />
-                <span className="font-medium underline decoration-[#ca3500] decoration-dotted decoration-[6%] underline-offset-8 [text-underline-position:from-font]">
-                  {channel.name}
-                </span>
-              </motion.span>
-            </AnimatePresence>
-            {/* invisible sizer so layout doesn't jump as channel names change */}
-            <span className="invisible inline-flex items-center gap-2 whitespace-nowrap" aria-hidden>
-              <span className="size-9 sm:size-12 lg:size-16" />
-              <span className="font-medium">iMessage</span>
+    <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
+      {/* The dusk sky, the sun, the grain. The lower part is night, so the bar turns dark there. */}
+      <div aria-hidden="true" className="cl-sky absolute inset-0 -z-10" />
+      <div
+        ref={sunRef}
+        aria-hidden="true"
+        className="cl-sun absolute -z-10 aspect-square w-[150vw] max-w-[1100px] rounded-full max-lg:top-[46%] max-lg:left-[-25vw] lg:top-[26%] lg:right-[0%] lg:w-[46vw]"
+      />
+      <div aria-hidden="true" className="cl-grain pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden="true" data-nav-dark className="pointer-events-none absolute inset-x-0 top-[78%] bottom-0" />
+
+      <div className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-5 pt-28 pb-[14vh] sm:px-8 lg:min-h-[100svh] lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:pt-32 lg:pb-[30vh] xl:gap-24">
+        <div className="text-center lg:text-left">
+          <h1 id="hero-title" className="text-ink">
+            <span className="sr-only">Lightweight AI agents that speak to Telegram, Discord, Slack, WhatsApp and Lark</span>
+            <span aria-hidden="true" className="block text-[1.375rem] font-medium tracking-[-0.02em] text-ink-soft sm:text-[1.75rem] lg:text-[2rem]">
+              Lightweight AI agents
             </span>
-          </span>
-        </span>
-      </motion.h1>
+            <span
+              aria-hidden="true"
+              className="mt-1 flex flex-wrap items-center justify-center gap-x-[0.28em] text-[2.75rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-[3.75rem] lg:justify-start lg:text-[4.5rem] xl:text-[5rem]"
+            >
+              <span>Speaks to</span>
+              <span className="relative inline-flex items-center">
+                {/* The widest name holds the space, so nothing shifts as names change. */}
+                <span className="invisible inline-flex items-center gap-[0.18em]">
+                  <span className="size-[0.82em]" />
+                  WhatsApp
+                </span>
+                <span key={skin.id} className={cn("absolute inset-0 flex items-center justify-center gap-[0.18em] whitespace-nowrap lg:justify-start", animate && "cl-word-in")}>
+                  <ChannelTile skin={skin} className="size-[0.82em]" />
+                  <span className="underline decoration-ember-deep/70 decoration-dotted decoration-[0.06em] underline-offset-[0.14em]">{skin.name}</span>
+                </span>
+              </span>
+            </span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-[33rem] text-pretty text-[15px] leading-relaxed text-ink/80 sm:text-[18px] lg:mx-0">
+            <span className="sm:hidden">One Rust binary on your own machine. Your agent answers in the chats you already use.</span>
+            <span className="max-sm:hidden">
+              One small Rust binary on your laptop or server. Your agent answers in the chat apps your people already use.
+            </span>
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <PillLink href="#install" variant="ink" icon="down">
+              Install
+            </PillLink>
+            <PillLink href={LINKS.docs} variant="outline-ink">
+              Read the docs
+            </PillLink>
+          </div>
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-ink/70 lg:justify-start">
+            <li>Free and open source (AGPL-3.0)</li>
+            <li aria-hidden="true">·</li>
+            <li>Runs on your machine or server</li>
+            <li aria-hidden="true" className="max-sm:hidden">
+              ·
+            </li>
+            <li className="max-sm:hidden">Linux, macOS, Windows</li>
+          </ul>
+        </div>
 
-      <motion.p
-        className="font-grotesk mt-6 max-w-[49.5rem] text-base text-[#18181b] sm:text-lg lg:mt-8 lg:text-xl"
-        {...(shouldReduceMotion ? {} : fadeInUp)}
-        transition={
-          shouldReduceMotion ? { duration: 0 } : { ...transition, delay: 0.22 }
-        }
-      >
-        Deploy AI agents that communicate across Email, Telegram, Discord,
-        Slack, and custom channels from a single lightweight Rust runtime.
-      </motion.p>
-
-      <motion.div
-        className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:mt-12"
-        {...(shouldReduceMotion ? {} : fadeInUp)}
-        transition={
-          shouldReduceMotion ? { duration: 0 } : { ...transition, delay: 0.34 }
-        }
-      >
-        <button
-          type="button"
-          onClick={copyInstall}
-          disabled={platform === "mobile"}
-          className="font-grotesk inline-flex h-10 items-center gap-2.5 rounded-[4px] bg-[#0c0a09] px-6 text-base font-medium text-white transition-colors hover:bg-[#292524] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#0c0a09]"
-        >
-          {copied
-            ? "Copied to clipboard!"
-            : platform === "mobile"
-              ? "Install from a desktop"
-              : platform === "unknown"
-                ? "Copy install command"
-                : `Copy and Install on ${PLATFORM_LABELS[platform]}`}
-          {copied ? (
-            <CheckIcon className="size-4 text-[#2dd4bf]" />
-          ) : platform !== "mobile" ? (
-            <CopyIcon className="size-4" />
-          ) : null}
-        </button>
-        <Link
-          href="/docs"
-          className="font-grotesk inline-flex h-10 items-center gap-2.5 rounded-[4px] px-6 text-base font-medium text-[#0c0a09] transition-colors hover:bg-black/5"
-        >
-          Read documentations
-          <ArrowRight className="size-5" />
-        </Link>
-      </motion.div>
+        <div className="mx-auto w-full max-w-[400px] lg:mx-0">
+          <ChatCard skin={skin} shown={shown} typing={typing} animate={animate} className="h-[360px] sm:h-[420px] lg:h-[460px]" />
+          <div className="mx-auto mt-4 flex w-fit items-center justify-center gap-1 rounded-[20px] bg-ink/75 p-1 backdrop-blur-md" role="group" aria-label="Show the agent in another chat app">
+            {SKINS.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => pick(i)}
+                aria-pressed={i === idx}
+                aria-label={s.name}
+                title={s.name}
+                className="group grid size-11 place-items-center rounded-2xl transition-[background-color,transform] duration-200 ease-out hover:bg-white/10 active:scale-95 aria-pressed:bg-white/[0.14]"
+              >
+                <ChannelTile
+                  skin={s}
+                  className="size-7 opacity-55 grayscale-[35%] transition-[opacity,filter,transform] duration-200 group-hover:opacity-100 group-hover:grayscale-0 group-aria-pressed:scale-110 group-aria-pressed:opacity-100 group-aria-pressed:grayscale-0"
+                />
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-[12px] text-ink/60">Illustration · the agent&rsquo;s name and chats are made up</p>
+        </div>
+      </div>
     </section>
   )
 }
