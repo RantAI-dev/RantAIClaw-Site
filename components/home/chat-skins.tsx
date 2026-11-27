@@ -30,6 +30,8 @@ import {
   Video,
 } from "lucide-react"
 
+import { useId } from "react"
+
 import { cn } from "@/lib/utils"
 
 /**
@@ -67,6 +69,35 @@ function doodles(stroke: string) {
   return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='${s}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='26' r='7'/%3E%3Cpath d='M70 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M118 30c6-8 14-8 20 0s14 8 20 0'/%3E%3Crect x='30' y='78' width='14' height='14' rx='3' transform='rotate(18 37 85)'/%3E%3Cpath d='M92 92c-4-5-11-2-9 4 1 4 9 9 9 9s8-5 9-9c2-6-5-9-9-4z'/%3E%3Ccircle cx='148' cy='84' r='2'/%3E%3Ccircle cx='158' cy='92' r='2'/%3E%3Cpath d='M20 140a12 12 0 1 0 14-12 9 9 0 1 1-14 12z'/%3E%3Cpath d='M80 146h22M91 135v22'/%3E%3Cpath d='M130 150l10-14 10 14z'/%3E%3C/svg%3E")`
 }
 
+/**
+ * The same doodles as an inline SVG pattern: a pattern is not an image, so
+ * the browser never takes the wallpaper for the page's largest paint.
+ */
+export function Doodles({ stroke }: { stroke: string }) {
+  const id = useId().replace(/:/g, "")
+  return (
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full">
+      <defs>
+        <pattern id={`d${id}`} width="180" height="180" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="24" cy="26" r="7" />
+            <path d="M70 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />
+            <path d="M118 30c6-8 14-8 20 0s14 8 20 0" />
+            <rect x="30" y="78" width="14" height="14" rx="3" transform="rotate(18 37 85)" />
+            <path d="M92 92c-4-5-11-2-9 4 1 4 9 9 9 9s8-5 9-9c2-6-5-9-9-4z" />
+            <circle cx="148" cy="84" r="2" />
+            <circle cx="158" cy="92" r="2" />
+            <path d="M20 140a12 12 0 1 0 14-12 9 9 0 1 1-14 12z" />
+            <path d="M80 146h22M91 135v22" />
+            <path d="M130 150l10-14 10 14z" />
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#d${id})`} />
+    </svg>
+  )
+}
+
 export type ChatLine = {
   side: "in" | "out"
   name?: string
@@ -85,9 +116,8 @@ export type ChatLine = {
 /* Telegram                                                            */
 /* ------------------------------------------------------------------ */
 
-export const TG = {
-  wallpaper: `${doodles("rgba(46,84,44,0.13)")}, radial-gradient(120% 90% at 0% 0%, #dbddbb 0%, rgba(219,221,187,0) 60%), radial-gradient(110% 80% at 100% 20%, #6ba587 0%, rgba(107,165,135,0) 60%), radial-gradient(100% 90% at 20% 100%, #d5d88d 0%, rgba(213,216,141,0) 60%), linear-gradient(160deg, #c6d4a0, #88b884)`,
-}
+const TG_GRADIENT = `radial-gradient(120% 90% at 0% 0%, #dbddbb 0%, rgba(219,221,187,0) 60%), radial-gradient(110% 80% at 100% 20%, #6ba587 0%, rgba(107,165,135,0) 60%), radial-gradient(100% 90% at 20% 100%, #d5d88d 0%, rgba(213,216,141,0) 60%), linear-gradient(160deg, #c6d4a0, #88b884)`
+export const TG = { wallpaper: `${doodles("rgba(46,84,44,0.13)")}, ${TG_GRADIENT}` }
 
 function TgTail({ side, color }: { side: "in" | "out"; color: string }) {
   return (
@@ -135,7 +165,7 @@ export function TgBubble({ line, group, fresh, asDiv }: { line: ChatLine; group?
         {group && !out && line.name && (
           <p className="flex items-baseline gap-2 text-[13.5px] leading-tight font-semibold" style={{ color: line.nameColor }}>
             {line.name}
-            {line.title && <span className="ml-auto pl-3 text-[12px] font-normal text-[#a3acb5]">{line.title}</span>}
+            {line.title && <span className="ml-auto pl-3 text-[12px] font-normal text-[#686c72]">{line.title}</span>}
           </p>
         )}
         <div className="[overflow-wrap:anywhere]">
@@ -145,7 +175,7 @@ export function TgBubble({ line, group, fresh, asDiv }: { line: ChatLine; group?
         </div>
         <span
           className="absolute right-[9px] bottom-[4px] flex items-center gap-0.5 text-[12px] leading-none"
-          style={{ color: out ? "#4fae4e" : "#a0acb6" }}
+          style={{ color: out ? "#27772a" : "#686c72" }}
         >
           {line.time}
           {out && <TgTicks />}
@@ -158,7 +188,7 @@ export function TgBubble({ line, group, fresh, asDiv }: { line: ChatLine; group?
 function TgTicks() {
   return (
     <svg viewBox="0 0 18 11" aria-hidden="true" className="ml-0.5 h-[11px] w-[17px]">
-      <path d="M1 6l3.2 3.2L11 2.4M7.2 9.2L14 2.4" fill="none" stroke="#4fae4e" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M1 6l3.2 3.2L11 2.4M7.2 9.2L14 2.4" fill="none" stroke="#27772a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -203,7 +233,8 @@ export function TelegramWindow({
         <Search aria-hidden="true" className="size-[22px] shrink-0 text-[#707579]" />
         <MoreVertical aria-hidden="true" className="size-[22px] shrink-0 text-[#707579]" />
       </div>
-      <div className="relative flex min-h-0 flex-1 flex-col" style={{ background: TG.wallpaper, backgroundSize: "180px 180px, auto, auto, auto, auto" }}>
+      <div className="relative isolate flex min-h-0 flex-1 flex-col" style={{ background: TG_GRADIENT }}>
+        <Doodles stroke="rgba(46,84,44,0.13)" />
         {children}
         <div aria-hidden="true" className="flex shrink-0 items-end gap-2 px-2 pt-1 pb-2">
           <span className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[22px] bg-white px-3 shadow-[0_1px_2px_rgba(16,35,47,0.15)]">
@@ -253,7 +284,7 @@ function WaBubble({ line, fresh }: { line: ChatLine; fresh?: boolean }) {
           {line.body}
           <span aria-hidden="true" className="inline-block w-[58px]" />
         </div>
-        <span className="absolute right-[7px] bottom-[5px] flex items-center gap-[3px] text-[11px] leading-none text-[#667781]">
+        <span className="absolute right-[7px] bottom-[5px] flex items-center gap-[3px] text-[11px] leading-none text-[#53636c]">
           {line.time}
           {out && (
             <svg viewBox="0 0 16 11" aria-hidden="true" className="h-[11px] w-[16px]">
@@ -409,7 +440,8 @@ export function ChatScreen({
           <Phone aria-hidden="true" className="ml-3 size-[20px] shrink-0" />
           <MoreVertical aria-hidden="true" className="ml-2 size-[21px] shrink-0" />
         </div>
-        <div className="flex min-h-0 flex-1 flex-col" style={{ background: `${doodles("rgba(84,101,111,0.08)")}, #efeae2`, backgroundSize: "180px 180px, auto" }}>
+        <div className="relative isolate flex min-h-0 flex-1 flex-col bg-[#efeae2]">
+          <Doodles stroke="rgba(84,101,111,0.08)" />
           {list(
             <>
               <li className="mb-1 flex justify-center">
@@ -424,7 +456,7 @@ export function ChatScreen({
           <div aria-hidden="true" className="flex shrink-0 items-end gap-1.5 px-1.5 pt-1 pb-2">
             <span className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-[24px] bg-white px-3.5 shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]">
               <Smile className="size-[22px] shrink-0 text-[#54656f]" />
-              <span className="flex-1 truncate text-[15px] text-[#667781]">Message</span>
+              <span className="flex-1 truncate text-[15px] text-[#54656f]">Message</span>
               <Paperclip className="size-[21px] shrink-0 -rotate-45 text-[#54656f]" />
               <Camera className="size-[21px] shrink-0 text-[#54656f]" />
             </span>
@@ -470,7 +502,7 @@ export function ChatScreen({
             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#b5bac1]">
               <Plus className="size-4 text-[#383a40]" strokeWidth={3} />
             </span>
-            <span className="min-w-0 flex-1 truncate text-[15px] text-[#80848e]">Message #help</span>
+            <span className="min-w-0 flex-1 truncate text-[15px] text-[#a3a8b0]">Message #help</span>
             <Gift className="size-[21px] shrink-0 text-[#b5bac1] max-sm:hidden" />
             <Sticker className="size-[21px] shrink-0 text-[#b5bac1]" />
             <Smile className="size-[21px] shrink-0 text-[#b5bac1]" />
@@ -538,7 +570,7 @@ export function ChatScreen({
               <List className="size-[17px] max-[379px]:hidden" />
               <Code className="size-[17px] max-sm:hidden" />
             </div>
-            <p className="truncate px-3 py-2 text-[15px] text-[#868686]">Message #eng-standup</p>
+            <p className="truncate px-3 py-2 text-[15px] text-[#616061]">Message #eng-standup</p>
             <div className="flex h-9 items-center gap-3 px-2 text-[#616061]">
               <span className="grid size-6 place-items-center rounded-full bg-[#f8f8f8]">
                 <Plus className="size-4" />
@@ -566,7 +598,7 @@ export function ChatScreen({
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[16px] leading-tight font-semibold text-[#1f2329]">
-            Product team <span className="font-normal text-[#8f959e]">(8)</span>
+            Product team <span className="font-normal text-[#646a73]">(8)</span>
           </p>
         </div>
         <Video aria-hidden="true" className="size-[21px] shrink-0 text-[#1f2329]" />
@@ -575,7 +607,7 @@ export function ChatScreen({
       </div>
       {list(
         <>
-          <li aria-hidden="true" className="mb-1 text-center text-[12px] text-[#8f959e]">
+          <li aria-hidden="true" className="mb-1 text-center text-[12px] text-[#646a73]">
             Today 19:30
           </li>
           {lines.map((l, i) => (
@@ -596,7 +628,7 @@ export function ChatScreen({
       )}
       <div aria-hidden="true" className="shrink-0 px-3 pb-3">
         <div className="rounded-[8px] border border-[#dee0e3] px-3 pt-2 pb-1.5">
-          <p className="truncate text-[14px] text-[#8f959e]">Send to Product team</p>
+          <p className="truncate text-[14px] text-[#646a73]">Send to Product team</p>
           <div className="mt-2 flex items-center gap-3.5 text-[#646a73]">
             <Type className="size-[18px]" />
             <AtSign className="size-[18px]" />

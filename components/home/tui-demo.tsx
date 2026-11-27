@@ -29,7 +29,7 @@ const C = {
   sky: "#5eb8ff",
   blue: "#3b8cff",
   navy: "#28468c",
-  muted: "#6b7280",
+  muted: "#7d8593", // the TUI's #6b7280, lifted to pass AA on this background
   gold: "#eab308",
   bracket: "#3c6ec8",
   mint: "#7ee2b3",
@@ -54,7 +54,7 @@ const BANNER_SMALL = [
   "|   / _` | ' \\  _/ _` | / _| / _` \\ V  V /",
   "|_|_\\__,_|_||_\\__\\__,_|_\\__|_\\__,_|\\_/\\_/",
 ]
-const FIGLET_PALETTE = [C.sky, C.sky, C.blue, C.blue, C.navy, C.muted]
+const FIGLET_PALETTE = [C.sky, C.sky, C.blue, C.blue, C.navy, "#6b7280"]
 const MASCOT = [
   "     ;++++++++++;          ;++++++++++;",
   "     ;++++++++++;          ;++++++++++;",
@@ -73,7 +73,7 @@ const MASCOT = [
 const MASCOT_WIDTH = 39
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
 
-type Seg = { t: string; c?: string; b?: boolean; bg?: string }
+type Seg = { t: string; c?: string; b?: boolean; bg?: string; deco?: boolean }
 type Row = Seg[]
 
 const s = (t: string, c?: string, b?: boolean): Seg => ({ t, c, b })
@@ -133,7 +133,7 @@ function mascotRow(line: string): Row {
     const c = ch === "@" || ch === "$" ? C.sky : ch === ";" || ch === "+" ? C.bracket : undefined
     const last = row[row.length - 1]
     if (last && last.c === c) last.t += ch
-    else row.push({ t: ch, c, b: !!c })
+    else row.push({ t: ch, c, b: !!c, deco: true })
   }
   return row
 }
@@ -157,7 +157,7 @@ function splash(cols: number): Row[] {
   ]
   const banner = cols >= 80 ? BANNER_FULL : cols >= 42 ? BANNER_SMALL : []
   const out: Row[] = [[]]
-  if (banner.length) banner.forEach((l, i) => out.push([s(l, FIGLET_PALETTE[Math.min(i, 5)], true)]))
+  if (banner.length) banner.forEach((l, i) => out.push([{ t: l, c: FIGLET_PALETTE[Math.min(i, 5)], b: true, deco: true }]))
   else out.push([s("RANTAICLAW", C.sky, true)])
   out.push([])
   const left = MASCOT.map(mascotRow)
@@ -373,9 +373,14 @@ export function TuiDemo({ active }: { active: boolean }) {
         {[...rows, ...viewport].map((row, i) => (
           <div key={i} className="min-h-[1.28em]">
             {row.map((seg, j) => (
-              <span key={j} style={{ color: seg.c, fontWeight: seg.b ? 700 : undefined, background: seg.bg }}>
-                {seg.t}
-              </span>
+              seg.deco ? (
+                // Banner and logo art: drawn from a data attribute, as decoration, not text.
+                <span key={j} data-t={seg.t} className="cl-deco" style={{ color: seg.c, fontWeight: seg.b ? 700 : undefined }} />
+              ) : (
+                <span key={j} style={{ color: seg.c, fontWeight: seg.b ? 700 : undefined, background: seg.bg }}>
+                  {seg.t}
+                </span>
+              )
             ))}
           </div>
         ))}

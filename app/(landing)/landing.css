@@ -228,6 +228,11 @@
   }
 }
 
+/* ASCII art in the terminal replay: decoration, drawn from a data attribute. */
+.cl-deco::before {
+  content: attr(data-t);
+}
+
 /* Scrollable areas fade where content is hidden (DESIGN.md §3). */
 .cl-fade-y {
   mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);

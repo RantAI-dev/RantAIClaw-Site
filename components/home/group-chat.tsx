@@ -27,12 +27,12 @@ const ATLAS = { text: "A", from: "#ffcd6a", to: "#ffa85c" }
 
 const OPENING: ChatLine[] = [
   { side: "in", name: "Dana", nameColor: "#8544d6", avatar: DANA, body: "@atlas restart the api server", time: "20:14" },
-  { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: "Only an owner can run that, Dana. I left it alone.", time: "20:14" },
+  { side: "in", name: "Atlas", nameColor: "#b35814", avatar: ATLAS, body: "Only an owner can run that, Dana. I left it alone.", time: "20:14" },
   { side: "out", body: "@atlas go ahead, restart it", time: "20:16" },
   {
     side: "in",
     name: "Atlas",
-    nameColor: "#ce671b",
+    nameColor: "#b35814",
     avatar: ATLAS,
     time: "20:16",
     body: (
@@ -57,12 +57,12 @@ type Answer = "approve" | "deny"
 const REPLIES: Record<Answer, ChatLine[]> = {
   approve: [
     { side: "out", body: "/approve shell", time: "20:17" },
-    { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: <>✅ Approved {code("shell")} for one call only — the agent will run it now.</>, time: "20:17" },
-    { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: "Done. The api service restarted and is answering again.", time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#b35814", avatar: ATLAS, body: <>✅ Approved {code("shell")} for one call only — the agent will run it now.</>, time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#b35814", avatar: ATLAS, body: "Done. The api service restarted and is answering again.", time: "20:17" },
   ],
   deny: [
     { side: "out", body: "/deny shell", time: "20:17" },
-    { side: "in", name: "Atlas", nameColor: "#ce671b", avatar: ATLAS, body: <>🚫 Denied {code("shell")}. The tool call will fail.</>, time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#b35814", avatar: ATLAS, body: <>🚫 Denied {code("shell")}. The tool call will fail.</>, time: "20:17" },
   ],
 }
 

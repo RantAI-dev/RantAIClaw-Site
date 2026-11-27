@@ -7,8 +7,11 @@ import { cn } from "@/lib/utils"
 import { useSeen } from "@/lib/hooks"
 import { SectionHead } from "@/components/home/shared"
 import { TuiDemo } from "@/components/home/tui-demo"
-import { ConsoleDemo } from "@/components/home/console-demo"
-import { SkillsDemo } from "@/components/home/skills-demo"
+import dynamic from "next/dynamic"
+
+// The console and skills demos (and their stylesheet and fonts) load only when their tab is opened.
+const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then((m) => m.ConsoleDemo), { ssr: false, loading: () => <div className="h-[560px] bg-[#0b0f14] sm:h-full" /> })
+const SkillsDemo = dynamic(() => import("@/components/home/skills-demo").then((m) => m.SkillsDemo), { ssr: false, loading: () => <div className="h-[560px] bg-[#0b0f14] sm:h-full" /> })
 
 /**
  * S3 — the product itself. One large window with three views: the terminal
