@@ -59,7 +59,7 @@ function Shot({ base, alt, phoneAlt }: { base: "webui" | "clawhub"; alt: string;
         src={withBase(`/home/v2/${base}-phone.webp`)}
         alt={phoneAlt}
         width={720}
-        height={base === "webui" ? 812 : 687}
+        height={base === "webui" ? 1080 : 687}
         loading="lazy"
         decoding="async"
         className="block size-full object-cover object-top sm:hidden"
@@ -140,7 +140,7 @@ export function ProductSection() {
           <div
             className={cn(
               "relative w-full",
-              active === "terminal" ? "h-[460px] sm:h-[500px] lg:h-auto lg:aspect-[1456/780]" : "aspect-[720/812] sm:aspect-[1456/906]",
+              active === "terminal" ? "h-[460px] sm:h-[500px] lg:h-auto lg:aspect-[1456/780]" : "aspect-[580/1080] sm:aspect-[1456/906]",
               active === "skills" && "aspect-[720/687] sm:aspect-[1456/850]"
             )}
           >
@@ -149,7 +149,7 @@ export function ProductSection() {
               <Shot
                 base="webui"
                 alt="The RantAI Claw web console: navigation for chat, channels, providers, schedules, skills, knowledge bases and memory; a new chat; and the session's runtime, channels and active skills."
-                phoneAlt="The RantAI Claw web console's chat: suggestions and a composer with the provider and model."
+                phoneAlt="The RantAI Claw web console's menu: chat, status, channels, MCP servers, providers, tools and autonomy, schedules, ClawHub skills, knowledge bases, memory, persona and configuration."
               />
             )}
             {active === "skills" && (
