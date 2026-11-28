@@ -73,7 +73,7 @@ const MASCOT = [
 const MASCOT_WIDTH = 39
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
 
-type Seg = { t: string; c?: string; b?: boolean; bg?: string; deco?: boolean }
+type Seg = { t: string; c?: string; b?: boolean; bg?: string; deco?: boolean; figlet?: boolean }
 type Row = Seg[]
 
 const s = (t: string, c?: string, b?: boolean): Seg => ({ t, c, b })
@@ -127,6 +127,44 @@ function wrapCsv(items: string[], w: number): string[] {
   return lines
 }
 
+/**
+ * The ANSI-Shadow banner drawn as a grid of shapes, one 6 x 10 cell per
+ * character, so it is exact in every browser whatever fonts it has: a filled
+ * rect per run of full blocks and thin double strokes for the box characters.
+ * Characters that are not blocks or box lines (the small banner) are text.
+ */
+const CELL_W = 6
+const CELL_H = 10
+function figletShapes(line: string): string | null {
+  if (!/[█╗╔╝╚═║]/.test(line)) return null
+  const t = 0.9
+  const c = CELL_W / 2
+  const m = CELL_H / 2
+  const o = 1.1
+  const h = t / 2
+  const r: string[] = []
+  const rect = (x: number, y: number, w: number, hh: number) => r.push(`M${x} ${y}h${w}v${hh}h${-w}z`)
+  const H = (x0: number, y: number, x1: number) => rect(x0, y - h, x1 - x0, t)
+  const V = (x: number, y0: number, y1: number) => rect(x - h, y0, t, y1 - y0)
+  const chars = [...line]
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i]
+    const x = i * CELL_W
+    if (ch === "█") {
+      let j = i
+      while (chars[j + 1] === "█") j++
+      rect(x, 0, (j - i + 1) * CELL_W, CELL_H)
+      i = j
+    } else if (ch === "═") (H(x, m - o, x + CELL_W), H(x, m + o, x + CELL_W))
+    else if (ch === "║") (V(x + c - o, 0, CELL_H), V(x + c + o, 0, CELL_H))
+    else if (ch === "╗") (H(x, m - o, x + c + o + h), V(x + c + o, m - o - h, CELL_H), H(x, m + o, x + c - o + h), V(x + c - o, m + o - h, CELL_H))
+    else if (ch === "╔") (H(x + c - o - h, m - o, x + CELL_W), V(x + c - o, m - o - h, CELL_H), H(x + c + o - h, m + o, x + CELL_W), V(x + c + o, m + o - h, CELL_H))
+    else if (ch === "╝") (H(x, m + o, x + c + o + h), V(x + c + o, 0, m + o + h), H(x, m - o, x + c - o + h), V(x + c - o, 0, m - o + h))
+    else if (ch === "╚") (H(x + c - o - h, m + o, x + CELL_W), V(x + c - o, 0, m + o + h), H(x + c + o - h, m - o, x + CELL_W), V(x + c + o, 0, m - o + h))
+  }
+  return r.join("")
+}
+
 function mascotRow(line: string): Row {
   const row: Row = []
   for (const ch of line) {
@@ -157,7 +195,7 @@ function splash(cols: number): Row[] {
   ]
   const banner = cols >= 80 ? BANNER_FULL : cols >= 42 ? BANNER_SMALL : []
   const out: Row[] = [[]]
-  if (banner.length) banner.forEach((l, i) => out.push([{ t: l, c: FIGLET_PALETTE[Math.min(i, 5)], b: true, deco: true }]))
+  if (banner.length) banner.forEach((l, i) => out.push([{ t: l, c: FIGLET_PALETTE[Math.min(i, 5)], deco: true, figlet: true }]))
   else out.push([s("RANTAICLAW", C.sky, true)])
   out.push([])
   const left = MASCOT.map(mascotRow)
@@ -371,9 +409,11 @@ export function TuiDemo({ active }: { active: boolean }) {
         className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden px-2.5 pt-2 pb-1.5 font-mono text-[11px] leading-[1.28] whitespace-pre text-[#e6e6e6] select-none sm:text-[12px] lg:text-[13px]"
       >
         {[...rows, ...viewport].map((row, i) => (
-          <div key={i} className="min-h-[1.28em]">
+          <div key={i} className={row[0]?.figlet ? "h-[1em] shrink-0 leading-none" : "min-h-[1.28em]"}>
             {row.map((seg, j) => (
-              seg.deco ? (
+              seg.figlet ? (
+                <Figlet key={j} line={seg.t} color={seg.c} />
+              ) : seg.deco ? (
                 // Banner and logo art: drawn from a data attribute, as decoration, not text.
                 <span key={j} data-t={seg.t} className="cl-deco" style={{ color: seg.c, fontWeight: seg.b ? 700 : undefined }} />
               ) : (
@@ -386,5 +426,26 @@ export function TuiDemo({ active }: { active: boolean }) {
         ))}
       </div>
     </div>
+  )
+}
+
+/** One banner row: shapes for the block letters, plain light text for the small ASCII banner. */
+function Figlet({ line, color }: { line: string; color?: string }) {
+  const d = figletShapes(line)
+  if (!d)
+    return (
+      <span data-t={line} className="cl-deco leading-none tracking-normal [font-variant-ligatures:none]" style={{ color }} />
+    )
+  const n = [...line].length
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${n * CELL_W} ${CELL_H}`}
+      preserveAspectRatio="none"
+      className="block"
+      style={{ width: `${n * 0.6}em`, height: "1em", fill: color }}
+    >
+      <path d={d} />
+    </svg>
   )
 }
