@@ -39,8 +39,8 @@ type WinId = SkinId | "terminal" | "browser"
 type Box = { x: number; y: number; w: number; h: number } // percent of the stage
 type WinState = Box & { open: boolean; min: boolean; z: number; zoomed: Box | null }
 
-// Every chat app opens in the same place; the terminal overlaps only the
-// chat window's right edge (the conversation's padding), never its text.
+// Every chat app, and the console in Chrome, opens in the same place; the
+// terminal overlaps only that window's right edge (its padding), never its text.
 const CHAT_BOX: Box = { x: 4, y: 4, w: 62, h: 77 }
 const DEFAULTS: Record<WinId, Box> = {
   telegram: CHAT_BOX,
@@ -49,7 +49,7 @@ const DEFAULTS: Record<WinId, Box> = {
   whatsapp: CHAT_BOX,
   lark: CHAT_BOX,
   terminal: { x: 63, y: 27, w: 34, h: 44 },
-  browser: { x: 8, y: 5, w: 72, h: 77 },
+  browser: CHAT_BOX,
 }
 const ZOOM: Box = { x: 2, y: 3, w: 96, h: 80 }
 const initialWins = (): Record<WinId, WinState> => {
@@ -356,6 +356,8 @@ export function HeroA() {
       const t = setTimeout(() => {
         demoBrowser.current = true
         show("browser")
+        // As with the chat apps: the daemon's terminal stays on top at the corner.
+        if (winsRef.current.terminal.open) focus("terminal")
       }, reduce ? 0 : 380)
       return () => clearTimeout(t)
     }
