@@ -390,3 +390,23 @@ footer [data-reveal="letter"][data-armed]:not([data-shown]) {
     max-width: min(1080px, calc((var(--win-h) - 76px) * 1.607));
   }
 }
+
+/* Knowledge card (models-section.tsx): the cited sentence is highlighted
+   line by line. */
+.cl-hl {
+  border-radius: 2px;
+  padding: 1px 0;
+  color: inherit;
+  background: linear-gradient(rgb(92 182 249 / 0.42), rgb(92 182 249 / 0.42)) no-repeat 0 0 / 0% 100%;
+  transition:
+    background-size 800ms cubic-bezier(0.45, 0, 0.2, 1),
+    color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cl-hl[data-on="true"] {
+  background-size: 100% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-hl {
+    transition: none;
+  }
+}

@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Check, Database, FileCode2, FileImage, FileText, FileType2, Quote, X } from "lucide-react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Check, FileText, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { LINKS, PROVIDER_COUNT } from "@/lib/site"
@@ -20,8 +20,8 @@ import {
   si_perplexity,
   si_qwen,
 } from "@/lib/brand-paths"
-import { BrandGlyph, Cmd, SectionHead, Tip } from "@/components/home/shared"
-import { Doodles, TG, TgBubble, tgVars } from "@/components/home/chat-skins"
+import { BrandGlyph, SectionHead, Tip } from "@/components/home/shared"
+import { Doodles, TG, TelegramWindow, TgAvatar, TgBubble, tgVars } from "@/components/home/chat-skins"
 
 /**
  * S5 — models and knowledge, two cards side by side.
@@ -201,102 +201,192 @@ function FallbackDemo() {
 /* Knowledge base                                                      */
 /* ------------------------------------------------------------------ */
 
-const FILES = [
-  { name: "refund-policy.pdf", icon: FileType2 },
-  { name: "faq.md", icon: FileText },
-  { name: "api_client.py", icon: FileCode2 },
-  { name: "store-hours.png", icon: FileImage },
-]
+const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]"
+
+/** The page of refund-policy.pdf the answer came from; the cited sentence is highlighted. */
+function DocPage({ hl, markRef, big }: { hl: boolean; markRef?: React.Ref<HTMLElement>; big?: boolean }) {
+  return (
+    <>
+      <div className={cn("flex items-center gap-1.5 bg-[#fafaf8]", big ? "h-9 px-4 text-[13px] font-medium text-fg" : "h-[30px] px-2.5 text-[11.5px] text-fg/60")}>
+        <FileText aria-hidden="true" className={cn("shrink-0 text-[#c2413b]", big ? "size-3.5" : "size-[13px]")} />
+        refund-policy.pdf
+        {big && <span className="text-[12.5px] font-normal text-fg/60">· Returns</span>}
+      </div>
+      <div className={cn("[mask-image:linear-gradient(#000_70%,transparent)]", big ? "px-4 pt-1" : "px-3.5 pt-3 pb-3.5")}>
+        <p className={cn("font-medium tracking-[-0.01em] text-fg", big ? "text-[15px]" : "text-[13px]")}>Refund Policy</p>
+        <p className={cn("mt-2.5 mb-1 font-medium text-fg", big ? "text-[12.5px]" : "text-[11.5px]")}>Returns</p>
+        <p className={cn("font-serif leading-[1.6] text-fg-soft", big ? "text-[13px]" : "text-[11.5px]")}>
+          Unused items can be returned in their original packaging.{" "}
+          <mark ref={markRef} data-on={hl} className={cn("cl-hl", hl && "text-fg")}>
+            Refunds are accepted within 30 days of purchase with a receipt.
+          </mark>
+        </p>
+        <p className={cn("mt-2.5 mb-1 font-medium text-fg", big ? "text-[12.5px]" : "text-[11.5px]")}>Exchanges</p>
+        <p className={cn("font-serif leading-[1.6] text-fg-soft", big ? "text-[13px]" : "text-[11.5px]")}>Items can be exchanged for another size or colour.</p>
+      </div>
+    </>
+  )
+}
 
 /**
- * Files go in and are indexed into chunks; a question arrives in a chat;
- * the matching file lights up and its passage is pulled out; the answer
- * repeats it and cites the document and section.
+ * The refund question and its answer in Telegram. The answer ends with its
+ * citation as plain text, the way Claw writes it today.
+ */
+function KbChat({ phase, citeRef }: { phase: number; citeRef?: React.Ref<HTMLSpanElement> }) {
+  const answered = phase >= 2
+  const glow = phase === 3
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col justify-end gap-1.5 px-2.5 pt-2.5 pb-1.5">
+      <span className="mb-auto self-center rounded-full bg-[var(--tg-pill)] px-2.5 py-0.5 text-[13px] leading-[1.4] font-medium text-[var(--tg-pill-fg)]">Today</span>
+      <TgBubble asDiv line={{ side: "out", body: "Can I get a refund after 3 weeks?", time: "21:40" }} />
+      <div
+        className={cn(
+          "ml-2 inline-grid max-w-[min(85%,340px)] gap-1 self-start transition-[opacity,transform] duration-300",
+          EASE,
+          answered ? "opacity-100" : "translate-y-2 scale-[0.985] opacity-0"
+        )}
+      >
+        <div className="relative rounded-[15px] rounded-bl-[4px] bg-[var(--tg-in)] px-[9px] pt-[5px] pb-[6px] text-[14.5px] leading-[1.35] text-[var(--tg-text)] shadow-[0_1px_2px_var(--tg-shadow)] sm:text-[15px]">
+          <svg viewBox="0 0 9 17" aria-hidden="true" className="absolute bottom-0 -left-[8px] h-[17px] w-[9px]">
+            <path style={{ fill: "var(--tg-in)" }} d="M9 0v17H1.6c-1 0-1.5-1.1-.8-1.8C4.2 11.9 8.3 7.3 9 0z" />
+          </svg>
+          Yes. Refunds are accepted within 30 days with a receipt, so 3 weeks is fine.{" "}
+          {/* The citation exactly as the knowledge base asks models to write it (src/kb/retrieve/format.rs). */}
+          <span
+            ref={citeRef}
+            className={cn(
+              "rounded-[3px] whitespace-nowrap transition-[background-color,box-shadow] duration-300",
+              EASE,
+              glow ? "bg-[rgb(92_182_249/0.42)] shadow-[0_0_0_3px_rgb(92_182_249/0.25)]" : "bg-[rgb(92_182_249/0.16)]"
+            )}
+          >
+            [Refund Policy — Returns]
+          </span>
+          <span aria-hidden="true" className="inline-block w-[44px]" />
+          <span className="absolute right-[9px] bottom-[4px] text-[12px] leading-none text-[var(--tg-meta-in)]">21:40</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Option B, chosen by the owner: one Telegram chat. The answer cites its
+ * source in text; the citation glows, and the document page opens beside the
+ * chat (on phones, as a bottom sheet over it) with the cited sentence
+ * highlighted. A line joins the citation to that sentence on desktop.
+ * 0 rest · 1 typing · 2 answer · 3 citation glows · 4 page opens · 5 highlight
  */
 function KnowledgeDemo() {
   const reduce = useReducedMotion()
   const { ref, visible } = useSeen<HTMLDivElement>(0.35)
-  // 1–4 files indexed · 5 question · 6 match · 7 passage · 8 answer
-  const phase = useLoop([400, 250, 250, 250, 700, 800, 800, 900], visible, reduce)
-  const indexed = Math.min(phase, 4)
-  const chunks = [0, 12, 21, 27, 31][indexed]
+  const phase = useLoop([500, 950, 1100, 600, 700], visible, reduce)
+  const open = phase >= 4
+  const hl = phase >= 5
+
+  const stageRef = useRef<HTMLDivElement>(null)
+  const citeRef = useRef<HTMLSpanElement>(null)
+  const markRef = useRef<HTMLElement>(null)
+  const docRef = useRef<HTMLDivElement>(null)
+  const [link, setLink] = useState<{ d: string; a: [number, number]; b: [number, number] } | null>(null)
+
+  // The line from the citation to the highlighted sentence, measured once both are in place.
+  useLayoutEffect(() => {
+    if (!hl) return
+    const measure = () => {
+      const s = stageRef.current, c = citeRef.current, m = markRef.current?.getClientRects()[0], doc = docRef.current
+      const bubble = c?.parentElement
+      if (!s || !c || !bubble || !m || !doc || !s.offsetParent) return
+      const S = s.getBoundingClientRect(), C = c.getBoundingClientRect(), B = bubble.getBoundingClientRect(), D = doc.getBoundingClientRect()
+      // From the bubble's edge, level with the citation, so the line does not cross the time.
+      const a: [number, number] = [B.right - S.left + 4, C.top - S.top + C.height / 2]
+      const b: [number, number] = [D.left - S.left - 5, m.top - S.top + m.height / 2]
+      const dx = (b[0] - a[0]) / 2
+      setLink({ d: `M${a[0]} ${a[1]} C${a[0] + dx} ${a[1]} ${b[0] - dx} ${b[1]} ${b[0]} ${b[1]}`, a, b })
+    }
+    measure()
+    window.addEventListener("resize", measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [hl])
+
+  const typing = phase === 1 ? "typing…" : null
+  const avatar = <TgAvatar text="C" from="#72d5fd" to="#2a9ef1" size={38} />
 
   return (
-    <div ref={ref} className="flex flex-col gap-2.5">
-      {/* 0. The real command that puts a file in. */}
-      <p className="flex items-center gap-2 rounded-xl bg-page/70 px-3 py-2 font-mono text-[12px] leading-[1.6]">
-        <span aria-hidden="true" className="text-link select-none">$</span>
-        <span className="min-w-0">
-          <Cmd text="rantaiclaw kb ingest ./docs" />
-        </span>
-      </p>
-      {/* 1. Files go in. */}
-      <div className="rounded-2xl bg-page/60 p-3">
-        <div className="flex items-center justify-between gap-3 px-1">
-          <p className="flex items-center gap-1.5 text-[12px] text-fg/60">
-            <Database aria-hidden="true" className="size-3.5 shrink-0" />
-            Knowledge base
-          </p>
-          <p className="text-[12px] text-fg/60 tabular-nums">
-            {indexed} files · {chunks} chunks
-          </p>
+    <div
+      ref={ref}
+      role="img"
+      aria-label="A Telegram chat. Asked about a refund after 3 weeks, the agent answers yes, within 30 days with a receipt, and cites Refund Policy, Returns. That page of refund-policy.pdf opens with the sentence highlighted."
+    >
+      {/* Desktop and tablet: the page slides out beside the chat. */}
+      <div ref={stageRef} className="relative mx-auto h-[340px] w-full max-w-[504px] max-sm:hidden">
+        <TelegramWindow
+          desktop
+          theme="day"
+          title="Claw"
+          subtitle="bot"
+          typing={typing}
+          avatar={avatar}
+          className={cn(
+            "absolute top-0 left-0 z-[2] h-full w-[58%] rounded-[10px] shadow-[0_1px_2px_rgb(11_16_38/0.05)] transition-transform duration-[650ms]",
+            EASE,
+            open ? "translate-x-0" : "translate-x-[36.2%]"
+          )}
+        >
+          <KbChat phase={phase} citeRef={citeRef} />
+        </TelegramWindow>
+        <div
+          ref={docRef}
+          className={cn(
+            "absolute top-[34px] right-0 z-[1] w-[39%] overflow-hidden rounded-[8px] bg-white shadow-[0_1px_2px_rgb(11_16_38/0.06),0_10px_28px_-14px_rgb(11_16_38/0.22)] transition-[transform,opacity] duration-[650ms]",
+            EASE,
+            open ? "opacity-100" : "-translate-x-[105%] scale-[0.96] opacity-0"
+          )}
+        >
+          <div className="h-[262px]">
+            <DocPage hl={hl} markRef={markRef} />
+          </div>
         </div>
-        <ul className="mt-2 flex flex-wrap gap-1.5 sm:grid sm:grid-cols-2">
-          {FILES.map((f, i) => {
-            const Icon = f.icon
-            const on = i < indexed
-            const hit = i === 0 && phase >= 6
-            return (
-              <li
-                key={f.name}
-                className={cn(
-                  "flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition-[background-color,color,box-shadow] duration-300",
-                  hit ? "bg-accent/20 text-fg shadow-[inset_0_0_0_1px_rgb(92_182_249/0.7)]" : on ? "bg-fg/[0.06] text-fg/85" : "bg-fg/[0.02] text-fg/60"
-                )}
-              >
-                <Icon aria-hidden="true" className={cn("size-3.5 shrink-0", on ? "text-link" : "")} />
-                <span className="sm:truncate">{f.name}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] size-full overflow-visible">
+          {link && (
+            <>
+              <path
+                d={link.d}
+                pathLength={1}
+                fill="none"
+                stroke="#5cb6f9"
+                strokeWidth={1.6}
+                strokeLinecap="round"
+                strokeDasharray={1}
+                className={cn("transition-[stroke-dashoffset,opacity] duration-500", hl ? "opacity-100" : "opacity-0")}
+                style={{ strokeDashoffset: hl ? 0 : 1 }}
+              />
+              <circle cx={link.a[0]} cy={link.a[1]} r={3} fill="#5cb6f9" className={cn("transition-opacity duration-300", hl ? "opacity-100" : "opacity-0")} />
+              <circle cx={link.b[0]} cy={link.b[1]} r={3} fill="#5cb6f9" className={cn("transition-opacity duration-300", hl ? "opacity-100 delay-[450ms]" : "opacity-0")} />
+            </>
+          )}
+        </svg>
       </div>
 
-      {/* Retrieval: the step that links the files to the answer. */}
-      <p className={cn("flex items-center gap-2 px-2 text-[12px] transition-colors duration-300", phase >= 6 ? "text-link" : "text-fg/60")}>
-        <span aria-hidden="true" className="h-4 w-px bg-current" />
-        {phase >= 6 ? "Best match: Refund Policy — Returns" : phase === 5 ? "Searching 31 chunks on this machine…" : "Indexed on this machine"}
-      </p>
-      {/* 2–4. The question, the passage it matched, the cited answer. */}
-      <ChatStage
-        shown={phase >= 8 ? 3 : phase >= 7 ? 2 : phase >= 5 ? 1 : 0}
-        items={[
-          <TgBubble key="q" asDiv line={{ side: "out", body: "Can I get a refund after 3 weeks?", time: "21:40" }} />,
-          <div key="p" className="mx-auto w-[92%] rounded-xl bg-white px-3 py-2 text-[12.5px] leading-snug text-black shadow-[0_1px_2px_rgba(16,35,47,0.15)]">
-            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#686c72]">
-              <Quote aria-hidden="true" className="size-3 shrink-0" />
-              refund-policy.pdf · Returns
-            </p>
-            <p className="mt-1">
-              …unused items can be returned. <mark className="rounded-[3px] bg-[#cfe6fb] px-0.5 text-black">Refunds are accepted within 30 days of purchase with a receipt.</mark>
-            </p>
-          </div>,
-          <TgBubble
-            key="a"
-            asDiv
-            line={{
-              side: "in",
-              time: "21:40",
-              body: (
-                <>
-                  Yes. Refunds are accepted within 30 days with a receipt, so 3 weeks is fine.{" "}
-                  <span className="rounded-[4px] bg-[#3390ec]/12 px-1 text-[13px] whitespace-nowrap text-[#1769a6]">[Refund Policy — Returns]</span>
-                </>
-              ),
-            }}
-          />,
-        ]}
-      />
+      {/* Phone: the page opens as a bottom sheet over the chat. */}
+      <div className="relative h-[420px] overflow-hidden rounded-[10px] sm:hidden">
+        <TelegramWindow theme="day" title="Claw" subtitle="bot" typing={typing} avatar={avatar} className="h-full">
+          <KbChat phase={phase} />
+        </TelegramWindow>
+        <div className={cn("absolute inset-0 z-[3] bg-black/25 transition-opacity duration-[400ms]", EASE, open ? "opacity-100" : "opacity-0")} />
+        <div
+          className={cn(
+            "absolute inset-x-0 bottom-0 z-[4] h-[62%] overflow-hidden rounded-t-[12px] bg-white shadow-[0_-4px_20px_rgb(0_0_0/0.12)] transition-transform duration-[550ms]",
+            EASE,
+            open ? "translate-y-0" : "translate-y-[102%]"
+          )}
+        >
+          <div className="mx-auto mt-[7px] h-1 w-9 rounded-full bg-[#d9d9de]" />
+          <div className="[&>div:first-child]:bg-white">
+            <DocPage hl={hl} big />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -345,7 +435,10 @@ export function ModelsSection() {
 
           <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">
             <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-fg sm:text-[1.625rem]">Answers from your files, with the source</h3>
-            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">Files go into a knowledge base on your machine. The agent answers from them and says where.</p>
+            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">
+              <span className="sm:hidden">Answers come from your own files, with the source.</span>
+              <span className="max-sm:hidden">Files go into a knowledge base on your machine. The agent answers from them and says where.</span>
+            </p>
             <div className="mt-6 flex flex-1 flex-col justify-center">
               <KnowledgeDemo />
             </div>
