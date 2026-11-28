@@ -74,8 +74,14 @@ export function ProductSection() {
         <div
           role="tablist"
           aria-label="Ways to use RantAI Claw"
-          className="mx-auto mt-10 flex w-full max-w-md rounded-full bg-card p-1"
+          className="relative mx-auto mt-10 flex w-full max-w-md rounded-full bg-card p-1"
         >
+          {/* One navy pill slides under the tabs (they share equal widths). */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-fg transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(${TABS.findIndex((t) => t.id === active) * 100}%)` }}
+          />
           {TABS.map((t, i) => {
             const on = t.id === active
             const Icon = t.icon
@@ -94,8 +100,8 @@ export function ProductSection() {
                 onClick={() => setActive(t.id)}
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
-                  "flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] sm:text-sm",
-                  on ? "bg-fg text-page" : "text-fg/65 hover:bg-fg/[0.06] hover:text-fg"
+                  "relative z-[1] flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-300 ease-out active:scale-[0.97] sm:text-sm",
+                  on ? "text-page" : "text-fg/65 hover:bg-fg/[0.06] hover:text-fg"
                 )}
               >
                 <Icon aria-hidden="true" className="size-4 shrink-0 max-[399px]:hidden" />

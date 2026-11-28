@@ -123,7 +123,7 @@ function FallbackDemo() {
   const dotOn = phase === 1 || phase === 3
 
   return (
-    <div ref={ref} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4">
+    <div ref={ref} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4 lg:grid-cols-1">
       {/* The chat the user sees. */}
       <div className="flex flex-col justify-center">
         <ChatStage
@@ -397,13 +397,22 @@ export function ModelsSection() {
       <div className="mx-auto max-w-[1200px]">
         <SectionHead id="models-title" title="Your models. Your documents." lead="Bring a key from any provider, or run models locally. Give the agent your files and it answers from them." />
 
+        {/* One idea per card: providers across the top, then fallback and the
+            knowledge base side by side (the section above already uses a big
+            card with two stacked ones, so this one does not repeat it). */}
         <div className="mt-12 grid gap-3 lg:grid-cols-2">
-          <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">
-            <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-fg sm:text-[1.625rem]">{PROVIDER_COUNT} providers, one switch</h3>
-            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">
-              Change <code className="font-mono text-[13px] text-fg/85">provider:model</code> and keep everything else.
-            </p>
-            <ul className="mt-6 grid grid-cols-6 gap-2" aria-label="Some of the supported providers">
+          <article className="grid min-w-0 gap-6 rounded-[24px] bg-card p-5 sm:p-8 lg:col-span-2 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-12">
+            <div className="flex min-w-0 flex-col">
+              <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-fg sm:text-[1.625rem]">{PROVIDER_COUNT} providers, one switch</h3>
+              <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">
+                Change <code className="font-mono text-[13px] text-fg/85">provider:model</code> and keep everything else.
+              </p>
+              <p className="mt-3 text-[12.5px] leading-snug text-fg/60">Plus OpenAI, Bedrock, Groq, xAI and any OpenAI-compatible URL.</p>
+              <a href={`${LINKS.providersDocs}`} className="mt-4 inline-flex min-h-10 items-center self-start text-[13px] text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg">
+                See all {PROVIDER_COUNT} providers →
+              </a>
+            </div>
+            <ul className="grid grid-cols-6 gap-2" aria-label="Some of the supported providers">
               {MARKS.map((m) => (
                 <li key={m.name} className="flex">
                   <Tip label={m.name} className="w-full">
@@ -417,20 +426,16 @@ export function ModelsSection() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[12.5px] leading-snug text-fg/60">Plus OpenAI, Bedrock, Groq, xAI and any OpenAI-compatible URL.</p>
+          </article>
 
-            <div className="mt-8 border-t border-fg/10 pt-6">
-              <h4 className="text-[15px] font-medium text-fg">If a provider fails, the next one answers</h4>
-              <p className="mt-1 text-[13px] text-fg/60">
-                Set the order in <code className="font-mono text-[12.5px] text-fg/85">reliability.fallback_providers</code>.
-              </p>
-              <div className="mt-4">
-                <FallbackDemo />
-              </div>
+          <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">
+            <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-fg sm:text-[1.625rem]">If a provider fails, the next one answers</h3>
+            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">
+              Set the order in <code className="font-mono text-[13px] text-fg/85">reliability.fallback_providers</code>.
+            </p>
+            <div className="mt-6 flex flex-1 flex-col justify-center">
+              <FallbackDemo />
             </div>
-            <a href={`${LINKS.providersDocs}`} className="mt-5 inline-flex min-h-10 items-center self-start text-[13px] text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg">
-              See all {PROVIDER_COUNT} providers →
-            </a>
           </article>
 
           <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">

@@ -131,7 +131,7 @@ export function GroupChat() {
 
   return (
     <div ref={ref}>
-      <div className="overflow-hidden rounded-[22px] shadow-[0_30px_80px_-34px_rgb(5_10_48/0.45)]">
+      <div className="relative overflow-hidden rounded-[22px] shadow-[0_30px_80px_-34px_rgb(5_10_48/0.45)]">
         <TelegramWindow
           theme="day"
           className="h-[540px] sm:h-[560px]"
@@ -141,30 +141,55 @@ export function GroupChat() {
           avatar={<TgAvatar text="O" from="#a0de7e" to="#54cb68" size={40} />}
           draft={draft || undefined}
         >
-          <ol aria-live="polite" className="flex min-h-0 flex-1 flex-col justify-end gap-1 overflow-hidden px-2.5 pt-3 pb-2">
+          <ol
+            aria-live="polite"
+            className={cn(
+              "flex min-h-0 flex-1 flex-col justify-end gap-1 overflow-hidden px-2.5 pt-3 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              // Room for the reply card over the composer, so it never covers the bot's message.
+              ready && !answer ? "pb-[104px]" : "pb-2"
+            )}
+          >
             <TgServicePill>Today</TgServicePill>
             {lines.map((l, i) => (
               <TgBubble key={`${run}-${i}`} line={l} group fresh={started} />
             ))}
           </ol>
         </TelegramWindow>
+        {/* The visitor's turn, inside the window: a small card over the
+            composer (the site's own UI, not a Telegram feature) with the two
+            replies the bot asked for. It leaves once one is picked. */}
+        <div
+          role="group"
+          aria-label="Reply as the owner"
+          inert={!ready || !!answer}
+          className={cn(
+            "absolute inset-x-3 bottom-[64px] z-10 rounded-2xl bg-white/95 p-3 shadow-[0_18px_44px_-14px_rgb(5_10_48/0.35),0_0_0_0.5px_rgb(5_10_48/0.08)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inset-x-auto sm:right-4 sm:left-4 motion-reduce:transition-none",
+            ready && !answer ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
+          )}
+        >
+          <p className="flex items-center gap-1.5 px-1 text-[12.5px] font-medium text-fg/70">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
+            Your turn · reply as the owner
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {(["approve", "deny"] as const).map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => respond(a)}
+                className={cn(
+                  "inline-flex h-10 items-center justify-center rounded-xl font-mono text-[13px] transition-[background-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97]",
+                  a === "approve" ? "bg-navy text-white hover:bg-navy-2" : "bg-fg/[0.05] text-fg hover:bg-fg/[0.09]"
+                )}
+              >
+                /{a} shell
+              </button>
+            ))}
+          </div>
+          <span aria-hidden="true" className="absolute -bottom-[6px] left-10 size-3 rotate-45 bg-white/95 shadow-[1px_1px_0_0_rgb(5_10_48/0.06)]" />
+        </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2 max-lg:justify-center">
-        <span className="text-[13px] text-fg/60">Reply as the owner:</span>
-        {(["approve", "deny"] as const).map((a) => (
-          <button
-            key={a}
-            type="button"
-            disabled={!ready || !!answer}
-            onClick={() => respond(a)}
-            className={cn(
-              "inline-flex h-10 items-center rounded-full px-4 font-mono text-[13px] transition-[background-color,border-color,transform,opacity] duration-200 active:scale-[0.97] disabled:cursor-default disabled:opacity-45",
-              a === "approve" ? "bg-navy text-white hover:bg-navy-2" : "border border-fg/20 text-fg hover:border-fg/35 hover:bg-fg/[0.06]"
-            )}
-          >
-            /{a} shell
-          </button>
-        ))}
+      <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2 max-lg:justify-center">
         {answer && sent >= REPLIES[answer].length && (
           <button
             type="button"

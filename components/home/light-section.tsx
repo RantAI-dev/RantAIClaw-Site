@@ -26,7 +26,6 @@ const VER = COMPARE.versions
 const fmt = (x: number, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
 const KIB = 1024
 const MIB = 1024 * 1024
-const GIB = 1024 * 1024 * 1024
 
 type Row = { w: number; n: string; u: string; tip: string }
 type Metric = { id: string; label: string; ratio: number; text: string; sub: string; rows: Record<Key, Row> }
@@ -238,11 +237,11 @@ export function LightSection() {
         </div>
 
         <p className="mt-5 max-w-[58rem] text-[12px] leading-relaxed text-pretty text-fg/60">
-          Claw {VER.claw}, OpenClaw {VER.openclaw}, Hermes Agent {VER.hermes}. Measured {COMPARE.measured} on one Linux VM, median
-          of 5 runs, each as an idle gateway with no channels. Not under load, and the three have different features. Install
-          size excludes download caches, and for Hermes Agent its optional browser, ffmpeg and computer-use tools (
-          {fmt(COMPARE.hermesDefaultBytes / GIB, 2)} GiB with them). Ready means the port accepts connections: OpenClaw is fully
-          ready at {fmt(COMPARE.openclawFullyReadyMs / 1000, 1)} s; Hermes Agent opens no port, so its ready log line is used.{" "}
+          <span className="sm:hidden">Measured {COMPARE.measured}, median of 5 runs.</span>
+          <span className="max-sm:hidden">
+            Claw {VER.claw}, OpenClaw {VER.openclaw}, Hermes Agent {VER.hermes} · measured {COMPARE.measured} on one Linux VM, median of
+            5 runs, idle with no channels. Install size without caches or optional tools; ready means the port is open.
+          </span>{" "}
           <a
             href={withBase(LINKS.benchmarks)}
             className="group/more whitespace-nowrap text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg"
