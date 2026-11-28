@@ -4,6 +4,7 @@ import { Geist, JetBrains_Mono } from "next/font/google"
 import "./landing.css"
 import { TopBar } from "@/components/home/top-bar"
 import { SiteFooter } from "@/components/home/site-footer"
+import { SmoothScroll } from "@/components/home/smooth-scroll"
 
 // Geist, as on rantai.dev, so the family reads as one.
 const geist = Geist({
@@ -47,6 +48,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
       >
         Skip to content
       </a>
+      <SmoothScroll />
       <TopBar />
       <main id="main" tabIndex={-1} className="outline-none">
         {children}

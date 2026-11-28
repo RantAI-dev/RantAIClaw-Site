@@ -45,7 +45,7 @@ const DEV: { name: string; mark: React.ReactNode }[] = [
 export function ChannelsSection() {
   return (
     <section id="channels" aria-labelledby="channels-title" className="relative px-5 pt-6 pb-20 sm:px-8 lg:pt-4 lg:pb-28">
-      <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-20">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-20">
         <div className="lg:order-2">
           <SectionHead
             id="channels-title"

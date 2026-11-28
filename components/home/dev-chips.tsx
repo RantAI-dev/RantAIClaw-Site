@@ -79,7 +79,7 @@ export function DevChips({ items }: { items: DevChip[] }) {
           </li>
         )}
       </ul>
-      <div ref={measureRef} aria-hidden="true" className="invisible absolute top-0 left-0 flex gap-1.5 whitespace-nowrap">
+      <div ref={measureRef} aria-hidden="true" className="invisible absolute top-0 left-0 flex w-0 gap-1.5 overflow-hidden whitespace-nowrap">
         {items.map((c) => (
           <span key={c.name} className={CHIP}>
             <Chip c={c} />

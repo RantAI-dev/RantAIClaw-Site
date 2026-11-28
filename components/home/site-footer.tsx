@@ -9,9 +9,10 @@ import { BackToTop, FooterReveal, FooterWordmark } from "@/components/home/foote
 
 /**
  * S8 — the family footer: rantai-page `components/layout/footer.tsx`,
- * 1:1 in markup, spacing and type (by way of the Lakehouse site's copy),
- * light like rantai.dev, with Claw's colours by role (foreground → fg,
- * muted → fg at 60–65 %) and Claw's content. The call to action above it is Claw's own.
+ * 1:1 in markup, spacing, type and motion, straight on the page's own
+ * background as on rantai.dev (no band of another colour), with Claw's
+ * colours by role (foreground → fg, muted → fg at 65 %, border → fg at
+ * 10 %) and Claw's content. The call to action above it is Claw's own.
  */
 
 type FooterLink = { label: string; href: string; external?: boolean; logo?: React.ReactNode; current?: boolean }
@@ -70,15 +71,14 @@ const socials = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative z-[1] flex flex-col gap-3 bg-page-2 px-3 pb-3 shadow-[0_60vh_0_var(--color-page-2)] sm:gap-4 sm:px-4 sm:pb-4">
-      {/* The shadow fills under the footer with its colour when the overscroll reveal lifts it (a shadow, so the page does not grow). */}
+    <footer className="flex scroll-mt-20 flex-col gap-3 px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4">
       <FooterReveal />
       <FooterCta />
 
-      <div className="relative overflow-clip px-6 pt-14 sm:px-10 lg:px-16 lg:pt-20">
+      <div className="relative overflow-hidden px-6 pt-14 sm:px-10 lg:px-16 lg:pt-20">
         <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-20">
           <div data-reveal className="max-w-sm">
-            <a href="#top" aria-label="RantAI Claw, back to the top" className="inline-flex items-center gap-2.5 text-fg transition-opacity hover:opacity-75 max-sm:-my-1.5 max-sm:min-h-10">
+            <a href="#top" aria-label="RantAI Claw, back to the top" className="inline-flex items-center gap-2.5 text-fg transition-opacity hover:opacity-75">
               <ClawMark className="h-7 w-auto" />
               <span className="text-[19px] font-semibold tracking-[-0.03em]">RantAI Claw</span>
             </a>
@@ -90,7 +90,7 @@ export function SiteFooter() {
                     href={s.href}
                     aria-label={s.label}
                     {...(s.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="grid size-9 place-items-center rounded-full text-fg/60 transition-colors hover:bg-fg/5 hover:text-fg max-sm:size-10"
+                    className="grid size-9 place-items-center rounded-full text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg"
                   >
                     {s.icon}
                   </a>
@@ -99,9 +99,9 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-[auto_auto] gap-x-2 gap-y-9 max-sm:justify-between sm:grid-cols-3 sm:gap-x-10 sm:gap-y-10 lg:gap-x-16">
+          <nav aria-label="Footer" className="grid gap-y-9 sm:grid-cols-3 sm:gap-x-10 sm:gap-y-10 lg:gap-x-16">
             {columns.map((column, i) => (
-              <div key={column.title} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className={i === 2 ? "max-sm:col-span-2" : undefined}>
+              <div key={column.title} data-reveal style={{ "--i": i + 1 } as React.CSSProperties}>
                 <p className="text-sm font-medium text-fg">{column.title}</p>
                 <ul className="mt-2 sm:mt-4 sm:space-y-3">
                   {column.links.map((link) => (
@@ -144,7 +144,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <FooterWordmark text="Claw" className="mt-4 mb-[-0.2em] text-[clamp(6rem,24vw,21.75rem)] leading-[0.85] font-semibold tracking-[-0.06em]" />
+        <FooterWordmark text="Claw" className="mt-4 mb-[-0.2em] text-[clamp(6rem,24vw,22rem)] leading-[0.85] font-semibold tracking-[-0.06em]" />
       </div>
     </footer>
   )

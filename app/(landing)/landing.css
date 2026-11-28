@@ -71,11 +71,8 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
+/* Smooth scrolling is Lenis on a desktop and a scripted glide on a phone
+   (components/home/smooth-scroll.tsx, as on rantai.dev), not CSS. */
 
 /* Film grain over the hero stage's painting, drawn instead of downloaded. */
 .cl-grain {
@@ -199,24 +196,72 @@
   }
 }
 
-/* The phone menu sheet (a native <dialog>), as on the Lakehouse site. */
-.cl-sheet {
+/* The navbar's colours by role (top-bar.tsx): rantai.dev's foreground,
+   background, muted, border and solid pill, in Claw's palette. Dark while a
+   [data-nav-dark] section is under the bar, as on rantai.dev. */
+.cl-bar-colors {
+  --bar-fg: var(--color-fg);
+  --bar-bg: var(--color-page);
+  --bar-muted: var(--color-card);
+  --bar-border: rgb(11 16 38 / 0.1);
+  --bar-cta: var(--color-navy);
+  --bar-cta-fg: #fff;
+  --bar-cta-hover: var(--color-navy-2);
+}
+.cl-bar-colors[data-dark] {
+  --bar-fg: var(--color-page);
+  --bar-bg: var(--color-fg);
+  --bar-muted: rgb(255 255 255 / 0.1);
+  --bar-border: rgb(255 255 255 / 0.1);
+  --bar-cta: var(--color-page);
+  --bar-cta-fg: var(--color-fg);
+  --bar-cta-hover: rgb(247 247 244 / 0.85);
+}
+
+/* The phone menu sheet: rantai.dev's Radix sheet (fade + 2.5rem slide from
+   the right, 200 ms ease-in-out, both ways; overlay black/10 with a 4 px
+   blur, 100 ms) on a native <dialog>. */
+.fam-sheet {
   display: none;
 }
-.cl-sheet[open] {
+.fam-sheet[open] {
   display: flex;
-  animation: cl-sheet-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fam-sheet-in 200ms ease-in-out;
 }
-.cl-sheet::backdrop {
-  animation: cl-fade-in 300ms ease-out;
+.fam-sheet[data-closing] {
+  animation: fam-sheet-out 200ms ease-in-out forwards;
 }
-@keyframes cl-sheet-in {
-  from {
-    transform: translateX(100%);
+.fam-sheet::backdrop {
+  background: rgb(0 0 0 / 0.1);
+  animation: fam-fade-in 100ms ease-in-out;
+}
+@supports (backdrop-filter: blur(4px)) {
+  .fam-sheet::backdrop {
+    backdrop-filter: blur(4px);
   }
 }
-@keyframes cl-fade-in {
+.fam-sheet[data-closing]::backdrop {
+  animation: fam-fade-out 100ms ease-in-out forwards;
+}
+@keyframes fam-sheet-in {
   from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+@keyframes fam-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+@keyframes fam-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fam-fade-out {
+  to {
     opacity: 0;
   }
 }

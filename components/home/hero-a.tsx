@@ -468,7 +468,7 @@ export function HeroA() {
 
   return (
     <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-stretch px-5 pt-28 pb-[12vh] text-left sm:px-8 lg:pt-28 lg:pb-[14vh]">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-stretch px-5 pt-12 pb-[12vh] text-left sm:px-8 lg:pt-12 lg:pb-[14vh]">
         {/* Hero B5 (owner's pick): headline then the buttons on the left; on a
             desktop the right column holds the statement with the OS marks, and
             the install line sits level with the buttons, so both columns end
