@@ -99,9 +99,12 @@ function ProviderWall() {
           >
             {[...row, ...row].map((m, i) => (
               <Tip key={`${m.name}-${i}`} label={m.name}>
-                <span className="group grid size-16 place-items-center rounded-xl bg-fg/[0.04] transition-colors duration-200 hover:bg-fg/[0.08] sm:size-[84px]">
-                  <span className="text-fg/60 transition-colors duration-200 group-hover:[color:var(--hex)]" style={{ "--hex": m.hex } as React.CSSProperties}>
-                    <BrandGlyph path={m.path} className="size-5 sm:size-6" />
+                <span className="group grid h-12 w-16 place-items-center sm:h-16 sm:w-[84px]">
+                  <span
+                    className="text-fg/60 transition-[color,transform] duration-200 ease-out group-hover:scale-110 group-hover:[color:var(--hex)] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    style={{ "--hex": m.hex } as React.CSSProperties}
+                  >
+                    <BrandGlyph path={m.path} className="size-6 sm:size-7" />
                   </span>
                 </span>
               </Tip>
