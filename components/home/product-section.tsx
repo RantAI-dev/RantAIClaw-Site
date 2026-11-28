@@ -112,10 +112,10 @@ export function ProductSection() {
           aria-labelledby={`product-tab-${tab.id}`}
           // A macOS window (Sequoia's ~10px corners); the console and its
           // Skills page are web pages, so they sit inside Chrome.
-          className="mx-auto mt-6 flex max-w-[1080px] flex-col overflow-hidden rounded-[10px] bg-card shadow-[0_40px_120px_-44px_rgb(5_10_48/0.45),0_0_0_0.5px_rgb(0_0_0/0.35)]"
+          className="cl-product-window mx-auto mt-6 flex max-w-[1080px] flex-col overflow-hidden rounded-[10px] bg-card shadow-[0_40px_120px_-44px_rgb(5_10_48/0.45),0_0_0_0.5px_rgb(0_0_0/0.35)]"
         >
           {active !== "terminal" && <ChromeBar title="RantaiClaw Console" url={active === "skills" ? "127.0.0.1:3939/skills" : "127.0.0.1:3939"} />}
-          <div className={cn("relative w-full", active === "terminal" ? "h-[480px] sm:h-[520px] lg:h-auto lg:aspect-[1456/860]" : "sm:aspect-[1456/906]")}>
+          <div className={cn("relative w-full sm:min-h-0 sm:flex-1", active === "terminal" && "max-sm:h-[480px]")}>
             {active === "terminal" && <TuiDemo active={visible} />}
             {active === "console" && <ConsoleDemo active={visible} />}
             {active === "skills" && <SkillsDemo active={visible} />}

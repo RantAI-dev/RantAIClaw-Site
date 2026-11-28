@@ -378,3 +378,15 @@ footer [data-reveal="letter"][data-armed]:not([data-shown]) {
     transition: none;
   }
 }
+
+/* The product window is sized from the screen's height, so the tabs above it
+   and the whole window fit on one screen together. All three tabs share one
+   height (no jump when switching); the width follows from the console's
+   proportions (1456/906) under the Chrome bar (76px). */
+@media (min-width: 640px) {
+  .cl-product-window {
+    --win-h: min(748px, max(480px, calc(100dvh - 12rem)));
+    height: var(--win-h);
+    max-width: min(1080px, calc((var(--win-h) - 76px) * 1.607));
+  }
+}

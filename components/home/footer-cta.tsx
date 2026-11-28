@@ -39,7 +39,7 @@ export function FooterCta() {
             </p>
           </li>
           <li className="flex gap-2.5">
-            <span aria-hidden="true" className="mt-auto grid size-8 shrink-0 place-items-center rounded-full bg-accent text-navy max-[359px]:hidden">
+            <span aria-hidden="true" className="mt-auto grid size-8 shrink-0 place-items-center rounded-full bg-[#efe8d6] text-fg/60 max-[359px]:hidden">
               <Bot className="size-4" />
             </span>
             <div className="min-w-0 flex-1 rounded-2xl rounded-bl-md bg-card-2 p-3.5">
