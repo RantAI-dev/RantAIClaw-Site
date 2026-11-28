@@ -38,7 +38,7 @@ function LanguageSwitch({ size = "sm", className = "" }: { size?: "sm" | "lg"; c
   const pad = size === "lg" ? "px-5 py-2.5 text-sm" : "px-2.5 py-1 text-xs"
   return (
     <div role="group" aria-label="Language" className={`flex items-center rounded-full bg-[var(--bar-fg)]/[0.07] p-0.5 ${className}`}>
-      <span aria-current="true" className={`rounded-full font-medium ${pad} bg-[var(--bar-fg)] text-[var(--bar-bg)]`}>
+      <span aria-current="true" className={`rounded-full font-medium ${pad} bg-white text-[var(--bar-fg)] shadow-[0_1px_2px_rgb(0_0_0/0.08)]`}>
         EN
       </span>
       <Tip label="Bahasa Indonesia is coming soon" className="[&_[role=tooltip]]:top-full [&_[role=tooltip]]:bottom-auto [&_[role=tooltip]]:mt-2 [&_[role=tooltip]]:mb-0">
