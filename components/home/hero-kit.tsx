@@ -17,6 +17,7 @@ import { SKINS } from "@/components/home/channel-skins"
  */
 
 const HOLD_MS = 4200 // how long a finished conversation stays before the next app
+const INTERLUDE_MS = 6500 // how long the web console stays up before the round starts again
 
 /**
  * The cycle: which app is showing, how much of its conversation is on screen,
@@ -24,7 +25,7 @@ const HOLD_MS = 4200 // how long a finished conversation stays before the next a
  * Telegram's conversation is complete. Under reduced motion nothing turns by
  * itself; picking an app still switches it, without the typing.
  */
-export function useHeroCycle() {
+export function useHeroCycle({ interlude: wantsInterlude }: { interlude?: () => boolean } = {}) {
   const reduce = useReducedMotion()
   const [idx, setIdx] = useState(0)
   const [shown, setShown] = useState(SKINS[0].lines.length)
@@ -34,6 +35,8 @@ export function useHeroCycle() {
   const [onScreen, setOnScreen] = useState(true)
   const [play, setPlay] = useState(0)
   const [paused, setPaused] = useState(false)
+  // After the last app, an optional beat for the web console (desktop stage only).
+  const [interlude, setInterlude] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -72,18 +75,25 @@ export function useHeroCycle() {
     if (!auto || paused || reduce || !onScreen) return
     const t = setTimeout(
       () => {
+        if (!interlude && idx === SKINS.length - 1 && wantsInterlude?.()) {
+          setInterlude(true)
+          return
+        }
+        setInterlude(false)
         setAnimate(true)
         setShown(0)
         setIdx((i) => (i + 1) % SKINS.length)
         setPlay((p) => p + 1)
       },
-      play === 0 ? HOLD_MS : HOLD_MS + 2100
+      interlude ? INTERLUDE_MS : play === 0 ? HOLD_MS : HOLD_MS + 2100
     )
     return () => clearTimeout(t)
-  }, [auto, paused, reduce, onScreen, idx, play])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- wantsInterlude is read when the timer fires
+  }, [auto, paused, reduce, onScreen, idx, play, interlude])
 
   const pick = (i: number) => {
     setAuto(false)
+    setInterlude(false)
     setAnimate(!reduce)
     setShown(reduce ? SKINS[i].lines.length : 0)
     setTyping(false)
@@ -91,7 +101,7 @@ export function useHeroCycle() {
     setPlay((p) => p + 1)
   }
 
-  return { reduce, idx, skin: SKINS[idx], shown, typing, animate, pick, sectionRef, onScreen, paused, setPaused, play }
+  return { reduce, idx, skin: SKINS[idx], shown, typing, animate, pick, sectionRef, onScreen, paused, setPaused, play, interlude }
 }
 
 /**

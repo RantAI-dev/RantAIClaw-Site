@@ -188,7 +188,10 @@ function Lights({ name, onClose, onMin, onZoom }: { name: string; onClose: () =>
 }
 
 export function HeroA() {
-  const { idx, skin, shown, typing, animate, pick, sectionRef, paused, setPaused, play } = useHeroCycle()
+  // The round ends with the web console in Chrome, on the desktop stage only.
+  const { idx, skin, shown, typing, animate, pick, sectionRef, paused, setPaused, play, interlude } = useHeroCycle({
+    interlude: () => window.matchMedia("(min-width: 1024px)").matches,
+  })
   const reduce = useReducedMotion()
   const [wins, setWins] = useState(initialWins)
   const winsRef = useRef(wins)
@@ -342,6 +345,27 @@ export function HeroA() {
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the cycle's app change only
   }, [idx])
+
+  // After the last chat app the demo opens the web console in Chrome for a
+  // beat, then puts it back in the dock before the round starts again.
+  const demoBrowser = useRef(false)
+  useEffect(() => {
+    if (interlude) {
+      const cur = SKINS[idx].id
+      if (winsRef.current[cur].open && !winsRef.current[cur].min) minWin(cur, true)
+      const t = setTimeout(() => {
+        demoBrowser.current = true
+        show("browser")
+      }, reduce ? 0 : 380)
+      return () => clearTimeout(t)
+    }
+    if (demoBrowser.current) {
+      demoBrowser.current = false
+      const b = winsRef.current.browser
+      if (b.open && !b.min) minWin("browser", true)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the console beat starts or ends
+  }, [interlude])
 
   /** Dock: focus an open window, restore a minimised one, or launch a closed one. */
   const launch = (id: WinId) => {
