@@ -5,6 +5,7 @@ import { si_imessage, si_matrix, si_mattermost, si_nextcloud, si_qq, si_signal }
 import { LINKS } from "@/lib/site"
 import { BrandGlyph, SectionHead } from "@/components/home/shared"
 import { AppIcon, type AppId } from "@/components/home/app-icon"
+import { DevChips } from "@/components/home/dev-chips"
 import { GroupChat } from "@/components/home/group-chat"
 
 /**
@@ -82,16 +83,7 @@ function ChannelRoster() {
         ))}
       </ul>
       <p className="mt-6 text-[13px] font-medium text-fg/60">In development</p>
-      <ul className="mt-3 flex flex-wrap gap-1.5">
-        {DEV.map((c) => (
-          <li key={c.name} className="flex items-center gap-1.5 rounded-full bg-fg/[0.06] py-1 pr-2.5 pl-2 text-[12.5px] text-fg/70">
-            <span aria-hidden="true" className="inline-flex size-3.5 shrink-0">
-              {c.mark}
-            </span>
-            {c.name}
-          </li>
-        ))}
-      </ul>
+      <DevChips items={DEV} />
       <a
         href={LINKS.channels}
         target="_blank"

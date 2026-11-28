@@ -168,11 +168,11 @@ export function FooterWordmark({ text, className }: { text: string; className?: 
         {Array.from(text).map((char, i) => (
           <span key={`${char}-${i}`} data-reveal="letter" className="inline-block" style={{ "--i": i } as React.CSSProperties}>
             <span data-wave className="relative inline-block">
-              <span className={`${letterClass} from-[#0b1026]/[0.07] to-transparent`}>{char}</span>
-              <span className="absolute inset-0 inline-block text-[#0b1026]/[0.1]" style={{ opacity: "var(--pull, 0)" }}>
+              <span className={`${letterClass} from-fg/[0.08] to-transparent`}>{char}</span>
+              <span className="absolute inset-0 inline-block text-fg" style={{ opacity: "var(--pull, 0)" }}>
                 {char}
               </span>
-              <span data-wave-ink className={`${letterClass} absolute inset-0 from-[#5cb6f9]/[0.6] to-[#0b1026]/[0.05]`} style={{ opacity: 0 }}>
+              <span data-wave-ink className={`${letterClass} absolute inset-0 from-fg/[0.42] to-fg/[0.06]`} style={{ opacity: 0 }}>
                 {char}
               </span>
             </span>

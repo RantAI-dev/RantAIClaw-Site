@@ -57,7 +57,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
         href: LINKS.rantai,
         external: true,
         // eslint-disable-next-line @next/next/no-img-element -- a static mark
-        logo: <img src={withBase("/logo/rantai.png")} alt="" width={14} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0 brightness-0" />,
+        logo: <img src={withBase("/logo/rantai.png")} alt="" width={14} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0" />,
       },
     ],
   },
@@ -70,7 +70,8 @@ const socials = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative z-[1] flex flex-col gap-3 bg-page-2 px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4">
+    <footer className="relative z-[1] flex flex-col gap-3 bg-page-2 px-3 pb-3 shadow-[0_60vh_0_var(--color-page-2)] sm:gap-4 sm:px-4 sm:pb-4">
+      {/* The shadow fills under the footer with its colour when the overscroll reveal lifts it (a shadow, so the page does not grow). */}
       <FooterReveal />
       <FooterCta />
 
