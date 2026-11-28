@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { Check, Copy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useReducedMotion } from "@/lib/hooks"
-import { LINKS } from "@/lib/site"
-import { PillLink, Tip } from "@/components/home/shared"
+import { useCopy, useReducedMotion } from "@/lib/hooks"
+import { INSTALL, LINKS } from "@/lib/site"
+import { si_apple, si_linux, windows_mark } from "@/lib/brand-paths"
+import { BrandGlyph, CMD_COLORS, PillLink, Tip } from "@/components/home/shared"
 import { AppIcon } from "@/components/home/app-icon"
 import { SKINS } from "@/components/home/channel-skins"
 
@@ -204,7 +206,67 @@ export function Ctas({ className }: { className?: string }) {
   )
 }
 
-/** One short line that fits every width, so a "·" never ends a line. */
-export function Reassure({ className }: { className?: string }) {
-  return <p className={cn("mt-4 text-[13px] whitespace-nowrap text-fg/75", className)}>Free and open source · Linux, macOS, Windows</p>
+
+/** Desktop: the lead set as a two-line statement beside the headline (hero B5). */
+export function Statement({ className }: { className?: string }) {
+  return (
+    <p className={cn("text-[1.625rem] leading-[1.2] font-medium tracking-[-0.02em] text-balance text-fg", className)}>
+      One small Rust binary
+      <br />
+      on your laptop or server.
+    </p>
+  )
+}
+
+const OS_MARKS = [
+  { name: "Linux", path: si_linux },
+  { name: "macOS", path: si_apple },
+  { name: "Windows", path: windows_mark },
+] as const
+
+/** "Free and open source" with the real OS marks (one colour, not links). */
+export function ReassureOs({ className }: { className?: string }) {
+  return (
+    <p className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg/75 max-sm:gap-x-2 max-sm:text-[12px]", className)}>
+      <span>Free and open source</span>
+      {OS_MARKS.map((os) => (
+        <span key={os.name} className="inline-flex items-center gap-1 font-medium text-fg/85">
+          <BrandGlyph path={os.path} className="size-3.5" />
+          {os.name}
+        </span>
+      ))}
+    </p>
+  )
+}
+
+/**
+ * The install one-liner, short enough to sit beside the buttons: the URL is
+ * shortened in the middle on screen, the copy button copies the full command
+ * (also in the tooltip and for screen readers). Desktop only; phones go to
+ * the install section through the Install button.
+ */
+export function InstallLine({ className }: { className?: string }) {
+  const { state, copy } = useCopy()
+  const full = INSTALL.unix
+  return (
+    <div className={cn("inline-flex h-10 max-w-full items-center gap-1 rounded-full bg-fg/[0.035] pr-1 pl-4 shadow-[inset_0_0_0_1px_rgb(11_16_38/0.09)]", className)}>
+      <code title={full} className="truncate font-mono text-[12.5px] whitespace-nowrap">
+        <span className="sr-only">{full}</span>
+        <span aria-hidden="true">
+          <span style={{ color: CMD_COLORS.sub }}>$</span> <span style={{ color: CMD_COLORS.command }}>curl</span> <span style={{ color: CMD_COLORS.flag }}>-fsSL</span>{" "}
+          <span style={{ color: CMD_COLORS.string }}>…/bootstrap.sh</span> <span style={{ color: CMD_COLORS.pipe }}>|</span> <span style={{ color: CMD_COLORS.command }}>bash</span>
+        </span>
+      </code>
+      <Tip label={state === "copied" ? "Copied" : state === "failed" ? "Select it" : "Copy"}>
+        <button
+          type="button"
+          onClick={() => copy(full)}
+          aria-label={state === "copied" ? "Install command copied" : "Copy the install command"}
+          className="grid size-8 shrink-0 place-items-center rounded-full text-fg/60 transition-[background-color,color,transform] duration-150 ease-out hover:bg-fg/[0.06] hover:text-fg active:scale-[0.94]"
+        >
+          {state === "copied" ? <Check aria-hidden="true" className="size-4 text-[#166544]" /> : <Copy aria-hidden="true" className="size-4" />}
+        </button>
+      </Tip>
+    </div>
+  )
 }

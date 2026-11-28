@@ -13,7 +13,7 @@ import { AppIcon } from "@/components/home/app-icon"
 import { DesktopApp } from "@/components/home/desktop-apps"
 import { MacDock, type DockItem } from "@/components/home/mac-dock"
 import { ChromeBar } from "@/components/home/chrome-bar"
-import { Ctas, Headline, Lead, Reassure, useHeroCycle } from "@/components/home/hero-kit"
+import { Ctas, Headline, InstallLine, Lead, ReassureOs, Statement, useHeroCycle } from "@/components/home/hero-kit"
 
 const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then((m) => m.ConsoleDemo), {
   ssr: false,
@@ -445,12 +445,23 @@ export function HeroA() {
   return (
     <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col items-stretch px-5 pt-28 pb-[12vh] text-left sm:px-8 lg:pt-28 lg:pb-[14vh]">
-        <div className="flex flex-col gap-1 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        {/* Hero B5 (owner's pick): headline then the buttons on the left; on a
+            desktop the right column holds the statement with the OS marks, and
+            the install line sits level with the buttons, so both columns end
+            on one line. Phones: headline, buttons, lead, reassurance. */}
+        <div className="flex flex-col lg:grid lg:grid-cols-[auto_auto] lg:justify-between lg:gap-x-10">
           <Headline />
-          <div className="lg:max-w-[26rem] lg:pb-2">
-            <Lead className="mt-4 lg:mt-0" />
-            <Ctas />
-            <Reassure />
+          <div className="hidden self-end pb-2 lg:block">
+            <Statement />
+            <ReassureOs className="mt-3" />
+          </div>
+          <Ctas />
+          <div className="hidden h-11 items-center self-end lg:flex">
+            <InstallLine />
+          </div>
+          <div className="lg:hidden">
+            <Lead />
+            <ReassureOs className="mt-3" />
           </div>
         </div>
 
