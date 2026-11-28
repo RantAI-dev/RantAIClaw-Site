@@ -9,7 +9,8 @@ import { AppIcon, type AppId } from "@/components/home/app-icon"
 /**
  * A dock that behaves like the macOS one: frosted glass with a thin light
  * rim; icons magnify around the pointer with a smooth falloff (the dock
- * widens to make room, everything grows up from one baseline); the app's
+ * widens to make room, everything grows up from one baseline, and the shelf
+ * keeps its height, so magnified icons rise out of it); the app's
  * name shows above the hovered or focused icon; open apps have a small dot;
  * a press darkens the icon; launching a closed app bounces it. Magnification
  * is for a mouse only (touch and pen are ignored), runs on CSS variables written in rAF (no React
@@ -48,15 +49,35 @@ export function MacDock({ items, refFor }: { items: DockItem[]; refFor?: (key: s
       const parent = dock.parentElement?.getBoundingClientRect()
       const centre = parent ? parent.left + parent.width / 2 : 0
       const n = buttons.length
-      buttons.forEach((b, i) => {
-        let s = 1
-        if (px !== null) {
-          const rest = centre + (i - (n - 1) / 2) * (BASE + GAP)
-          const d = Math.abs(px - rest)
-          if (d < RANGE) s = 1 + ((MAX - 1) * (Math.cos((Math.PI * d) / RANGE) + 1)) / 2
-        }
-        b.style.setProperty("--s", s.toFixed(3))
+      const scales = buttons.map((_, i) => {
+        if (px === null) return 1
+        const rest = centre + (i - (n - 1) / 2) * (BASE + GAP)
+        const d = Math.abs(px - rest)
+        return d < RANGE ? 1 + ((MAX - 1) * (Math.cos((Math.PI * d) / RANGE) + 1)) / 2 : 1
       })
+      buttons.forEach((b, i) => b.style.setProperty("--s", scales[i].toFixed(3)))
+      // Keep the icon under the pointer under the pointer, as macOS does: the
+      // dock is centred, so growing would push the outer icons away from the
+      // cursor (and a click would land on the neighbour or the gap). Shift the
+      // grown dock so the pointer's spot in it stays where it was at rest.
+      let shift = 0
+      if (px !== null) {
+        const restLeft = centre - (n * BASE + (n - 1) * GAP) / 2
+        let u = px - restLeft // pointer offset along the resting row
+        let grown = 0 // the same spot along the grown row
+        for (let i = 0; i < n; i++) {
+          const cell = i < n - 1 ? BASE + GAP : BASE
+          if (u <= cell || i === n - 1) {
+            grown += Math.min(Math.max(u, 0), BASE) * scales[i] + Math.max(u - BASE, 0)
+            break
+          }
+          grown += BASE * scales[i] + GAP
+          u -= cell
+        }
+        const grownWidth = scales.reduce((a, s) => a + BASE * s, 0) + (n - 1) * GAP
+        shift = px - grown - (centre - grownWidth / 2)
+      }
+      dock.style.setProperty("--dock-shift", `${shift.toFixed(1)}px`)
     }
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return
@@ -76,6 +97,7 @@ export function MacDock({ items, refFor }: { items: DockItem[]; refFor?: (key: s
       dock.removeEventListener("pointermove", move)
       dock.removeEventListener("pointerleave", leave)
       buttons.forEach((b) => b.style.removeProperty("--s"))
+      dock.style.removeProperty("--dock-shift")
     }
   }, [reduce, items.length])
 
@@ -95,8 +117,10 @@ export function MacDock({ items, refFor }: { items: DockItem[]; refFor?: (key: s
           data-dock-item
           onClick={it.onClick}
           aria-label={it.running ? `${it.name}, open` : it.name}
-          className="group relative flex flex-col items-center outline-none"
-          style={{ width: `calc(${BASE}px * var(--s, 1))` }}
+          className="group relative flex flex-col items-center justify-end outline-none"
+          // The shelf keeps its resting height: a magnified icon grows up out
+          // of the dock (as on macOS), only the width makes room sideways.
+          style={{ width: `calc(${BASE}px * var(--s, 1))`, height: BASE + 8 }}
         >
           {/* The name, above the icon, as macOS shows it. */}
           <span
@@ -108,12 +132,12 @@ export function MacDock({ items, refFor }: { items: DockItem[]; refFor?: (key: s
           </span>
           <span
             key={`${it.key}-${it.bounce ?? 0}`}
-            className={cn("cl-dock-icon block rounded-[24%] group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#2f6aa3]", it.bounce ? "cl-dock-bounce" : "")}
+            className={cn("cl-dock-icon block shrink-0 rounded-[24%] group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#2f6aa3]", it.bounce ? "cl-dock-bounce" : "")}
             style={{ width: `calc(${BASE}px * var(--s, 1))`, height: `calc(${BASE}px * var(--s, 1))` }}
           >
             <AppIcon app={it.app} className="size-full transition-[filter] duration-75 group-active:brightness-[0.62]" />
           </span>
-          <span aria-hidden="true" className={cn("mt-[3px] mb-[1px] size-[4px] rounded-full bg-navy/80 transition-opacity duration-200", it.running ? "opacity-100" : "opacity-0")} />
+          <span aria-hidden="true" className={cn("mt-[3px] mb-[1px] size-[4px] shrink-0 rounded-full bg-navy/80 transition-opacity duration-200", it.running ? "opacity-100" : "opacity-0")} />
         </button>
       ))}
     </div>

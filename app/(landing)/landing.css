@@ -318,6 +318,14 @@ footer [data-reveal="letter"][data-armed]:not([data-shown]) {
 .cl-dock[data-mag="on"] .cl-dock-icon {
   transition-duration: 70ms;
 }
+/* The grown dock slides so the icon under the pointer stays under it. */
+.cl-dock {
+  transform: translateX(var(--dock-shift, 0px));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cl-dock[data-mag="on"] {
+  transition-duration: 70ms;
+}
 @keyframes cl-dock-bounce {
   0%,
   40%,

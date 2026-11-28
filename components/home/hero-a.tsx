@@ -365,6 +365,7 @@ export function HeroA() {
     return (
       <div
         key={id}
+        data-win={id}
         ref={(el) => {
           winRefs.current[id] = el
         }}
