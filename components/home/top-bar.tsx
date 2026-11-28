@@ -1,7 +1,9 @@
 "use client"
 
-import { useEffect, useId, useRef } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { Menu, X } from "lucide-react"
+
+import { cn } from "@/lib/utils"
 
 import { LINKS, NAV_ANCHORS } from "@/lib/site"
 import { ClawMark, Tip } from "@/components/home/shared"
@@ -49,6 +51,19 @@ function LanguageSwitch({ size = "sm", className = "" }: { size?: "sm" | "lg"; c
 }
 
 export function TopBar() {
+  // The bar's Install stays quiet (ghost) while the hero's own Install button
+  // is on screen, and becomes the main button once that one scrolls away.
+  const [heroCta, setHeroCta] = useState(true)
+  useEffect(() => {
+    const el = document.querySelector("[data-hero-cta]")
+    if (!el) {
+      setHeroCta(false)
+      return
+    }
+    const io = new IntersectionObserver(([e]) => setHeroCta(e.isIntersecting), { rootMargin: "-64px 0px 0px 0px" })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const headerRef = useRef<HTMLElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -185,7 +200,12 @@ export function TopBar() {
           <LanguageSwitch className="hidden lg:flex" />
           <a
             href="#install"
-            className="group inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--bar-fg)] px-4 text-sm font-medium text-[var(--bar-bg)] transition-[background-color,color,transform] duration-200 ease-out hover:bg-[var(--bar-fg)]/85 active:scale-[0.97] lg:h-9"
+            className={cn(
+              "group inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] lg:h-9",
+              heroCta
+                ? "bg-transparent text-[var(--bar-fg)] hover:bg-[var(--bar-fg)]/[0.08]"
+                : "bg-[var(--bar-fg)] text-[var(--bar-bg)] hover:bg-[var(--bar-fg)]/85"
+            )}
           >
             Install
           </a>

@@ -205,7 +205,7 @@ export function Lead({ className }: { className?: string }) {
 
 export function Ctas({ className }: { className?: string }) {
   return (
-    <div className={cn("mt-6 flex flex-wrap items-center gap-3", className)}>
+    <div data-hero-cta className={cn("mt-6 flex flex-wrap items-center gap-3", className)}>
       <PillLink href="#install" variant="solid" icon="down">
         Install
       </PillLink>
