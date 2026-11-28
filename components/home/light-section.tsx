@@ -1,147 +1,276 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ArrowRight } from "lucide-react"
 
-import { FOOTPRINT, LINKS } from "@/lib/site"
+import { COMPARE, LINKS } from "@/lib/site"
+import { withBase } from "@/lib/path"
 import { useReducedMotion, useSeen } from "@/lib/hooks"
-import { BrandGlyph, SectionHead } from "@/components/home/shared"
-import { si_apple, si_linux, windows_mark } from "@/lib/brand-paths"
-import { ArrowUpRight } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { ClawMark, SectionHead, Tip } from "@/components/home/shared"
 
 /**
- * S4 — why it is light. Only measured numbers, with where and when they
- * were measured (docs/pillars/8-install-release.md, v0.30.0-alpha, Sep
- * 2026). The README warns those predate the current release, so the note
- * says so and links to the method. No comparisons: nobody has measured the
- * alternatives (the pillar's "TBD" columns).
+ * S4 — Claw next to OpenClaw and Hermes Agent. Only the numbers measured on
+ * 28 Nov 2026 (lib/site.ts COMPARE; method and raw runs in
+ * content/benchmarks.mdx). One headline ratio per metric, rounded down, with
+ * the three bars under it on a linear scale, so the gap shows without reading.
+ * Bars start at full width before JavaScript and under reduced motion; they
+ * grow in once the grid is on screen (`data-seen`, `.cl-bar` in landing.css).
  */
 
-/** OS marks: Apple and Tux from Simple Icons (CC0); Windows from Microsoft Learn's own file. */
-const OS = {
-  mac: { path: si_apple, hex: "#0b1026" },
-  linux: { path: si_linux, hex: "#FCC624" },
-  windows: { path: windows_mark, hex: "#3d9be9" },
-} as const
-const osOf = (triple: string) => (triple.includes("apple") ? OS.mac : triple.includes("windows") ? OS.windows : OS.linux)
+type Key = "claw" | "openclaw" | "hermes"
+const ORDER: Key[] = ["claw", "openclaw", "hermes"]
+const NAME: Record<Key, string> = { claw: "Claw", openclaw: "OpenClaw", hermes: "Hermes Agent" }
+const VER = COMPARE.versions
 
-const CAP_MIB = 35 // the release gate, 35 MB (pillar 8, "Against the gate")
+/** Hermes Agent's own mark (MIT, see public/home/compare/SOURCES.md), drawn in the text colour. */
+const HERMES_MARK = withBase("/home/compare/hermes-agent.svg")
 
-function CountUp({ to, decimals = 0, run }: { to: number; decimals?: number; run: boolean }) {
+const fmt = (x: number, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
+const KIB = 1024
+const MIB = 1024 * 1024
+const GIB = 1024 * 1024 * 1024
+
+type Row = { w: number; n: string; u: string; tip: string }
+type Metric = { id: string; label: string; ratio: number; text: string; sub: string; rows: Record<Key, Row> }
+
+const idle = COMPARE.idleKiB
+const disk = COMPARE.installBytes
+const ready = COMPARE.readyMs
+const maxOf = (o: Record<Key, number>) => Math.max(...ORDER.map((k) => o[k]))
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "es"}`
+
+const METRICS: Metric[] = [
+  {
+    id: "memory",
+    label: "Idle memory",
+    ratio: Math.floor(idle.openclaw / idle.claw),
+    text: "less idle memory than OpenClaw",
+    sub: `and ${Math.floor(idle.hermes / idle.claw)}× less than Hermes Agent`,
+    rows: Object.fromEntries(
+      ORDER.map((k) => [
+        k,
+        {
+          w: idle[k] / maxOf(idle),
+          n: fmt(idle[k] / KIB, k === "claw" ? 1 : 0),
+          u: "MiB",
+          tip: `${VER[k]} · ${fmt(idle[k] / KIB, 1)} MiB, ${plural(COMPARE.processes[k], "process")}`,
+        },
+      ])
+    ) as Record<Key, Row>,
+  },
+  {
+    id: "install",
+    label: "Install size",
+    ratio: Math.floor(disk.openclaw / disk.claw),
+    text: "smaller install than OpenClaw",
+    sub: `${Math.floor(disk.hermes / disk.claw)}× smaller than Hermes Agent`,
+    rows: {
+      claw: { w: disk.claw / maxOf(disk), n: fmt(disk.claw / MIB, 1), u: "MiB", tip: `${VER.claw} · ${fmt(disk.claw / MIB, 1)} MiB, one binary` },
+      openclaw: { w: disk.openclaw / maxOf(disk), n: fmt(disk.openclaw / MIB), u: "MiB", tip: `${VER.openclaw} · ${fmt(disk.openclaw / MIB, 1)} MiB + Node.js` },
+      hermes: {
+        w: disk.hermes / maxOf(disk),
+        n: fmt(disk.hermes / MIB),
+        u: "MiB",
+        tip: `${VER.hermes} · ${fmt(COMPARE.hermesDefaultBytes / MIB)} MiB with optional tools`,
+      },
+    },
+  },
+  {
+    id: "ready",
+    label: "Time to ready",
+    ratio: Math.floor(ready.openclaw / ready.claw),
+    text: "faster to ready than OpenClaw",
+    sub: `${Math.floor(ready.hermes / ready.claw)}× faster than Hermes Agent`,
+    rows: {
+      claw: { w: ready.claw / maxOf(ready), n: fmt(ready.claw), u: "ms", tip: `${VER.claw} · ${ready.claw} ms to port open` },
+      openclaw: {
+        w: ready.openclaw / maxOf(ready),
+        n: fmt(ready.openclaw / 1000, 1),
+        u: "s",
+        tip: `${VER.openclaw} · fully ready at ${fmt(COMPARE.openclawFullyReadyMs / 1000, 1)} s`,
+      },
+      hermes: { w: ready.hermes / maxOf(ready), n: fmt(ready.hermes / 1000, 1), u: "s", tip: `${VER.hermes} · ${fmt(ready.hermes / 1000, 2)} s, ready log line` },
+    },
+  },
+]
+
+/** A fixed 16 px slot, so every name starts on the same line. OpenClaw has no licensed mark: a neutral dot. */
+function Mark({ k }: { k: Key }) {
+  return (
+    <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
+      {k === "claw" ? (
+        <ClawMark className="w-[15px] text-fg" />
+      ) : k === "hermes" ? (
+        <span
+          className="size-4 bg-current"
+          style={{
+            maskImage: `url(${HERMES_MARK})`,
+            WebkitMaskImage: `url(${HERMES_MARK})`,
+            maskSize: "contain",
+            WebkitMaskSize: "contain",
+            maskRepeat: "no-repeat",
+            WebkitMaskRepeat: "no-repeat",
+            maskPosition: "center",
+            WebkitMaskPosition: "center",
+          }}
+        />
+      ) : (
+        <span className="size-[7px] rounded-full bg-current opacity-50" />
+      )}
+    </span>
+  )
+}
+
+function CountUp({ to, run }: { to: number; run: boolean }) {
   const reduce = useReducedMotion()
   const [v, setV] = useState(to)
   useEffect(() => {
-    if (!run || reduce) return
+    if (reduce) {
+      setV(to)
+      return
+    }
+    if (!run) {
+      setV(0)
+      return
+    }
     let frame = 0
     const start = performance.now()
     const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / 1100)
-      const eased = 1 - Math.pow(1 - k, 3)
-      setV(to * eased)
+      const k = Math.min(1, (now - start) / 1200)
+      setV(Math.round(to * (1 - Math.pow(1 - k, 3))))
       if (k < 1) frame = requestAnimationFrame(tick)
     }
-    setV(0)
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [run, reduce, to])
-  return <>{v.toFixed(decimals)}</>
+  return <>{fmt(v)}</>
+}
+
+function BarRow({ k, row, i }: { k: Key; row: Row; i: number }) {
+  const claw = k === "claw"
+  return (
+    <Tip label={row.tip} className="flex w-full">
+      <div
+        tabIndex={0}
+        aria-label={`${NAME[k]}: ${row.n} ${row.u}. ${row.tip}`}
+        className="group/row grid w-full grid-cols-[7.25rem_minmax(0,1fr)_4.25rem] items-center gap-3 rounded-md transition-opacity duration-200 ease-out group-hover/bars:opacity-50 group-has-[:focus-visible]/bars:opacity-50 hover:opacity-100! focus-visible:opacity-100! motion-reduce:transition-none"
+      >
+        <span
+          className={cn(
+            "flex min-w-0 items-center gap-2 text-[13px] transition-colors duration-200",
+            claw ? "font-medium text-fg" : "text-fg/70 group-hover/row:text-fg group-focus-visible/row:text-fg"
+          )}
+        >
+          <Mark k={k} />
+          <span className="truncate">{NAME[k]}</span>
+        </span>
+        <span className="relative h-2 overflow-hidden rounded-full bg-fg/[0.05]">
+          <span
+            className={cn(
+              "cl-bar absolute inset-y-0 left-0 rounded-full",
+              claw ? "bg-link group-hover/row:bg-[#0f5a92]" : "bg-fg/20 group-hover/row:bg-fg/30 group-focus-visible/row:bg-fg/30"
+            )}
+            style={{ "--to": row.w, "--delay": `${i * 90}ms` } as React.CSSProperties}
+          />
+        </span>
+        <span className="text-right text-[13px] whitespace-nowrap">
+          <span className={cn("font-medium tabular-nums", claw && "text-link")}>{row.n}</span>
+          <span className="ml-[0.22em] text-fg/60">{row.u}</span>
+        </span>
+      </div>
+    </Tip>
+  )
+}
+
+function RatioCard({ m, big, run }: { m: Metric; big?: boolean; run: boolean }) {
+  return (
+    <figure className={cn("m-0 flex min-w-0 flex-col justify-between gap-6 rounded-[20px] bg-card p-5 sm:gap-8 sm:p-8", big && "lg:row-span-2")}>
+      <figcaption className={cn(!big && "sm:flex sm:items-end sm:gap-5")}>
+        <p
+          className={cn(
+            "leading-[0.9] font-medium tracking-[-0.05em] whitespace-nowrap text-fg tabular-nums",
+            big ? "text-[88px] sm:text-[120px] lg:text-[152px]" : "text-[60px] sm:text-[80px]"
+          )}
+        >
+          <span aria-hidden="true">
+            <CountUp to={m.ratio} run={run} />
+          </span>
+          <span className="sr-only">{m.ratio}</span>
+          <span className="ml-[0.04em] text-[0.62em] font-normal tracking-[-0.02em] text-link">×</span>
+        </p>
+        <div className={cn(!big && "sm:pb-1")}>
+          <p className={cn("mt-3 text-[16px] leading-snug tracking-[-0.01em] text-fg", big ? "sm:mt-4 sm:text-[21px]" : "sm:mt-0 sm:text-[17px]")}>
+            {m.text}
+          </p>
+          <p className={cn("mt-1 text-[13.5px] text-fg/60", big ? "sm:text-[15px]" : "sm:text-[14px]")}>{m.sub}</p>
+        </div>
+      </figcaption>
+      <div className="group/bars grid gap-2.5" aria-label={m.label} role="group">
+        {ORDER.map((k, i) => (
+          <BarRow key={k} k={k} row={m.rows[k]} i={i} />
+        ))}
+      </div>
+    </figure>
+  )
 }
 
 export function LightSection() {
-  const { ref, seen } = useSeen<HTMLDivElement>(0.3)
-  const [hover, setHover] = useState<number | null>(null)
-  const rss = FOOTPRINT.idleRssMiB
+  const { ref, seen } = useSeen<HTMLDivElement>(0.25)
+  const [memory, install, start] = METRICS
 
   return (
     <section id="light" aria-labelledby="light-title" className="relative px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-[1200px]">
         <SectionHead
           id="light-title"
-          title="Light enough to leave running."
+          title="A fraction of the weight."
           lead={
             <>
-              No garbage collector, no interpreter, nothing else to install.
-              <span className="max-sm:hidden"> One file that sits quietly until a message arrives.</span>
+              Same machine, same day<span className="max-sm:hidden">, same harness</span>. Claw idles in {fmt(idle.claw / KIB, 1)} MiB and
+              is ready in {ready.claw} ms.
             </>
           }
         />
 
-        <div ref={ref} className="mt-12 grid gap-3 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <dl className="grid grid-cols-3 gap-3 lg:grid-cols-1">
-            {[
-              { value: <CountUp to={rss.tui} decimals={1} run={seen} />, unit: "MiB", label: "idle memory", detail: `chat ${rss.tui} · gateway ${rss.gateway} · daemon ${rss.daemon} MiB` },
-              { value: <>~<CountUp to={FOOTPRINT.coldStartMs} run={seen} /></>, unit: "ms", label: "to start", detail: "loads config and profile" },
-              { value: <CountUp to={FOOTPRINT.targets.length} run={seen} />, unit: "builds", label: "per release", detail: "Linux, macOS, Windows · x64 and ARM" },
-            ].map((s) => (
-              <div key={s.label} className="rounded-[20px] bg-card p-4 sm:p-6">
-                <dt className="sr-only">{s.label}</dt>
-                <dd>
-                  <p className="text-[1.75rem] leading-none font-medium tracking-[-0.04em] text-fg tabular-nums sm:text-[2.75rem] lg:text-[3.25rem]">
-                    {s.value}
-                    <span className="ml-1 text-[0.45em] font-normal tracking-normal text-link">{s.unit}</span>
-                  </p>
-                  <p className="mt-2 text-[13px] text-fg/70 sm:text-[15px]">{s.label}</p>
-                  <p className="mt-1 text-[12px] leading-snug text-fg/60 max-sm:hidden">{s.detail}</p>
-                </dd>
-              </div>
-            ))}
-          </dl>
+        <div ref={ref} className="mt-12 grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <RatioCard m={memory} big run={seen} />
+          <RatioCard m={install} run={seen} />
+          <RatioCard m={start} run={seen} />
 
-          <figure className="flex flex-col rounded-[20px] bg-card p-5 sm:p-8">
-            <figcaption className="flex items-baseline justify-between gap-4">
-              <span className="text-[15px] font-medium text-fg">Binary size, per platform</span>
-              <span className="text-[12px] text-fg/60">MiB</span>
-            </figcaption>
-            <ul className="mt-6 flex flex-1 flex-col justify-between gap-3.5" onMouseLeave={() => setHover(null)}>
-              {FOOTPRINT.targets.map((t, i) => (
-                <li
-                  key={t.triple}
-                  onMouseEnter={() => setHover(i)}
-                  className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[13rem_1fr_3rem]"
-                >
-                  <span className={`flex min-w-0 items-start gap-2.5 transition-colors duration-200 ${hover === i ? "text-fg" : "text-fg/70"}`}>
-                    {/* A fixed 16 px slot, so every label starts on the same line; brand colour on hover. */}
-                    <span aria-hidden="true" className="inline-flex h-[1.25rem] w-4 shrink-0 items-center justify-center">
-                      <span className="transition-colors duration-200" style={{ color: hover === i ? osOf(t.triple).hex : "currentColor" }}>
-                        <BrandGlyph path={osOf(t.triple).path} className="size-3.5" />
-                      </span>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[13px] leading-[1.25rem] sm:text-[14px]">{t.target}</span>
-                      <span className="block text-[11.5px] leading-tight text-fg/60 max-sm:hidden">{t.triple}</span>
-                    </span>
+          <div className="flex flex-col gap-3 rounded-[20px] bg-card p-5 sm:px-8 lg:col-span-2 lg:flex-row lg:items-center lg:gap-10 lg:py-5">
+            <p className="text-[13px] text-fg/60">Needs first</p>
+            <ul className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-10">
+              {ORDER.map((k) => (
+                <li key={k} className="flex items-center justify-between gap-2.5 text-[13.5px] sm:text-[14px] lg:justify-start">
+                  <span className={cn("flex items-center gap-2", k === "claw" ? "font-medium text-fg" : "text-fg/70")}>
+                    <Mark k={k} />
+                    {NAME[k]}
                   </span>
-                  <span className="h-3 overflow-hidden rounded-full bg-fg/[0.05] max-sm:order-3 max-sm:col-span-2">
-                    <span
-                      className="cl-grow block h-full rounded-full"
-                      style={
-                        {
-                          "--to": t.mib / CAP_MIB,
-                          "--delay": `${i * 70}ms`,
-                          background: hover === null || hover === i ? "linear-gradient(90deg, #1769a6, #5cb6f9)" : "rgb(92 182 249 / 0.35)",
-                        } as React.CSSProperties
-                      }
-                    />
-                  </span>
-                  <span className={`text-right text-[13px] tabular-nums transition-colors duration-200 sm:text-[14px] ${hover === i ? "text-fg" : "text-fg/60"}`}>
-                    {t.mib.toFixed(1)}
-                  </span>
+                  <span className={cn("font-medium", k === "claw" ? "text-link" : "text-fg")}>{COMPARE.needs[k]}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[12px] leading-relaxed text-fg/60">
-              Shipped {FOOTPRINT.version} binaries, measured {FOOTPRINT.measured}. Yours depends on the channels, providers and MCP servers you turn on.{" "}
-              <a
-                href={LINKS.footprint}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="whitespace-nowrap text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg"
-              >
-                Measurement notes on GitHub
-                <ArrowUpRight aria-hidden="true" className="ml-0.5 inline size-3.5 align-[-2px]" />
-              </a>
-            </p>
-          </figure>
+          </div>
         </div>
+
+        <p className="mt-5 max-w-[58rem] text-[12px] leading-relaxed text-pretty text-fg/60">
+          Claw {VER.claw}, OpenClaw {VER.openclaw}, Hermes Agent {VER.hermes}. Measured {COMPARE.measured} on one Linux VM, median
+          of 5 runs, each as an idle gateway with no channels. Not under load, and the three have different features. Install
+          size excludes download caches, and for Hermes Agent its optional browser, ffmpeg and computer-use tools (
+          {fmt(COMPARE.hermesDefaultBytes / GIB, 2)} GiB with them). Ready means the port accepts connections: OpenClaw is fully
+          ready at {fmt(COMPARE.openclawFullyReadyMs / 1000, 1)} s; Hermes Agent opens no port, so its ready log line is used.{" "}
+          <a
+            href={withBase(LINKS.benchmarks)}
+            className="group/more whitespace-nowrap text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg"
+          >
+            How we measured
+            <ArrowRight
+              aria-hidden="true"
+              className="ml-0.5 inline size-3.5 align-[-2px] transition-transform duration-200 group-hover/more:translate-x-0.5 motion-reduce:transition-none"
+            />
+          </a>
+        </p>
       </div>
     </section>
   )

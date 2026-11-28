@@ -6,5 +6,6 @@ export default {
   'knowledge-base': 'Knowledge Base',
   reference: 'Reference',
   recipes: 'Recipes',
+  benchmarks: 'Benchmarks',
   contributing: 'Contributing',
 }

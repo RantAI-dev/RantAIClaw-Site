@@ -16,11 +16,11 @@ export const LINKS = {
   repo: REPO,
   releases: RELEASES,
   license: `${REPO}/blob/main/LICENSE`,
-  footprint: `${REPO}/blob/main/docs/pillars/8-install-release.md`,
   channels: `${REPO}/blob/main/docs/reference/channels.md`,
   providers: `${REPO}/blob/main/docs/reference/providers.md`,
   providersDocs: "/docs/reference/providers/",
   kbDocs: "/docs/knowledge-base/",
+  benchmarks: "/docs/benchmarks/",
   clawhub: "https://clawhub.ai",
   rantai: "https://rantai.dev",
   email: `mailto:${CONTACT_EMAIL}`,
@@ -87,24 +87,30 @@ export const DEV_CHANNELS = [
 ] as const
 
 /**
- * Footprint, docs/pillars/8-install-release.md, "How the footprint numbers
- * were measured": the shipped v0.30.0-alpha binaries, measured 2026-09-07/08.
- * The README says these predate the current release and asks readers to
- * measure their own configuration, so the page shows the date and version.
+ * Claw next to OpenClaw and Hermes Agent, measured 2026-11-28 on one Linux VM
+ * with one harness: medians of 5 runs, each runtime as an idle gateway with no
+ * channels. Raw units as measured, so the page and the ratios (rounded down)
+ * are computed from the same numbers. Method, raw runs and caveats:
+ * content/benchmarks.mdx.
  */
-export const FOOTPRINT = {
-  version: "v0.30.0-alpha",
-  measured: "Sep 2026",
-  idleRssMiB: { tui: 27.4, gateway: 26.7, daemon: 30.3 },
-  coldStartMs: 10, // "< 10 ms" for --version, below the timer's resolution
-  targets: [
-    { target: "macOS, Apple silicon", triple: "aarch64-apple-darwin", mib: 20.48 },
-    { target: "Linux, ARMv7", triple: "armv7-unknown-linux-gnueabihf", mib: 25.62 },
-    { target: "Linux, ARM64", triple: "aarch64-unknown-linux-gnu", mib: 26.99 },
-    { target: "Windows, x64", triple: "x86_64-pc-windows-msvc", mib: 28.07 },
-    { target: "macOS, Intel", triple: "x86_64-apple-darwin", mib: 28.72 },
-    { target: "Linux, x64", triple: "x86_64-unknown-linux-gnu", mib: 34.48 },
-  ],
+export const COMPARE = {
+  measured: "28 Nov 2026",
+  versions: { claw: "v0.38.0-alpha", openclaw: "2026.11.11", hermes: "v0.23.5" },
+  /** Idle RSS of the whole process tree, 30 s after ready, KiB. */
+  idleKiB: { claw: 28_528, openclaw: 1_544_480, hermes: 266_404 },
+  processes: { claw: 1, openclaw: 5, hermes: 1 },
+  /**
+   * Install on disk without download caches, bytes. Hermes Agent without its
+   * optional browser, ffmpeg and computer-use tools (incl. its uv Python copy);
+   * its full default install is `hermesDefaultBytes`. OpenClaw needs Node.js
+   * on top, not counted.
+   */
+  installBytes: { claw: 31_150_512, openclaw: 574_950_496, hermes: 1_509_998_246 },
+  hermesDefaultBytes: 2_464_156_078,
+  /** Launch to port open, ms (Hermes Agent opens no port without channels: its ready log line). */
+  readyMs: { claw: 38, openclaw: 14_288, hermes: 7_584 },
+  openclawFullyReadyMs: 21_885,
+  needs: { claw: "Nothing else", openclaw: "Node.js 24.16+", hermes: "git and curl" },
 } as const
 
 /** docs/reference/providers.md "Provider Catalog" (verified 2026-11-06): 32 rows. */

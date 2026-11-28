@@ -183,6 +183,22 @@
   }
 }
 
+/* Comparison bars: width, not scale, so the shortest bar keeps a 3 px sliver
+   and its rounded ends stay round. Full width before JavaScript. */
+.cl-bar {
+  width: max(3px, calc(var(--to, 1) * 100%));
+}
+[data-seen="false"] .cl-bar {
+  width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cl-bar {
+    transition:
+      width 1000ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+      background-color 200ms ease-out;
+  }
+}
+
 /* The phone menu sheet (a native <dialog>), as on the Lakehouse site. */
 .cl-sheet {
   display: none;

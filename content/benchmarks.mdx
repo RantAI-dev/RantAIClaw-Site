@@ -1,0 +1,174 @@
+---
+title: Benchmarks
+description: Install size, idle memory and start time of RantAI Claw, OpenClaw and Hermes Agent, measured on the same machine with the same harness.
+---
+
+# Benchmarks
+
+The numbers on the landing page compare RantAI Claw with two other self-hosted agent runtimes, OpenClaw and Hermes Agent. All three were measured on the same day, on the same machine, with the same script. This page lists the machine, the versions, the exact commands, every run, and what the numbers do not say.
+
+They are re-measured for each Claw release. The date and versions below say which run you are reading.
+
+**Last run:** 28 November 2026.
+
+## Summary
+
+Medians of 5 runs, each runtime started as an idle gateway with no channels connected.
+
+| | Claw | OpenClaw | Hermes Agent |
+|---|---|---|---|
+| Idle memory (RSS, whole process tree) | **27.9 MiB** | 1,508 MiB | 260 MiB |
+| Install size (without download caches) | **29.7 MiB** | 548 MiB + Node.js | 1,440 MiB (1.41 GiB) without optional tools; 2.29 GiB by default |
+| Time to ready (port open) | **38 ms** | 14.3 s (fully ready at 21.9 s) | 7.6 s (ready log line) |
+| Needs installed first | Nothing | Node.js 24.16+ | git and curl |
+
+Ratios on the medians, rounded down: OpenClaw uses 54× and Hermes Agent 9× Claw's idle memory; OpenClaw's install is 18× and Hermes Agent's 48× Claw's; Claw reaches an open port 376× sooner than OpenClaw and 199× sooner than Hermes Agent's ready log line.
+
+## Machine
+
+- A shared VM (KVM guest). Other workloads ran during the measurements; it is not a quiet benchmark host.
+- CPU: Intel Xeon E5-2680 v4 @ 2.40 GHz, 8 vCPU (1 socket, 1 thread per core).
+- RAM: 11 GiB, swap 4 GiB. The runtimes ran with swap disabled for their cgroup (`MemorySwapMax=0`).
+- OS: Ubuntu 24.04.3 LTS, kernel 6.8.0-149-generic.
+- Shared runtimes already on the machine: Node.js v24.19.0, Python 3.12.3.
+
+## Versions
+
+| Runtime | Version | Released | Source |
+|---|---|---|---|
+| RantAI Claw | v0.38.0-alpha, prebuilt `x86_64-unknown-linux-gnu` binary | 2026-11-27 | [GitHub release](https://github.com/RantAI-dev/RantAIClaw/releases/tag/v0.38.0-alpha) |
+| OpenClaw | 2026.11.11 (`a257c0f`), npm dist-tag `latest` | 2026-11-28 | [npm](https://www.npmjs.com/package/openclaw), [repository](https://github.com/openclaw/openclaw) |
+| Hermes Agent | v0.23.5 (commit `a428f5344f`), stable channel | 2026-11-28 | [GitHub release](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.5) |
+
+How "latest stable" was chosen:
+
+- **Claw:** every release is tagged `-alpha`. The GitHub "latest release" was used, and the archive checksum matched the digest GitHub lists for it.
+- **OpenClaw:** the documented install command (`npm install -g openclaw@latest`) installs 2026.11.11, so that was measured. The newest non-prerelease GitHub release at the time was v2026.11.10.
+- **Hermes Agent:** PyPI was four releases behind GitHub, and v0.23.5 declares its core dependencies for Python 3.14 only. The official installer was used instead; it installs the latest stable release and brings its own Python 3.14.
+
+## Method
+
+Every command ran with `HOME`, the XDG folders, the npm, pip and uv caches and `TMPDIR` pointed into one empty folder, so each install could be measured and removed on its own.
+
+### Install
+
+```bash
+# Claw: the official release binary, no compile
+curl -sLO https://github.com/RantAI-dev/RantAIClaw/releases/download/v0.38.0-alpha/rantaiclaw-x86_64-unknown-linux-gnu.tar.gz
+tar xzf rantaiclaw-x86_64-unknown-linux-gnu.tar.gz -C bin
+rantaiclaw onboard --api-key sk-dummy-not-real --provider openrouter
+
+# OpenClaw: npm into an isolated prefix
+npm install -g openclaw@latest --allow-scripts=openclaw --prefix "$B/oc"
+openclaw onboard --non-interactive --accept-risk --mode local --anthropic-api-key sk-ant-dummy-not-real \
+  --gateway-port 38082 --gateway-bind loopback --skip-daemon --skip-channels --skip-skills \
+  --skip-health --skip-search --skip-ui --skip-hooks
+
+# Hermes Agent: the official installer (read in full first), non-interactive, defaults
+curl -sL https://hermes-agent.nousresearch.com/install.sh -o hermes-install.sh
+bash hermes-install.sh --non-interactive --verbose
+echo "OPENROUTER_API_KEY=sk-or-dummy-not-real" >> "$HOME/.hermes/.env"
+hermes config set model.provider openrouter
+hermes config set model.default anthropic/claude-sonnet-4.6
+```
+
+The API keys are dummies: no runtime talked to a model during the measurements.
+
+### Run
+
+Each runtime was started as the process it uses to wait for chat messages, with no channels and no conversation, inside its own cgroup with a 2 GiB memory cap and no swap:
+
+```bash
+systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0 --unit=compete-<name>-<n> <cmd>
+#   Claw:          rantaiclaw daemon -p 38081 --host 127.0.0.1
+#   OpenClaw:      openclaw gateway --port 38082
+#   Hermes Agent:  hermes gateway run -v
+```
+
+### Harness
+
+One Python script, the same for all three:
+
+1. Start the command and record the time.
+2. Poll for the ready signal and record the time since launch.
+3. Wait 30 seconds after ready.
+4. Sum `VmRSS` (from `/proc/PID/status`) and `Pss` (from `/proc/PID/smaps_rollup`) over every process in the run's cgroup, so child and re-parented processes are counted.
+5. Stop every process by PID (SIGTERM; no SIGKILL was needed).
+
+One warm-up run per runtime, then 5 measured runs, one runtime at a time. The tables report the median.
+
+Ready signals:
+
+- **Claw:** TCP port 38081 accepts a connection. Also recorded: the first HTTP 200 from `/health`.
+- **OpenClaw:** TCP port 38082 accepts a connection. Also recorded: the first HTTP 200 from `/readyz`, which reports not ready for several seconds after the port opens.
+- **Hermes Agent:** with no messaging platform configured it opens no fixed TCP port, so the signal is the log line `INFO gateway.run: Press Ctrl+C to stop` (printed with `-v`), which comes after its model and tool warm-up.
+
+## Results
+
+### Install size on disk
+
+Apparent size (`du -sb`), excluding download caches.
+
+| | Claw | OpenClaw | Hermes Agent |
+|---|---|---|---|
+| What was installed | one binary | npm package and 76 direct dependencies (44,056 files) | git checkout, Python environment and bundled toolchain (119,446 files) |
+| Install | 31,150,512 B = **29.7 MiB** | 574,950,496 B = **548.3 MiB** | 2,464,156,078 B = **2.29 GiB** |
+| Without optional tools | | | 1,509,998,246 B = **1.41 GiB** |
+| Download caches left behind | none | 305.8 MiB (npm cache) | 611.3 MiB (uv and pnpm caches) |
+
+- **Claw** needs nothing else: the binary links only `libgcc_s`, `libm` and `libc`.
+- **OpenClaw** runs on the machine's Node.js (v24.19.0, about 198.6 MB), which is not counted above.
+- **Hermes Agent** brings its own Python 3.14 and Node.js, both counted above. Its default install also brings Chromium, ffmpeg and a computer-use driver (954,157,832 B together) that the idle gateway does not use; the landing page uses the install without them. The installer has `--skip-browser` and `--skip-computer-use`; ffmpeg has no skip flag.
+
+### Idle memory
+
+Sum over the whole process tree, 30 seconds after ready. KiB.
+
+| Run | Claw RSS | Claw PSS | OpenClaw RSS | OpenClaw PSS | Hermes Agent RSS | Hermes Agent PSS |
+|---|---|---|---|---|---|---|
+| 1 | 28,560 | 25,980 | 1,544,480 | 1,312,736 | 267,752 | 264,535 |
+| 2 | 28,244 | 25,664 | 1,547,848 | 1,315,955 | 267,028 | 263,829 |
+| 3 | 28,528 | 25,963 | 1,552,468 | 1,320,556 | 265,200 | 261,954 |
+| 4 | 28,224 | 25,737 | 1,508,816 | 1,277,068 | 266,404 | 263,100 |
+| 5 | 28,696 | 26,085 | 1,522,108 | 1,290,188 | 265,628 | 262,324 |
+| **Median** | **28,528 (27.9 MiB)** | **25,963 (25.4 MiB)** | **1,544,480 (1,508 MiB)** | **1,312,736 (1,282 MiB)** | **266,404 (260.2 MiB)** | **263,100 (256.9 MiB)** |
+| Processes | 1 | 1 | 5 | 5 | 1 | 1 |
+
+On PSS instead of RSS the ratios, rounded down, are 50× (OpenClaw) and 10× (Hermes Agent).
+
+### Time to ready
+
+Seconds from launch (including the `systemd-run` wrapper, tens of milliseconds) to ready, after one warm-up run so the file cache was warm for all three.
+
+| Run | Claw port | Claw `/health` | OpenClaw port | OpenClaw `/readyz` | Hermes Agent log line |
+|---|---|---|---|---|---|
+| 1 | 0.045 | 0.080 | 16.941 | 24.189 | 7.776 |
+| 2 | 0.038 | 0.042 | 14.288 | 21.885 | 7.584 |
+| 3 | 0.044 | 0.049 | 15.130 | 22.415 | 7.383 |
+| 4 | 0.038 | 0.041 | 13.825 | 21.143 | 7.655 |
+| 5 | 0.038 | 0.043 | 14.093 | 21.321 | 7.575 |
+| **Median** | **0.038** | **0.043** | **14.288** | **21.885** | **7.584** |
+
+The landing page uses the port-open times, the basis most favourable to OpenClaw.
+
+### Prerequisites
+
+From each project's install documentation.
+
+| Runtime | Must be installed first |
+|---|---|
+| Claw | Nothing for the prebuilt binary (glibc Linux x86_64). The install script needs `curl` and a shell. |
+| OpenClaw | Node.js 24.16.0+ on 24.x, or 26.1.0+ (`engines`: `>=24.16.0 <25 \|\| >=26.1.0`). Its `install.sh` one-liner installs Node.js if it is missing. |
+| Hermes Agent | `git` and `curl`. The installer then provisions Python 3.14, Node.js, npm, pnpm, ripgrep, FFmpeg and Chromium itself. |
+
+## What these numbers do not say
+
+- **The feature sets differ.** Claw is an alpha with its default feature set; OpenClaw and Hermes Agent are larger products. This compares what each project ships for the same job, waiting idle for a message, not equal features.
+- **"Idle gateway" is not the same work in each project.** Claw `daemon` runs its gateway, channels, heartbeat and scheduler. OpenClaw `gateway` loads 16 bundled plugins, 12 to 14 worker threads, SQLite state and 4 child Node.js processes. Hermes Agent `gateway run` runs its messaging gateway, cron scheduler and kanban dispatcher in one Python process.
+- **Not under load.** Idle numbers say nothing about memory or speed during a conversation.
+- **OpenClaw ran on Node.js 24.19.0,** inside its supported range but below its recommended security patch level. A newer Node.js could change its memory and start time somewhat; not tested.
+- **OpenClaw starts in two stages:** the port opens at about 14 s, `/readyz` reports ready at about 22 s. The machine's CPU was also busy at the time.
+- **Hermes Agent's ready signal is a log line, not a port,** and includes its Python bootstrap; no comparable port exists without a messaging platform.
+- **Hermes Agent's install size depends on its defaults** (see above). Both figures are given.
+- **OpenClaw's install skipped three dependency lifecycle scripts** (`@google/genai`, `esbuild`, `protobufjs`) that npm did not allow, as its README's command does. The gateway started and ran without them.
+- **One shared VM.** Other workloads ran at the same time, so absolute numbers on your machine will differ. Run the commands above to measure your own.
