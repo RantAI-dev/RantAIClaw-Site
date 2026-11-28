@@ -121,7 +121,7 @@ function AppName({ skin, animate }: { skin: HeroSkin; animate: boolean }) {
         key={skin.id}
         className={cn("flex items-center gap-[0.18em] whitespace-nowrap", w != null && "absolute inset-y-0 left-0", animate && "cl-word-in")}
       >
-        <AppIcon app={skin.id} className="size-[0.82em] shadow-[0_4px_14px_-6px_rgb(5_10_48/0.35)]" />
+        <AppIcon app={skin.id} className="size-[0.82em]" />
         <span>{skin.name}</span>
       </span>
     </span>
