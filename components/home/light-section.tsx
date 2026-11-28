@@ -23,9 +23,6 @@ const ORDER: Key[] = ["claw", "openclaw", "hermes"]
 const NAME: Record<Key, string> = { claw: "Claw", openclaw: "OpenClaw", hermes: "Hermes Agent" }
 const VER = COMPARE.versions
 
-/** Hermes Agent's own mark (MIT, see public/home/compare/SOURCES.md), drawn in the text colour. */
-const HERMES_MARK = withBase("/home/compare/hermes-agent.svg")
-
 const fmt = (x: number, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
 const KIB = 1024
 const MIB = 1024 * 1024
@@ -95,26 +92,12 @@ const METRICS: Metric[] = [
   },
 ]
 
-/** A fixed 16 px slot, so every name starts on the same line. OpenClaw has no licensed mark: a neutral dot. */
+/** A fixed 16 px slot, so every name starts on the same line. The other two get the same neutral dot (OpenClaw's brand guide does not allow its mark; Hermes Agent matches it, owner's call). */
 function Mark({ k }: { k: Key }) {
   return (
     <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
       {k === "claw" ? (
         <ClawMark className="w-[15px] text-fg" />
-      ) : k === "hermes" ? (
-        <span
-          className="size-4 bg-current"
-          style={{
-            maskImage: `url(${HERMES_MARK})`,
-            WebkitMaskImage: `url(${HERMES_MARK})`,
-            maskSize: "contain",
-            WebkitMaskSize: "contain",
-            maskRepeat: "no-repeat",
-            WebkitMaskRepeat: "no-repeat",
-            maskPosition: "center",
-            WebkitMaskPosition: "center",
-          }}
-        />
       ) : (
         <span className="size-[7px] rounded-full bg-current opacity-50" />
       )}
