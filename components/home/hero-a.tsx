@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
-import { ArrowLeft, ArrowRight, Globe, Info, Pause, Play, Plus, RotateCcw, RotateCw, Star, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Info, MoreVertical, Pause, Play, Plus, RotateCcw, RotateCw, Star, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { withBase } from "@/lib/path"
 import { useReducedMotion } from "@/lib/hooks"
-import { ChatScreen } from "@/components/home/chat-skins"
+import { ChatScreen, type SkinId } from "@/components/home/chat-skins"
 import { SKINS } from "@/components/home/channel-skins"
 import { AppIcon } from "@/components/home/app-icon"
+import { DesktopApp } from "@/components/home/desktop-apps"
+import { MacDock, type DockItem } from "@/components/home/mac-dock"
 import { Ctas, Headline, Lead, Reassure, Sky, useHeroCycle } from "@/components/home/hero-kit"
 
 const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then((m) => m.ConsoleDemo), {
@@ -32,22 +34,31 @@ const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then(
  * iOS-style dock, and a home indicator that shows the home screen.
  */
 
-type WinId = "chat" | "terminal" | "browser"
+type WinId = SkinId | "terminal" | "browser"
 type Box = { x: number; y: number; w: number; h: number } // percent of the stage
 type WinState = Box & { open: boolean; min: boolean; z: number; zoomed: Box | null }
 
-// Defaults: the terminal overlaps only the chat window's right edge (its padding), never its text.
+// Every chat app opens in the same place; the terminal overlaps only the
+// chat window's right edge (the conversation's padding), never its text.
+const CHAT_BOX: Box = { x: 4, y: 4, w: 62, h: 77 }
 const DEFAULTS: Record<WinId, Box> = {
-  chat: { x: 5, y: 5, w: 54, h: 76 },
-  terminal: { x: 55, y: 32, w: 40, h: 46 },
-  browser: { x: 9, y: 6, w: 70, h: 76 },
+  telegram: CHAT_BOX,
+  discord: CHAT_BOX,
+  slack: CHAT_BOX,
+  whatsapp: CHAT_BOX,
+  lark: CHAT_BOX,
+  terminal: { x: 63, y: 27, w: 34, h: 44 },
+  browser: { x: 8, y: 5, w: 72, h: 77 },
 }
 const ZOOM: Box = { x: 2, y: 3, w: 96, h: 80 }
-const initialWins = (): Record<WinId, WinState> => ({
-  chat: { ...DEFAULTS.chat, open: true, min: false, z: 2, zoomed: null },
-  terminal: { ...DEFAULTS.terminal, open: true, min: false, z: 3, zoomed: null },
-  browser: { ...DEFAULTS.browser, open: false, min: false, z: 1, zoomed: null },
-})
+const initialWins = (): Record<WinId, WinState> => {
+  const w = {} as Record<WinId, WinState>
+  for (const id of Object.keys(DEFAULTS) as WinId[]) w[id] = { ...DEFAULTS[id], open: false, min: false, z: 1, zoomed: null }
+  w.telegram = { ...w.telegram, open: true, z: 2 }
+  w.terminal = { ...w.terminal, open: true, z: 3 }
+  return w
+}
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
 
 const SENDER: Record<string, { sender: string; id: number; ms: number }> = {
   telegram: { sender: "@you", id: 8812, ms: 1840 },
@@ -139,24 +150,6 @@ function DuskArt() {
   )
 }
 
-function TerminalIcon({ className }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("inline-grid shrink-0 place-items-center rounded-[24%] bg-[#1c1c1c] font-mono font-bold text-[#7ee2b3] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]", className)}>
-      <span className="text-[0.42em] leading-none">$_</span>
-    </span>
-  )
-}
-
-
-function BrowserIcon({ className }: { className?: string }) {
-  // A neutral browser tile: a globe, no browser maker's mark.
-  return (
-    <span aria-hidden="true" className={cn("inline-grid shrink-0 place-items-center rounded-[24%] bg-gradient-to-b from-[#4f8ff7] to-[#2563eb] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)]", className)}>
-      <Globe className="size-[60%]" strokeWidth={1.8} />
-    </span>
-  )
-}
-
 /** The three traffic lights, real buttons with labels. */
 function Lights({ name, onClose, onMin, onZoom }: { name: string; onClose: () => void; onMin: () => void; onZoom: () => void }) {
   const b = "group/l grid size-3 place-items-center rounded-full outline-offset-2 transition-[filter] hover:brightness-110"
@@ -179,13 +172,18 @@ export function HeroA() {
   const { idx, skin, shown, typing, animate, pick, sectionRef, sunRef, paused, setPaused, play } = useHeroCycle()
   const reduce = useReducedMotion()
   const [wins, setWins] = useState(initialWins)
+  const winsRef = useRef(wins)
+  winsRef.current = wins
   const [step, setStep] = useState(3)
   const [touched, setTouched] = useState(false)
   const [phoneHome, setPhoneHome] = useState(false)
+  const [bounce, setBounce] = useState<Partial<Record<WinId, number>>>({})
   const stageRef = useRef<HTMLDivElement>(null)
-  const winRefs = useRef<Record<WinId, HTMLDivElement | null>>({ chat: null, terminal: null, browser: null })
+  const winRefs = useRef<Partial<Record<WinId, HTMLDivElement | null>>>({})
   const dockRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const zTop = useRef(3)
+  const prevIdx = useRef(idx)
+  const userPick = useRef(false)
 
   // The daemon logs the message as the chat plays it: received, processing, reply.
   useEffect(() => {
@@ -207,34 +205,56 @@ export function HeroA() {
     patch(id, { z: zTop.current })
   }
 
-  /** Animate a window to or from its dock icon (minimise / restore), or a small scale (close / open). */
-  const animateWin = (id: WinId, kind: "close" | "open" | "min" | "restore", dockKey: string) => {
+  /**
+   * Window motion. Minimise is a genie into the app's dock icon (the window
+   * narrows first, then pours down into it); restore and launch reverse it
+   * out of the icon; close is a short fade and shrink.
+   */
+  const animateWin = (id: WinId, kind: "close" | "min" | "restore" | "launch") => {
     const el = winRefs.current[id]
     if (!el || reduce || !el.animate) return Promise.resolve()
     el.getAnimations().forEach((a) => a.cancel())
-    const ease = "cubic-bezier(0.22, 1, 0.36, 1)"
-    if (kind === "close") return el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.92)" }], { duration: 180, easing: ease, fill: "forwards" }).finished.then(() => {})
-    if (kind === "open") return el.animate([{ opacity: 0, transform: "translateY(18px) scale(0.92)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: ease }).finished.then(() => {})
-    const d = dockRefs.current[dockKey]?.getBoundingClientRect()
+    if (kind === "close")
+      return el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.92)" }], { duration: 180, easing: EASE, fill: "forwards" }).finished.then(() => {})
+    const d = dockRefs.current[id]?.querySelector(".cl-dock-icon")?.getBoundingClientRect()
     const r = el.getBoundingClientRect()
     const dx = d ? d.left + d.width / 2 - (r.left + r.width / 2) : 0
     const dy = d ? d.top + d.height / 2 - (r.top + r.height / 2) : r.height
-    const away = { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.06)` }
-    const frames = kind === "min" ? [{ opacity: 1, transform: "none" }, away] : [away, { opacity: 1, transform: "none" }]
-    return el.animate(frames, { duration: 380, easing: ease, fill: kind === "min" ? "forwards" : "none" }).finished.then(() => {})
+    const sx = d ? d.width / r.width : 0.06
+    const sy = d ? d.height / r.height : 0.06
+    const frames: Keyframe[] = [
+      { opacity: 1, transform: "none", offset: 0 },
+      { opacity: 1, transform: `translate(${dx * 0.18}px, ${dy * 0.42}px) scale(${0.62}, ${0.74})`, offset: 0.42 },
+      { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, offset: 1 },
+    ]
+    if (kind === "min") return el.animate(frames, { duration: 500, easing: "cubic-bezier(0.45, 0, 0.6, 1)", fill: "forwards" }).finished.then(() => {})
+    const back = [...frames].reverse().map((f) => ({ ...f, offset: 1 - (f.offset as number) }))
+    return el.animate(back, { duration: kind === "launch" ? 460 : 420, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" }).finished.then(() => {})
   }
 
-  const dockKeyOf = (id: WinId) => (id === "chat" ? skin.id : id)
-
+  /** Open a window: bounce its icon and pour it out of the dock, restore it, or bring it to the front. */
+  const show = (id: WinId) => {
+    const cur = winsRef.current[id]
+    focus(id)
+    if (!cur.open) {
+      setBounce((b) => ({ ...b, [id]: (b[id] ?? 0) + 1 }))
+      patch(id, { open: true, min: false })
+      requestAnimationFrame(() => animateWin(id, "launch"))
+    } else if (cur.min) {
+      winRefs.current[id]?.getAnimations().forEach((a) => a.cancel())
+      patch(id, { min: false })
+      requestAnimationFrame(() => animateWin(id, "restore"))
+    }
+  }
+  const minWin = async (id: WinId, byDemo = false) => {
+    if (!byDemo) interact()
+    await animateWin(id, "min")
+    patch(id, { min: true })
+  }
   const closeWin = async (id: WinId) => {
     interact()
-    await animateWin(id, "close", dockKeyOf(id))
+    await animateWin(id, "close")
     patch(id, { open: false, min: false })
-  }
-  const minWin = async (id: WinId) => {
-    interact()
-    await animateWin(id, "min", dockKeyOf(id))
-    patch(id, { min: true })
   }
   const zoomWin = (id: WinId) => {
     interact()
@@ -244,126 +264,139 @@ export function HeroA() {
     })
     focus(id)
   }
-  /** Dock: focus an open window, restore a minimised one, or launch a closed one. */
-  const launch = (id: WinId, chatIndex?: number) => {
-    interact()
-    const cur = wins[id]
-    if (id === "chat" && chatIndex !== undefined && chatIndex !== idx) pick(chatIndex)
-    focus(id)
-    if (!cur.open) {
-      patch(id, { open: true, min: false })
-      requestAnimationFrame(() => animateWin(id, "open", dockKeyOf(id)))
-    } else if (cur.min) {
-      winRefs.current[id]?.getAnimations().forEach((a) => a.cancel())
-      patch(id, { min: false })
-      requestAnimationFrame(() => animateWin(id, "restore", id === "chat" && chatIndex !== undefined ? SKINS[chatIndex].id : dockKeyOf(id)))
+
+  // The demo switches apps the way you would: the last app goes down into
+  // the dock, and the next one comes out of its icon (or back from the dock).
+  // The terminal stays on top, so its log stays readable.
+  useEffect(() => {
+    const prev = SKINS[prevIdx.current].id
+    const next = SKINS[idx].id
+    prevIdx.current = idx
+    if (prev === next) return
+    if (userPick.current) {
+      userPick.current = false
+      return
     }
+    const w = winsRef.current
+    if (w[prev].open && !w[prev].min) minWin(prev, true)
+    const t = setTimeout(() => {
+      show(next)
+      if (winsRef.current.terminal.open) focus("terminal")
+    }, reduce ? 0 : 380)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the cycle's app change only
+  }, [idx])
+
+  /** Dock: focus an open window, restore a minimised one, or launch a closed one. */
+  const launch = (id: WinId) => {
+    interact()
+    const i = SKINS.findIndex((s) => s.id === id)
+    if (i >= 0 && i !== idx) {
+      userPick.current = true
+      pick(i)
+    }
+    show(id)
   }
   const reset = () => {
+    Object.values(winRefs.current).forEach((el) => el?.getAnimations().forEach((a) => a.cancel()))
     setWins(initialWins())
     zTop.current = 3
     setTouched(false)
     setPaused(false)
   }
 
-  // Drag by the title bar, inside the stage. Pointer events; touch-action is
-  // off only on the title bars, and the desktop stage is not shown on phones.
+  // Drag by the app's own bar or rail (elements marked data-drag), inside the
+  // stage. The desktop stage is not shown on phones.
   const drag = useRef<{ id: WinId; sx: number; sy: number; bx: number; by: number } | null>(null)
   const [dragging, setDragging] = useState<WinId | null>(null)
-  const onBarDown = (id: WinId) => (e: React.PointerEvent) => {
-    if (e.button !== 0) return
+  const isHandle = (e: React.PointerEvent | React.MouseEvent) => {
+    const t = e.target as HTMLElement
+    return !!t.closest("[data-drag]") && !t.closest("button")
+  }
+  const onWinDown = (id: WinId) => (e: React.PointerEvent) => {
+    if (winsRef.current[id].z !== zTop.current) focus(id)
+    if (e.button !== 0 || !isHandle(e)) return
     interact()
-    focus(id)
-    const w = wins[id]
+    const w = winsRef.current[id]
     drag.current = { id, sx: e.clientX, sy: e.clientY, bx: w.x, by: w.y }
     setDragging(id)
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
-  const onBarMove = (e: React.PointerEvent) => {
+  const onWinMove = (e: React.PointerEvent) => {
     const d = drag.current
     const stage = stageRef.current?.getBoundingClientRect()
     if (!d || !stage) return
-    const w = wins[d.id]
+    const w = winsRef.current[d.id]
     const x = Math.min(100 - w.w, Math.max(0, d.bx + ((e.clientX - d.sx) / stage.width) * 100))
-    const y = Math.min(96 - 6, Math.max(0, d.by + ((e.clientY - d.sy) / stage.height) * 100))
+    const y = Math.min(90, Math.max(0, d.by + ((e.clientY - d.sy) / stage.height) * 100))
     patch(d.id, { x, y, zoomed: null })
   }
-  const onBarUp = () => {
+  const onWinUp = () => {
     drag.current = null
     setDragging(null)
   }
 
-  const anyOpen = (Object.keys(wins) as WinId[]).some((k) => wins[k].open && !wins[k].min)
+  const ids = Object.keys(wins) as WinId[]
+  const anyOpen = ids.some((k) => wins[k].open && !wins[k].min)
   const isPaused = paused || reduce
+  const lightsFor = (id: WinId, name: string) => <Lights name={name} onClose={() => closeWin(id)} onMin={() => minWin(id)} onZoom={() => zoomWin(id)} />
 
-  const windowFrame = (id: WinId, title: React.ReactNode, body: React.ReactNode, opts: { name: string; chrome?: "mac" | "browser"; label?: string } ) => {
+  const windowFrame = (id: WinId, body: React.ReactNode, label?: string) => {
     const w = wins[id]
     if (!w.open) return null
     return (
       <div
+        key={id}
         ref={(el) => {
           winRefs.current[id] = el
         }}
-        role={opts.label ? "img" : undefined}
-        aria-label={opts.label}
-        onPointerDown={() => {
-          if (w.z !== zTop.current) focus(id)
+        role={label ? "img" : undefined}
+        aria-label={label}
+        onPointerDown={onWinDown(id)}
+        onPointerMove={onWinMove}
+        onPointerUp={onWinUp}
+        onPointerCancel={onWinUp}
+        onDoubleClick={(e) => {
+          if (isHandle(e)) zoomWin(id)
         }}
         className={cn(
-          "absolute flex flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7),0_0_0_1px_rgb(0_0_0/0.3)]",
+          "@container absolute flex flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7),0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.14)] select-none",
           w.min && "invisible",
           dragging !== id && "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         )}
-        style={{ left: `${w.x}%`, top: `${w.y}%`, width: `${w.w}%`, height: `${w.h}%`, zIndex: w.z }}
+        style={{ left: `${w.x}%`, top: `${w.y}%`, width: `${w.w}%`, height: `${w.h}%`, zIndex: Math.round(w.z) }}
       >
-        <div
-          onPointerDown={onBarDown(id)}
-          onPointerMove={onBarMove}
-          onPointerUp={onBarUp}
-          onPointerCancel={onBarUp}
-          onDoubleClick={() => zoomWin(id)}
-          className={cn("relative flex shrink-0 cursor-default touch-none items-center gap-2 select-none", opts.chrome === "browser" ? "h-10 bg-[#1f2023] pl-3" : "h-8 bg-[#2a2a2c] px-3")}
-        >
-          <Lights name={opts.name} onClose={() => closeWin(id)} onMin={() => minWin(id)} onZoom={() => zoomWin(id)} />
-          {title}
-        </div>
         {body}
       </div>
     )
   }
 
-  const dockBtn = (key: string, name: string, icon: React.ReactNode, running: boolean, onClick: () => void, dot: string) => (
-    <button
-      key={key}
-      ref={(el) => {
-        dockRefs.current[key] = el
-      }}
-      type="button"
-      onClick={onClick}
-      aria-label={running ? `${name} (open)` : name}
-      className="group relative flex flex-col items-center"
-    >
-      <span className="transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-[1.18] motion-reduce:transition-none">{icon}</span>
-      <span aria-hidden="true" className={cn("mt-1 size-1 rounded-full transition-opacity", dot, running ? "opacity-90" : "opacity-0")} />
-    </button>
-  )
-  const iconCls = "size-12 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]"
-  const chatRunning = wins.chat.open
+  const dockItems: DockItem[] = [
+    ...SKINS.map((s) => ({ key: s.id, name: s.name, app: s.id, running: wins[s.id].open, bounce: bounce[s.id], onClick: () => launch(s.id) })),
+    { key: "browser", name: "Google Chrome", app: "chrome" as const, running: wins.browser.open, bounce: bounce.browser, onClick: () => launch("browser") },
+    { key: "terminal", name: "Terminal", app: "terminal" as const, running: wins.terminal.open, bounce: bounce.terminal, onClick: () => launch("terminal") },
+  ]
+
+  const openPhoneApp = (i: number) => {
+    interact()
+    setPhoneHome(false)
+    if (i !== idx) pick(i)
+  }
 
   return (
     <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       <Sky sunRef={sunRef} navDarkFrom="80%" sunClass="w-[150vw] left-[-25vw] top-[40%] max-w-none lg:w-[70vw] lg:left-[15vw] lg:top-[30%]" />
 
       <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 pt-28 pb-[12vh] text-center sm:px-8 lg:pt-28 lg:pb-[14vh]">
-        <Headline skin={skin} animate={animate} align="center" />
+        <Headline align="center" />
         <Lead className="mx-auto" />
         <Ctas className="justify-center" />
-        <Reassure wide="lg" />
+        <Reassure />
 
         {/* The stage: on a desktop it fits the screen under the bar, with room above and below. */}
         <div
           ref={stageRef}
-          className="relative mt-12 w-full scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(40_10_0/0.75)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-14 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
+          className="relative mt-10 w-full scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(40_10_0/0.75)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-12 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
           onDoubleClick={(e) => {
             if (e.target === e.currentTarget && !anyOpen) reset()
           }}
@@ -400,43 +433,47 @@ export function HeroA() {
               </div>
             )}
 
-            {windowFrame(
-              "chat",
-              <span className="pointer-events-none absolute inset-x-24 truncate text-center text-[12px] font-medium text-white/70">{skin.name}</span>,
-              <div key={`${skin.id}-${play}`} className="cl-win-open flex min-h-0 flex-1 flex-col">
-                <ChatScreen
-                  app={skin.id}
-                  lines={skin.lines.slice(0, shown)}
-                  typing={typing}
-                  fresh={animate}
-                  className="min-h-0 flex-1"
-                  listClass="justify-start pr-[11%]"
+            {SKINS.map((s) => {
+              const active = s.id === skin.id
+              return windowFrame(
+                s.id,
+                <DesktopApp
+                  app={s.id}
+                  lines={active ? s.lines.slice(0, shown) : s.lines}
+                  typing={active && typing}
+                  fresh={active && animate}
+                  lights={lightsFor(s.id, s.name)}
                 />
-              </div>,
-              { name: skin.name }
-            )}
+              )
+            })}
 
             {windowFrame(
               "terminal",
-              <span className="pointer-events-none absolute inset-x-24 truncate text-center text-[12px] font-medium text-white/70">you@laptop: ~ — rantaiclaw daemon</span>,
-              <div className="flex min-h-0 flex-1 flex-col bg-[#1c1c1c]">
-                <DaemonLog step={step} app={skin} />
-              </div>,
-              { name: "Terminal", label: `Terminal: rantaiclaw daemon logs the ${skin.name} message as it is received and answered` }
+              <>
+                <div data-drag="" className="relative flex h-8 shrink-0 cursor-default items-center bg-[#2a2a2c] px-3">
+                  {lightsFor("terminal", "Terminal")}
+                  <span className="pointer-events-none absolute inset-x-24 truncate text-center text-[12px] font-medium text-white/70">you@laptop: ~ — rantaiclaw daemon</span>
+                </div>
+                <div className="flex min-h-0 flex-1 flex-col bg-[#1c1c1c]">
+                  <DaemonLog step={step} app={skin} />
+                </div>
+              </>,
+              `Terminal: rantaiclaw daemon logs the ${skin.name} message as it is received and answered`
             )}
 
             {windowFrame(
               "browser",
-              <span className="pointer-events-none ml-3 flex h-full min-w-0 items-end">
-                <span className="flex h-8 max-w-[220px] min-w-0 items-center gap-2 rounded-t-[10px] bg-[#35363a] px-3 text-[12px] text-white/85">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- the console's own favicon mark */}
-                  <img src={withBase("/home/v2/rantaiclaw-mark.png")} alt="" width={16} height={16} className="size-4 shrink-0 rounded-[3px]" />
-                  <span className="truncate">RantaiClaw Console</span>
-                  <X aria-hidden="true" className="size-3 shrink-0 text-white/50" />
-                </span>
-                <Plus aria-hidden="true" className="mb-2 ml-2 size-4 shrink-0 text-white/50" />
-              </span>,
               <>
+                <div data-drag="" className="flex h-10 shrink-0 cursor-default items-end gap-2 bg-[#1f2023] pl-3">
+                  <span className="mb-[14px] self-end">{lightsFor("browser", "Google Chrome")}</span>
+                  <span aria-hidden="true" className="ml-3 flex h-8 max-w-[220px] min-w-0 items-center gap-2 rounded-t-[10px] bg-[#35363a] px-3 text-[12px] text-white/85">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the console's own favicon mark */}
+                    <img src={withBase("/home/v2/rantaiclaw-mark.png")} alt="" width={16} height={16} className="size-4 shrink-0 rounded-[3px]" />
+                    <span className="truncate">RantaiClaw Console</span>
+                    <X className="size-3 shrink-0 text-white/50" />
+                  </span>
+                  <Plus aria-hidden="true" className="mb-2 size-4 shrink-0 text-white/50" />
+                </div>
                 <div aria-hidden="true" className="flex h-9 shrink-0 items-center gap-2 bg-[#35363a] px-2 text-white/60">
                   <ArrowLeft className="size-4" />
                   <ArrowRight className="size-4 text-white/30" />
@@ -446,21 +483,20 @@ export function HeroA() {
                     <span className="truncate text-white/85">127.0.0.1:3939</span>
                     <Star className="ml-auto size-3.5 shrink-0" />
                   </span>
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#5c6bc0] text-[11px] font-semibold text-white">Y</span>
+                  <MoreVertical className="size-4 shrink-0" />
                 </div>
                 <div className="relative min-h-0 flex-1">{wins.browser.open && <ConsoleDemo active />}</div>
-              </>,
-              { name: "RantaiClaw Console" }
+              </>
             )}
 
             <div className="absolute inset-x-0 bottom-[3%] z-[50] flex justify-center">
-              <div role="group" aria-label="Dock" className="flex items-end gap-2.5 rounded-[22px] bg-white/30 px-3 pt-2.5 pb-1 shadow-[0_10px_30px_-10px_rgb(40_10_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.35)] backdrop-blur-xl">
-                {SKINS.map((s, i) =>
-                  dockBtn(s.id, s.name, <AppIcon app={s.id} className={iconCls} />, chatRunning && i === idx, () => launch("chat", i), "bg-[#1d120c]")
-                )}
-                <span aria-hidden="true" className="mx-1 mb-3 h-9 w-px self-center bg-[#1d120c]/20" />
-                {dockBtn("terminal", "Terminal", <TerminalIcon className={cn(iconCls, "text-[48px]")} />, wins.terminal.open, () => launch("terminal"), "bg-[#1d120c]")}
-                {dockBtn("browser", "Browser: RantaiClaw Console", <BrowserIcon className={iconCls} />, wins.browser.open, () => launch("browser"), "bg-[#1d120c]")}
-              </div>
+              <MacDock
+                items={dockItems}
+                refFor={(key, el) => {
+                  dockRefs.current[key] = el
+                }}
+              />
             </div>
           </div>
 
@@ -472,49 +508,45 @@ export function HeroA() {
                 <span aria-hidden="true" className="absolute top-2 left-1/2 h-5 w-20 -translate-x-1/2 rounded-full bg-[#111]" />
                 <span aria-hidden="true" className="text-[11px]">●●● 5G</span>
               </div>
-              {phoneHome ? (
-                <div className="relative isolate flex min-h-0 flex-1 flex-col">
+              <div className="relative isolate min-h-0 flex-1 overflow-hidden">
+                <div className="absolute inset-0 flex flex-col">
                   <DuskArt />
                   <ul className="relative grid grid-cols-4 gap-x-2 gap-y-5 px-4 pt-8">
                     {SKINS.map((s, i) => (
                       <li key={s.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            interact()
-                            setPhoneHome(false)
-                            if (i !== idx) pick(i)
-                          }}
-                          className="flex w-full flex-col items-center gap-1"
-                        >
-                          <AppIcon app={s.id} className="size-[52px] shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]" />
+                        <button type="button" tabIndex={phoneHome ? 0 : -1} onClick={() => openPhoneApp(i)} className="flex w-full flex-col items-center gap-1">
+                          <AppIcon app={s.id} className="size-[52px]" />
                           <span className="text-[11px] font-medium text-[#1d120c]">{s.name}</span>
                         </button>
                       </li>
                     ))}
                   </ul>
                 </div>
-              ) : (
-                <div key={`${skin.id}-${play}`} className="cl-win-open flex min-h-0 flex-1 flex-col">
-                  <ChatScreen app={skin.id} lines={skin.lines.slice(0, shown)} typing={typing} fresh={animate} className="min-h-0 flex-1" />
-                </div>
-              )}
+                {!phoneHome && (
+                  // The app zooms out of its dock icon, as iOS opens an app.
+                  <div
+                    key={`${skin.id}-${play}`}
+                    className={cn("absolute inset-0 flex flex-col", animate && "cl-ios-open")}
+                    style={{ transformOrigin: `${(idx + 0.5) * 20}% 112%` }}
+                  >
+                    <ChatScreen app={skin.id} lines={skin.lines.slice(0, shown)} typing={typing} fresh={animate} className="min-h-0 flex-1" />
+                  </div>
+                )}
+              </div>
               <div className="shrink-0 bg-black px-2 pt-2 pb-1">
-                <div role="group" aria-label="Apps" className="flex items-end justify-between rounded-[24px] bg-white/[0.14] px-2 pt-2 pb-1 backdrop-blur-xl">
-                  {SKINS.map((s, i) =>
-                    dockBtn(
-                      `p-${s.id}`,
-                      s.name,
-                      <AppIcon app={s.id} className="size-11 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] max-[379px]:size-10" />,
-                      !phoneHome && i === idx,
-                      () => {
-                        interact()
-                        setPhoneHome(false)
-                        if (i !== idx) pick(i)
-                      },
-                      "bg-white"
-                    )
-                  )}
+                <div role="group" aria-label="Apps" className="flex items-end justify-between rounded-[26px] bg-white/[0.14] px-2.5 py-2 shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.2)] backdrop-blur-xl">
+                  {SKINS.map((s, i) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => openPhoneApp(i)}
+                      aria-label={s.name}
+                      aria-current={!phoneHome && i === idx ? "true" : undefined}
+                      className="rounded-[24%] transition-[filter] duration-75 active:brightness-[0.62]"
+                    >
+                      <AppIcon app={s.id} className="size-11 max-[379px]:size-10" />
+                    </button>
+                  ))}
                 </div>
                 <button
                   type="button"

@@ -328,3 +328,68 @@ footer [data-reveal="letter"][data-armed]:not([data-shown]) {
   transform-origin: 50% 100%;
   animation: cl-win-open 320ms cubic-bezier(0.2, 0.9, 0.3, 1.05) both;
 }
+
+/* The macOS dock: magnification eases in fast while the pointer moves and
+   back slowly when it leaves; a launched app bounces twice. */
+.cl-dock [data-dock-item],
+.cl-dock .cl-dock-icon {
+  transition:
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cl-dock[data-mag="on"] [data-dock-item],
+.cl-dock[data-mag="on"] .cl-dock-icon {
+  transition-duration: 70ms;
+}
+@keyframes cl-dock-bounce {
+  0%,
+  40%,
+  76%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  20% {
+    transform: translateY(-26px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  58% {
+    transform: translateY(-13px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+}
+.cl-dock-bounce {
+  animation: cl-dock-bounce 1s 1;
+}
+
+/* iOS: an app zooms out of its icon. */
+@keyframes cl-ios-open {
+  from {
+    opacity: 0;
+    transform: scale(0.12);
+    border-radius: 40px;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    border-radius: 0;
+  }
+}
+.cl-ios-open {
+  overflow: hidden;
+  animation: cl-ios-open 420ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-dock-bounce,
+  .cl-ios-open {
+    animation: none;
+  }
+  .cl-dock [data-dock-item],
+  .cl-dock .cl-dock-icon {
+    transition: none;
+  }
+}

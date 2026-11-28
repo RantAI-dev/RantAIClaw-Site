@@ -160,19 +160,61 @@ function AppName({ skin, animate }: { skin: HeroSkin; animate: boolean }) {
         className={cn("flex items-center gap-[0.18em] whitespace-nowrap", w != null && "absolute inset-y-0 left-0", animate && "cl-word-in")}
       >
         <AppIcon app={skin.id} className="size-[0.82em] shadow-[0_4px_14px_-6px_rgb(60_20_0/0.45)]" />
-        <span className="underline decoration-ember-deep/70 decoration-dotted decoration-[0.06em] underline-offset-[0.14em]">{skin.name}</span>
+        <span>{skin.name}</span>
       </span>
     </span>
   )
 }
 
-/** "Lightweight AI agents / Speaks to ‹app›", the app name turning with the cycle. */
-export function Headline({ skin, animate, align = "responsive", size = "lg" }: { skin: HeroSkin; animate: boolean; align?: "responsive" | "center"; size?: "lg" | "xl" }) {
+const NAME_MS = 2400 // how long each app name stays in the headline
+
+/**
+ * "Lightweight AI agents / Speaks to ‹app›". The app name turns on its own
+ * clock, independent of which window the stage shows; it holds still under
+ * reduced motion and while the hero is off screen or the tab is hidden.
+ */
+export function Headline({ align = "responsive", size = "lg" }: { align?: "responsive" | "center"; size?: "lg" | "xl" }) {
+  const reduce = useReducedMotion()
+  const [i, setI] = useState(0)
+  const [animate, setAnimate] = useState(false)
+  const ref = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (reduce) return
+    const el = ref.current
+    let visible = true
+    let t: ReturnType<typeof setInterval> | undefined
+    const start = () => {
+      if (t || !visible || document.hidden) return
+      t = setInterval(() => {
+        setAnimate(true)
+        setI((n) => (n + 1) % SKINS.length)
+      }, NAME_MS)
+    }
+    const stop = () => {
+      clearInterval(t)
+      t = undefined
+    }
+    const io = el ? new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible) start()
+      else stop()
+    }) : null
+    if (el) io?.observe(el)
+    const onVis = () => (document.hidden ? stop() : start())
+    document.addEventListener("visibilitychange", onVis)
+    start()
+    return () => {
+      stop()
+      io?.disconnect()
+      document.removeEventListener("visibilitychange", onVis)
+    }
+  }, [reduce])
+  const skin = SKINS[i]
   const justify = align === "center" ? "justify-center" : "justify-center lg:justify-start"
   return (
-    <h1 id="hero-title" className="text-ink">
+    <h1 ref={ref} id="hero-title" className="text-ink">
       <span className="sr-only">Lightweight AI agents that speak to Telegram, Discord, Slack, WhatsApp and Lark</span>
-      <span aria-hidden="true" className="block text-[1.375rem] font-medium tracking-[-0.02em] text-ink-soft sm:text-[1.75rem] lg:text-[2rem]">
+      <span aria-hidden="true" className="block text-[1.125rem] font-medium tracking-[-0.015em] text-ink-soft sm:text-[1.25rem] lg:text-[1.375rem]">
         Lightweight AI agents
       </span>
       <span
@@ -194,16 +236,13 @@ export function Headline({ skin, animate, align = "responsive", size = "lg" }: {
 
 export function Lead({ className }: { className?: string }) {
   return (
-    <p className={cn("mt-6 max-w-[33rem] text-pretty text-[15px] leading-relaxed text-ink/80 sm:text-[18px]", className)}>
-      <span className="sm:hidden">One Rust binary on your own machine. Your agent answers in the chats you already use.</span>
-      <span className="max-sm:hidden">One small Rust binary on your laptop or server. Your agent answers in the chat apps your people already use.</span>
-    </p>
+    <p className={cn("mt-4 text-pretty text-[15px] leading-relaxed text-ink/80 sm:text-[18px]", className)}>One small Rust binary on your laptop or server.</p>
   )
 }
 
 export function Ctas({ className }: { className?: string }) {
   return (
-    <div className={cn("mt-8 flex flex-wrap items-center gap-3", className)}>
+    <div className={cn("mt-6 flex flex-wrap items-center gap-3", className)}>
       <PillLink href="#install" variant="ink" icon="down">
         Install
       </PillLink>
@@ -214,15 +253,9 @@ export function Ctas({ className }: { className?: string }) {
   )
 }
 
-/** One line at every width: phone, tablet and desktop versions never wrap, so a "·" never ends a line. */
-export function Reassure({ className, wide = "xl" }: { className?: string; wide?: "xl" | "lg" }) {
-  return (
-    <p className={cn("mt-6 text-[13px] whitespace-nowrap text-ink/75", className)}>
-      <span className="sm:hidden">Free · Open source · Runs on your machine</span>
-      <span className={wide === "xl" ? "max-sm:hidden xl:hidden" : "max-sm:hidden lg:hidden"}>Free, open source (AGPL-3.0) · Runs on your machine or server</span>
-      <span className={wide === "xl" ? "max-xl:hidden" : "max-lg:hidden"}>Free and open source (AGPL-3.0) · Runs on your machine or server · Linux, macOS, Windows</span>
-    </p>
-  )
+/** One short line that fits every width, so a "·" never ends a line. */
+export function Reassure({ className }: { className?: string }) {
+  return <p className={cn("mt-4 text-[13px] whitespace-nowrap text-ink/75", className)}>Free and open source · Linux, macOS, Windows</p>
 }
 
 /** The app dock: real icons, always full colour; the selected one is lifted and ringed. */

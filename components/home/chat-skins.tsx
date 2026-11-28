@@ -237,6 +237,7 @@ export function TelegramWindow({
   className,
   draft,
   theme = "dark",
+  desktop,
 }: {
   title: string
   subtitle: string
@@ -247,11 +248,13 @@ export function TelegramWindow({
   /** Text being typed in the composer; the mic turns into Send. */
   draft?: string
   theme?: Theme
+  /** Desktop: no back arrow, and the header is a drag handle for the window. */
+  desktop?: boolean
 }) {
   return (
     <div className={cn("flex flex-col overflow-hidden", className)} style={{ ...tgVars(theme), fontFamily: SYSTEM_FONT }}>
-      <div className="relative z-10 flex h-14 shrink-0 items-center gap-3 bg-[var(--tg-header)] pr-2 pl-2 shadow-[0_1px_2px_var(--tg-shadow)]">
-        <ArrowLeft aria-hidden="true" className="size-[22px] shrink-0 text-[var(--tg-icon)]" />
+      <div data-drag={desktop ? "" : undefined} className={cn("relative z-10 flex h-14 shrink-0 items-center gap-3 bg-[var(--tg-header)] pr-2 shadow-[0_1px_2px_var(--tg-shadow)]", desktop ? "pl-3.5" : "pl-2")}>
+        {!desktop && <ArrowLeft aria-hidden="true" className="size-[22px] shrink-0 text-[var(--tg-icon)]" />}
         {avatar}
         <div className="min-w-0 flex-1">
           <p className="truncate text-[16px] leading-tight font-semibold text-[var(--tg-title)]">{title}</p>
@@ -424,7 +427,10 @@ export function ChatScreen({
   className,
   theme = "dark",
   listClass,
+  desktop,
 }: {
+  /** Desktop: the conversation pane of the desktop app (no back arrow; the header drags the window). */
+  desktop?: boolean
   theme?: Theme
   /** Extra classes for the message list, e.g. to anchor it to the top on a stage. */
   listClass?: string
@@ -441,6 +447,7 @@ export function ChatScreen({
   if (app === "telegram") {
     return (
       <TelegramWindow
+        desktop={desktop}
         theme={theme}
         className={className}
         title="Atlas"
@@ -464,8 +471,8 @@ export function ChatScreen({
   if (app === "whatsapp") {
     return (
       <div className={cn("flex flex-col overflow-hidden", className)} style={{ fontFamily: SYSTEM_FONT }}>
-        <div className="flex h-[60px] shrink-0 items-center gap-2 bg-[#202c33] pr-3 pl-1.5 text-[#aebac1]">
-          <ArrowLeft aria-hidden="true" className="size-[22px] shrink-0" />
+        <div data-drag={desktop ? "" : undefined} className={cn("flex h-[60px] shrink-0 items-center gap-2 bg-[#202c33] pr-3 text-[#aebac1]", desktop ? "pl-3.5" : "pl-1.5")}>
+          {!desktop && <ArrowLeft aria-hidden="true" className="size-[22px] shrink-0" />}
           <TgAvatar text="CB" from="#5fb39a" to="#2f8a70" size={38} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[16.5px] leading-tight font-medium text-[#e9edef]">Corner Bikes</p>
@@ -507,7 +514,7 @@ export function ChatScreen({
   if (app === "discord") {
     return (
       <div className={cn("flex flex-col overflow-hidden bg-[#313338]", className)} style={{ fontFamily: DISCORD_FONT }}>
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-4">
+        <div data-drag={desktop ? "" : undefined} className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-4">
           <Hash aria-hidden="true" className="size-[22px] shrink-0 text-[#80848e]" />
           <span className="shrink-0 text-[16px] font-semibold text-[#f2f3f5]">help</span>
           <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-[#3f4147] max-sm:hidden" />
@@ -562,7 +569,7 @@ export function ChatScreen({
   if (app === "slack") {
     return (
       <div className={cn("flex flex-col overflow-hidden bg-[#1a1d21]", className)} style={{ fontFamily: SLACK_FONT }}>
-        <div className="flex h-[49px] shrink-0 items-center gap-2 border-b border-[rgba(209,210,211,0.13)] px-5">
+        <div data-drag={desktop ? "" : undefined} className="flex h-[49px] shrink-0 items-center gap-2 border-b border-[rgba(209,210,211,0.13)] px-5">
           <span className="flex min-w-0 items-center gap-0.5 text-[18px] font-bold text-[#d1d2d3]">
             <Hash aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={2.6} />
             <span className="truncate">eng-standup</span>
@@ -626,8 +633,8 @@ export function ChatScreen({
   // Lark
   return (
     <div className={cn("flex flex-col overflow-hidden bg-[#1f1f1f]", className)} style={{ fontFamily: SYSTEM_FONT }}>
-      <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[#373737] bg-[#232323] px-3">
-        <ArrowLeft aria-hidden="true" className="size-[22px] shrink-0 text-[#ebebeb]" />
+      <div data-drag={desktop ? "" : undefined} className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[#373737] bg-[#232323] px-3">
+        {!desktop && <ArrowLeft aria-hidden="true" className="size-[22px] shrink-0 text-[#ebebeb]" />}
         <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-[#4c88ff] text-[14px] font-medium text-white">
           P
         </span>
