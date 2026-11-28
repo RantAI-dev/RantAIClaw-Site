@@ -133,20 +133,39 @@
 .cl-caret {
   animation: cl-caret 1s steps(1) infinite;
 }
-@keyframes cl-word-in {
+@keyframes cl-name-in {
   from {
     opacity: 0;
-    transform: translateY(0.35em);
-    filter: blur(4px);
+    transform: translateY(0.3em);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
-.cl-word-in {
-  animation: cl-word-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes cl-name-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.3em);
+    visibility: hidden;
+  }
+}
+.cl-name-in {
+  animation: cl-name-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+.cl-name-out {
+  opacity: 0;
+  animation: cl-name-out 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-name-in,
+  .cl-name-out {
+    animation: none;
+  }
 }
 
 /* Bars and fills that grow once their card is in view ([data-seen], use-seen.ts). */

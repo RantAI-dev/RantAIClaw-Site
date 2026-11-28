@@ -1,13 +1,13 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { cn } from "@/lib/utils"
 import { useReducedMotion } from "@/lib/hooks"
 import { LINKS } from "@/lib/site"
 import { PillLink, Tip } from "@/components/home/shared"
 import { AppIcon } from "@/components/home/app-icon"
-import { SKINS, type HeroSkin } from "@/components/home/channel-skins"
+import { SKINS } from "@/components/home/channel-skins"
 
 /**
  * The pieces the hero is made of: the cycle through the chat apps, the
@@ -93,37 +93,27 @@ export function useHeroCycle() {
 }
 
 /**
- * The app's icon and name after "to", at a normal word space. Its box
- * animates to each new name's width, so the centred line re-centres smoothly
- * instead of reserving room for the widest name. Before JavaScript runs it is
- * plain inline content.
+ * The app's icon and name after "to". Every name sits in one grid cell, so the
+ * slot is as wide as the widest name from the first paint and the line never
+ * moves (no measuring, safe to server-render). The current name rolls in from
+ * below while the previous one rolls out upward; the rest stay hidden. Above
+ * md the names are left-aligned in the slot, below it they are centred.
  */
-function AppName({ skin, animate }: { skin: HeroSkin; animate: boolean }) {
-  const innerRef = useRef<HTMLSpanElement>(null)
-  const [w, setW] = useState<number | null>(null)
-  useLayoutEffect(() => {
-    const el = innerRef.current
-    if (!el) return
-    const measure = () => setW(el.getBoundingClientRect().width)
-    measure()
-    document.fonts?.ready.then(measure).catch(() => {})
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [skin.id])
+function AppName({ idx, prev, animate }: { idx: number; prev: number; animate: boolean }) {
   return (
-    <span
-      className="relative inline-flex h-[1.05em] items-center transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-      style={w == null ? undefined : { width: w }}
-    >
-      <span
-        ref={innerRef}
-        key={skin.id}
-        className={cn("flex items-center gap-[0.18em] whitespace-nowrap", w != null && "absolute inset-y-0 left-0", animate && "cl-word-in")}
-      >
-        <AppIcon app={skin.id} className="size-[0.82em]" />
-        <span>{skin.name}</span>
-      </span>
+    <span className="inline-grid h-[1.05em] items-center">
+      {SKINS.map((skin, n) => (
+        <span
+          key={skin.id}
+          className={cn(
+            "col-start-1 row-start-1 flex items-center justify-self-center gap-[0.18em] whitespace-nowrap md:justify-self-start",
+            n === idx ? (animate ? "cl-name-in" : "") : n === prev && animate ? "cl-name-out" : "invisible"
+          )}
+        >
+          <AppIcon app={skin.id} className="size-[0.82em]" />
+          <span>{skin.name}</span>
+        </span>
+      ))}
     </span>
   )
 }
@@ -138,6 +128,7 @@ const NAME_MS = 2400 // how long each app name stays in the headline
 export function Headline({ align = "responsive", size = "lg" }: { align?: "responsive" | "center"; size?: "lg" | "xl" }) {
   const reduce = useReducedMotion()
   const [i, setI] = useState(0)
+  const [prev, setPrev] = useState(-1)
   const [animate, setAnimate] = useState(false)
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -149,7 +140,10 @@ export function Headline({ align = "responsive", size = "lg" }: { align?: "respo
       if (t || !visible || document.hidden) return
       t = setInterval(() => {
         setAnimate(true)
-        setI((n) => (n + 1) % SKINS.length)
+        setI((n) => {
+          setPrev(n)
+          return (n + 1) % SKINS.length
+        })
       }, NAME_MS)
     }
     const stop = () => {
@@ -171,7 +165,6 @@ export function Headline({ align = "responsive", size = "lg" }: { align?: "respo
       document.removeEventListener("visibilitychange", onVis)
     }
   }, [reduce])
-  const skin = SKINS[i]
   const justify = align === "center" ? "justify-center" : "justify-center lg:justify-start"
   return (
     <h1 ref={ref} id="hero-title" className="text-fg">
@@ -190,7 +183,7 @@ export function Headline({ align = "responsive", size = "lg" }: { align?: "respo
         <span>Speaks to</span>
         {/* Below 768 px the app always starts its own line, so the headline keeps two lines for every name. */}
         <span aria-hidden="true" className="basis-full md:hidden" />
-        <AppName skin={skin} animate={animate} />
+        <AppName idx={i} prev={prev} animate={animate} />
       </span>
     </h1>
   )
