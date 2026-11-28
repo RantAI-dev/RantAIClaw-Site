@@ -8,7 +8,15 @@ import { LINKS, PROVIDER_COUNT } from "@/lib/site"
 import { useReducedMotion, useSeen } from "@/lib/hooks"
 import {
   si_anthropic,
+  si_baidu,
+  si_bytedance,
   si_cloudflare,
+  si_githubcopilot,
+  si_lmstudio,
+  si_opencode,
+  si_ovh,
+  si_vercel,
+  si_zdotai,
   si_deepseek,
   si_googlegemini,
   si_minimax,
@@ -32,20 +40,78 @@ import { Doodles, TG, TelegramWindow, TgAvatar, TgBubble, tgVars } from "@/compo
  * answer cites `[Document Title — Section]` (src/kb/retrieve/format.rs).
  */
 
-const MARKS = [
-  { name: "Anthropic", path: si_anthropic, hex: "#d4a27f" },
-  { name: "Google Gemini", path: si_googlegemini, hex: "#8E75B2" },
-  { name: "Ollama", path: si_ollama, hex: "#0b1026" },
-  { name: "OpenRouter", path: si_openrouter, hex: "#64748b" },
-  { name: "Mistral AI", path: si_mistralai, hex: "#FA520F" },
-  { name: "DeepSeek", path: si_deepseek, hex: "#5786FE" },
-  { name: "Qwen", path: si_qwen, hex: "#7c6cf6" },
-  { name: "Moonshot AI", path: si_moonshotai, hex: "#0b1026" },
-  { name: "MiniMax", path: si_minimax, hex: "#E73562" },
-  { name: "Perplexity", path: si_perplexity, hex: "#1FB8CD" },
-  { name: "NVIDIA", path: si_nvidia, hex: "#76B900" },
-  { name: "Cloudflare", path: si_cloudflare, hex: "#F38020" },
+/**
+ * Two rows of marks that drift past in opposite directions, so the card reads
+ * as "many" at a glance. Every mark is a provider in the catalog
+ * (content/reference/providers.mdx) with a Simple Icons mark; the rest are
+ * named in the text beside it.
+ */
+const ROWS = [
+  [
+    { name: "Anthropic", path: si_anthropic, hex: "#d4a27f" },
+    { name: "Google Gemini", path: si_googlegemini, hex: "#8E75B2" },
+    { name: "OpenRouter", path: si_openrouter, hex: "#64748b" },
+    { name: "Mistral AI", path: si_mistralai, hex: "#FA520F" },
+    { name: "DeepSeek", path: si_deepseek, hex: "#5786FE" },
+    { name: "GitHub Copilot", path: si_githubcopilot, hex: "#0b1026" },
+    { name: "Qwen", path: si_qwen, hex: "#7c6cf6" },
+    { name: "Vercel", path: si_vercel, hex: "#0b1026" },
+    { name: "NVIDIA NIM", path: si_nvidia, hex: "#76B900" },
+    { name: "Z.ai", path: si_zdotai, hex: "#2D2D2D" },
+  ],
+  [
+    { name: "Ollama", path: si_ollama, hex: "#0b1026" },
+    { name: "Moonshot AI", path: si_moonshotai, hex: "#0b1026" },
+    { name: "MiniMax", path: si_minimax, hex: "#E73562" },
+    { name: "Perplexity", path: si_perplexity, hex: "#1FB8CD" },
+    { name: "Cloudflare", path: si_cloudflare, hex: "#F38020" },
+    { name: "LM Studio", path: si_lmstudio, hex: "#0b1026" },
+    { name: "Baidu Qianfan", path: si_baidu, hex: "#2932E1" },
+    { name: "OpenCode", path: si_opencode, hex: "#0b1026" },
+    { name: "ByteDance Doubao", path: si_bytedance, hex: "#3C8CFF" },
+    { name: "OVHcloud", path: si_ovh, hex: "#123F6D" },
+  ],
 ]
+
+/**
+ * The wall pauses while the pointer is on it (so a tooltip can be read) and
+ * while it is off screen; under reduced motion it stands still. The top
+ * padding is room for the first row's tooltips inside the clipped box.
+ */
+function ProviderWall() {
+  const { ref, visible } = useSeen<HTMLDivElement>(0)
+  return (
+    <div
+      ref={ref}
+      className="group/wall -mt-10 overflow-hidden pt-10 [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]"
+      style={{ "--play": visible ? "running" : "paused" } as React.CSSProperties}
+    >
+      <ul aria-label="Some of the supported providers" className="sr-only">
+        {ROWS.flat().map((m) => (
+          <li key={m.name}>{m.name}</li>
+        ))}
+      </ul>
+      <div aria-hidden="true" className="flex flex-col gap-2">
+        {ROWS.map((row, r) => (
+          <div
+            key={r}
+            className={cn("cl-marquee flex w-max gap-2 pr-2", r === 1 && "cl-marquee-rev")}
+          >
+            {[...row, ...row].map((m, i) => (
+              <Tip key={`${m.name}-${i}`} label={m.name}>
+                <span className="group grid size-16 place-items-center rounded-xl bg-fg/[0.04] transition-colors duration-200 hover:bg-fg/[0.08] sm:size-[84px]">
+                  <span className="text-fg/60 transition-colors duration-200 group-hover:[color:var(--hex)]" style={{ "--hex": m.hex } as React.CSSProperties}>
+                    <BrandGlyph path={m.path} className="size-5 sm:size-6" />
+                  </span>
+                </span>
+              </Tip>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 /** Steps the loops walk through; each demo holds its last step under reduced motion and before hydration. */
 function useLoop(steps: number[], visible: boolean, reduce: boolean) {
@@ -109,64 +175,42 @@ const CHAIN = [
   { name: "Ollama · local", path: si_ollama, hex: "#0b1026" },
 ]
 
-/**
- * One message travels: the question leaves the chat, Anthropic answers 429
- * and the path breaks, the message reroutes to OpenRouter, which answers,
- * and the reply lands back in the chat. Ollama waits as the next in line.
- */
-function FallbackDemo() {
-  const reduce = useReducedMotion()
-  const { ref, visible } = useSeen<HTMLDivElement>(0.4)
-  // 1 asking Anthropic · 2 Anthropic failed · 3 asking OpenRouter · 4 OpenRouter answered · 5 reply in chat
-  const phase = useLoop([600, 1000, 900, 1000, 700], visible, reduce)
+/** The fallback order, top to bottom, with the message travelling down it. */
+function FallbackList({ phase, card }: { phase: number; card?: boolean }) {
   const dotRow = phase <= 2 ? 0 : 1
   const dotOn = phase === 1 || phase === 3
-
   return (
-    <div ref={ref} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4 lg:grid-cols-1">
-      {/* The chat the user sees. */}
-      <div className="flex flex-col justify-center">
-        <ChatStage
-          shown={phase >= 5 ? 2 : 1}
-          items={[
-            <TgBubble key="q" asDiv line={{ side: "out", body: "Summarize today's tickets", time: "21:02" }} />,
-            <TgBubble key="a" asDiv line={{ side: "in", body: "12 new, 3 urgent. The urgent ones are all about login.", time: "21:02" }} />,
-          ]}
+    <div className={cn("relative", card ? "rounded-[8px] bg-white p-2.5 shadow-[0_1px_2px_rgb(11_16_38/0.06),0_10px_28px_-14px_rgb(11_16_38/0.22)]" : "rounded-2xl bg-page/60 p-3")}>
+      <p className="mb-2 px-1 text-[12px] text-fg/60">Fallback order</p>
+      <ol className="relative space-y-2">
+        {/* The route through the providers, and the travelling message. */}
+        <span aria-hidden="true" className="absolute top-6 bottom-6 left-[21px] w-px bg-fg/12" />
+        <span
+          aria-hidden="true"
+          className={cn("absolute left-[17px] z-10 size-[9px] rounded-full bg-accent shadow-[0_0_0_4px_rgb(92_182_249/0.28)] transition-[top,opacity] duration-700 ease-in-out", dotOn ? "opacity-100" : "opacity-0")}
+          style={{ top: `calc(${dotRow} * (3rem + 0.5rem) + 1.5rem - 4.5px)` }}
         />
-      </div>
-
-      {/* The fallback order, top to bottom. */}
-      <div className="relative rounded-2xl bg-page/60 p-3">
-        <p className="mb-2 px-1 text-[12px] text-fg/60">Fallback order</p>
-        <ol className="relative space-y-2">
-          {/* The route through the providers, and the travelling message. */}
-          <span aria-hidden="true" className="absolute top-6 bottom-6 left-[21px] w-px bg-fg/12" />
-          <span
-            aria-hidden="true"
-            className={cn("absolute left-[17px] z-10 size-[9px] rounded-full bg-accent shadow-[0_0_0_4px_rgb(92_182_249/0.28)] transition-[top,opacity] duration-700 ease-in-out", dotOn ? "opacity-100" : "opacity-0")}
-            style={{ top: `calc(${dotRow} * (3rem + 0.5rem) + 1.5rem - 4.5px)` }}
-          />
-          {CHAIN.map((p, i) => {
-            const failed = i === 0 && phase >= 2
-            const asking = (i === 0 && phase === 1) || (i === 1 && phase === 3)
-            const answered = i === 1 && phase >= 4
-            return (
-              <li
-                key={p.name}
-                className={cn(
-                  "relative flex h-12 items-center gap-3 rounded-xl px-2 transition-[background-color,box-shadow] duration-300",
-                  answered ? "bg-accent/15 shadow-[inset_0_0_0_1px_rgb(92_182_249/0.6)]" : failed ? "bg-[#d92d20]/[0.06]" : asking ? "bg-fg/[0.08]" : "bg-fg/[0.03]"
-                )}
+        {CHAIN.map((p, i) => {
+          const failed = i === 0 && phase >= 2
+          const asking = (i === 0 && phase === 1) || (i === 1 && phase === 3)
+          const answered = i === 1 && phase >= 4
+          return (
+            <li
+              key={p.name}
+              className={cn(
+                "relative flex h-12 items-center gap-3 rounded-xl px-2 transition-[background-color,box-shadow] duration-300",
+                answered ? "bg-accent/15 shadow-[inset_0_0_0_1px_rgb(92_182_249/0.6)]" : failed ? "bg-[#d92d20]/[0.06]" : asking ? "bg-fg/[0.08]" : "bg-fg/[0.03]"
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn("relative z-20 grid size-7 shrink-0 place-items-center rounded-lg bg-card-3 transition-opacity duration-300", failed && "opacity-60")}
+                style={{ color: p.hex }}
               >
-                <span
-                  aria-hidden="true"
-                  className={cn("relative z-20 grid size-7 shrink-0 place-items-center rounded-lg bg-card-3 transition-opacity duration-300", failed && "opacity-60")}
-                  style={{ color: p.hex }}
-                >
-                  <BrandGlyph path={p.path} className="size-4" />
-                </span>
-                {/* The name never truncates; the status sits under it. */}
-                <span className="min-w-0 flex-1">
+                <BrandGlyph path={p.path} className="size-4" />
+              </span>
+              {/* The name never truncates; the status sits under it. */}
+              <span className="min-w-0 flex-1">
                 <span className={cn("block text-[13.5px] leading-tight font-medium whitespace-nowrap", failed ? "text-fg/60 line-through decoration-[#d92d20]/60" : "text-fg")}>{p.name}</span>
                 <span className={cn("mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight whitespace-nowrap", failed ? "text-[#b42318]" : answered ? "text-link" : "text-fg/60")}>
                   {failed ? (
@@ -187,11 +231,71 @@ function FallbackDemo() {
                     "waiting"
                   )}
                 </span>
-                </span>
-              </li>
-            )
-          })}
-        </ol>
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
+const FB_Q = "Summarize today's tickets"
+const FB_A = "12 new, 3 urgent. The urgent ones are all about login."
+
+/**
+ * One message travels: the question leaves the chat, Anthropic answers 429
+ * and the path breaks, the message reroutes to OpenRouter, which answers,
+ * and the reply lands back in the chat. Ollama waits as the next in line.
+ * Desktop and tablet: the same composition as the knowledge-base card, a
+ * Telegram window with the fallback order beside it. Phone: stacked.
+ * 1 asking Anthropic · 2 Anthropic failed · 3 asking OpenRouter · 4 OpenRouter answered · 5 reply in chat
+ */
+function FallbackDemo() {
+  const reduce = useReducedMotion()
+  const { ref, visible } = useSeen<HTMLDivElement>(0.4)
+  const phase = useLoop([600, 1000, 900, 1000, 700], visible, reduce)
+  const replied = phase >= 5
+  const typing = phase >= 1 && phase <= 4 ? "typing…" : null
+
+  return (
+    <div
+      ref={ref}
+      role="img"
+      aria-label="A Telegram chat asks Claw to summarize today's tickets. Anthropic answers 429, rate limited, so the message goes to OpenRouter, the next in the fallback order, which answers. Ollama is next in line."
+    >
+      <div className="relative mx-auto h-[340px] w-full max-w-[504px] max-sm:hidden">
+        <TelegramWindow
+          desktop
+          theme="day"
+          title="Claw"
+          subtitle="bot"
+          typing={typing}
+          avatar={<TgAvatar text="C" from="#72d5fd" to="#2a9ef1" size={38} />}
+          className="absolute top-0 left-0 z-[1] h-full w-[58%] rounded-[10px] shadow-[0_1px_2px_rgb(11_16_38/0.05)]"
+        >
+          <div className="relative flex min-h-0 flex-1 flex-col justify-end gap-1.5 px-2.5 pt-2.5 pb-1.5">
+            <span className="mb-auto self-center rounded-full bg-[var(--tg-pill)] px-2.5 py-0.5 text-[13px] leading-[1.4] font-medium text-[var(--tg-pill-fg)]">Today</span>
+            <TgBubble asDiv line={{ side: "out", body: FB_Q, time: "21:02" }} />
+            <div className={cn("transition-[opacity,transform] duration-300", EASE, replied ? "opacity-100" : "translate-y-2 scale-[0.985] opacity-0")}>
+              <TgBubble asDiv line={{ side: "in", body: FB_A, time: "21:02" }} />
+            </div>
+          </div>
+        </TelegramWindow>
+        <div className="absolute top-[34px] right-0 z-[2] w-[45%]">
+          <FallbackList phase={phase} card />
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:hidden">
+        <ChatStage
+          shown={replied ? 2 : 1}
+          items={[
+            <TgBubble key="q" asDiv line={{ side: "out", body: FB_Q, time: "21:02" }} />,
+            <TgBubble key="a" asDiv line={{ side: "in", body: FB_A, time: "21:02" }} />,
+          ]}
+        />
+        <FallbackList phase={phase} />
       </div>
     </div>
   )
@@ -412,20 +516,7 @@ export function ModelsSection() {
                 See all {PROVIDER_COUNT} providers →
               </a>
             </div>
-            <ul className="grid grid-cols-6 gap-2" aria-label="Some of the supported providers">
-              {MARKS.map((m) => (
-                <li key={m.name} className="flex">
-                  <Tip label={m.name} className="w-full">
-                    <span className="group grid aspect-square w-full place-items-center rounded-xl bg-fg/[0.04] transition-colors duration-200 hover:bg-fg/[0.08]">
-                      <span className="sr-only">{m.name}</span>
-                      <span className="text-fg/60 transition-colors duration-200 group-hover:[color:var(--hex)]" style={{ "--hex": m.hex } as React.CSSProperties}>
-                        <BrandGlyph path={m.path} className="size-5 sm:size-6" />
-                      </span>
-                    </span>
-                  </Tip>
-                </li>
-              ))}
-            </ul>
+            <ProviderWall />
           </article>
 
           <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">
@@ -436,6 +527,9 @@ export function ModelsSection() {
             <div className="mt-6 flex flex-1 flex-col justify-center">
               <FallbackDemo />
             </div>
+            <a href={`${LINKS.providersDocs}#multi-provider-routing`} className="mt-5 inline-flex min-h-10 items-center self-start text-[13px] text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg">
+              How fallback works →
+            </a>
           </article>
 
           <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">

@@ -426,3 +426,32 @@ footer [data-reveal="letter"][data-armed]:not([data-shown]) {
     transition: none;
   }
 }
+
+/* Provider wall (models section): two rows drift in opposite directions,
+   the list is doubled so -50% lands on the same picture. Paused on hover and
+   off screen (--play); still under reduced motion. */
+@keyframes cl-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.cl-marquee {
+  animation: cl-marquee 48s linear infinite;
+  animation-play-state: var(--play, running);
+}
+.cl-marquee-rev {
+  animation-duration: 56s;
+  animation-direction: reverse;
+}
+.group\/wall:hover .cl-marquee,
+.group\/wall:has(:focus-visible) .cl-marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-marquee {
+    animation: none;
+  }
+}
