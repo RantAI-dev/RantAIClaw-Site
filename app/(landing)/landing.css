@@ -11,7 +11,7 @@
 /* `inline`: the font variables are set by next/font on the page wrapper, so
    the utilities must read them there, not at :root. */
 @theme inline {
-  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

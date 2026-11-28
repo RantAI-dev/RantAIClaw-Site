@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
-import { ArrowLeft, ArrowRight, Info, MoreVertical, Pause, Play, Plus, RotateCcw, RotateCw, Star, X } from "lucide-react"
+import { Pause, Play, Plus, RotateCcw, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { withBase } from "@/lib/path"
@@ -12,6 +12,7 @@ import { SKINS } from "@/components/home/channel-skins"
 import { AppIcon } from "@/components/home/app-icon"
 import { DesktopApp } from "@/components/home/desktop-apps"
 import { MacDock, type DockItem } from "@/components/home/mac-dock"
+import { ChromeBar } from "@/components/home/chrome-bar"
 import { Ctas, Headline, Lead, Reassure, useHeroCycle } from "@/components/home/hero-kit"
 
 const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then((m) => m.ConsoleDemo), {
@@ -228,12 +229,29 @@ export function HeroA() {
    * narrows first, then pours down into it); restore and launch reverse it
    * out of the icon; close is a short fade and shrink.
    */
+  // Each window's running motion, kept here and cancelled by hand: a
+  // minimised window is hidden by its own style, never by a finished
+  // animation left filling (Chrome can drop that from getAnimations() while
+  // it still holds the window at opacity 0, so the next restore ended blank).
+  const motion = useRef<Partial<Record<WinId, Animation>>>({})
+  const stopMotion = (id: WinId) => {
+    motion.current[id]?.cancel()
+    motion.current[id] = undefined
+  }
   const animateWin = (id: WinId, kind: "close" | "min" | "restore" | "launch") => {
     const el = winRefs.current[id]
+    stopMotion(id)
     if (!el || reduce || !el.animate) return Promise.resolve()
-    el.getAnimations().forEach((a) => a.cancel())
-    if (kind === "close")
-      return el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.92)" }], { duration: 180, easing: EASE, fill: "forwards" }).finished.then(() => {})
+    const run = (a: Animation) => {
+      motion.current[id] = a
+      return a.finished.then(
+        () => {
+          if (motion.current[id] === a) motion.current[id] = undefined
+        },
+        () => {}
+      )
+    }
+    if (kind === "close") return run(el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.92)" }], { duration: 180, easing: EASE, fill: "forwards" }))
     const d = dockRefs.current[id]?.querySelector(".cl-dock-icon")?.getBoundingClientRect()
     const r = el.getBoundingClientRect()
     const dx = d ? d.left + d.width / 2 - (r.left + r.width / 2) : 0
@@ -245,9 +263,23 @@ export function HeroA() {
       { opacity: 1, transform: `translate(${dx * 0.18}px, ${dy * 0.42}px) scale(${0.62}, ${0.74})`, offset: 0.42 },
       { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, offset: 1 },
     ]
-    if (kind === "min") return el.animate(frames, { duration: 500, easing: "cubic-bezier(0.45, 0, 0.6, 1)", fill: "forwards" }).finished.then(() => {})
+    if (kind === "min") {
+      const a = el.animate(frames, { duration: 500, easing: "cubic-bezier(0.45, 0, 0.6, 1)", fill: "forwards" })
+      motion.current[id] = a
+      // Hide the window by style the moment the genie lands, then drop the
+      // animation, so nothing is left holding it transparent.
+      return a.finished.then(
+        () => {
+          if (motion.current[id] !== a) return
+          el.style.visibility = "hidden"
+          stopMotion(id)
+        },
+        () => {}
+      )
+    }
+    el.style.visibility = ""
     const back = [...frames].reverse().map((f) => ({ ...f, offset: 1 - (f.offset as number) }))
-    return el.animate(back, { duration: kind === "launch" ? 460 : 420, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" }).finished.then(() => {})
+    return run(el.animate(back, { duration: kind === "launch" ? 460 : 420, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" }))
   }
 
   /** Open a window: bounce its icon and pour it out of the dock, restore it, or bring it to the front. */
@@ -258,15 +290,21 @@ export function HeroA() {
       setBounce((b) => ({ ...b, [id]: (b[id] ?? 0) + 1 }))
       patch(id, { open: true, min: false })
       requestAnimationFrame(() => animateWin(id, "launch"))
-    } else if (cur.min) {
-      winRefs.current[id]?.getAnimations().forEach((a) => a.cancel())
+    } else if (cur.min || minning.current.has(id)) {
+      // Minimised, or still pouring into the dock: come back out of it.
+      minning.current.delete(id)
+      stopMotion(id)
       patch(id, { min: false })
       requestAnimationFrame(() => animateWin(id, "restore"))
     }
   }
+  const minning = useRef(new Set<WinId>())
   const minWin = async (id: WinId, byDemo = false) => {
     if (!byDemo) interact()
+    minning.current.add(id)
     await animateWin(id, "min")
+    // Reopened while it was on its way down: it stays open.
+    if (!minning.current.delete(id)) return
     patch(id, { min: true })
   }
   const closeWin = async (id: WinId) => {
@@ -316,7 +354,9 @@ export function HeroA() {
     show(id)
   }
   const reset = () => {
-    Object.values(winRefs.current).forEach((el) => el?.getAnimations().forEach((a) => a.cancel()))
+    ;(Object.keys(motion.current) as WinId[]).forEach(stopMotion)
+    minning.current.clear()
+    Object.values(winRefs.current).forEach((el) => el?.style.removeProperty("visibility"))
     setWins(initialWins())
     zTop.current = 3
     setTouched(false)
@@ -379,7 +419,7 @@ export function HeroA() {
           if (isHandle(e)) zoomWin(id)
         }}
         className={cn(
-          "@container absolute flex flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(5_10_48/0.45),0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.14)] select-none",
+          "@container absolute flex flex-col overflow-hidden rounded-[10px] shadow-[0_30px_70px_-20px_rgb(5_10_48/0.45),0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.14)] select-none",
           w.min && "invisible",
           dragging !== id && "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         )}
@@ -485,28 +525,7 @@ export function HeroA() {
             {windowFrame(
               "browser",
               <>
-                <div data-drag="" className="flex h-10 shrink-0 cursor-default items-end gap-2 bg-[#1f2023] pl-3">
-                  <span className="mb-[14px] self-end">{lightsFor("browser", "Google Chrome")}</span>
-                  <span aria-hidden="true" className="ml-3 flex h-8 max-w-[220px] min-w-0 items-center gap-2 rounded-t-[10px] bg-[#35363a] px-3 text-[12px] text-white/85">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- the console's own favicon mark */}
-                    <img src={withBase("/home/v2/rantaiclaw-mark.png")} alt="" width={16} height={16} className="size-4 shrink-0 rounded-[3px]" />
-                    <span className="truncate">RantaiClaw Console</span>
-                    <X className="size-3 shrink-0 text-white/50" />
-                  </span>
-                  <Plus aria-hidden="true" className="mb-2 size-4 shrink-0 text-white/50" />
-                </div>
-                <div aria-hidden="true" className="flex h-9 shrink-0 items-center gap-2 bg-[#35363a] px-2 text-white/60">
-                  <ArrowLeft className="size-4" />
-                  <ArrowRight className="size-4 text-white/30" />
-                  <RotateCw className="size-3.5" />
-                  <span className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202124] px-3 text-[12.5px]">
-                    <Info className="size-3.5 shrink-0" />
-                    <span className="truncate text-white/85">127.0.0.1:3939</span>
-                    <Star className="ml-auto size-3.5 shrink-0" />
-                  </span>
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#5c6bc0] text-[11px] font-semibold text-white">Y</span>
-                  <MoreVertical className="size-4 shrink-0" />
-                </div>
+                <ChromeBar drag title="RantaiClaw Console" url="127.0.0.1:3939" lights={lightsFor("browser", "Google Chrome")} />
                 <div className="relative min-h-0 flex-1">{wins.browser.open && <ConsoleDemo active />}</div>
               </>
             )}

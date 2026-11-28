@@ -114,7 +114,7 @@ function TelegramDesktop({ lines, typing, fresh, lights }: Props) {
         <Settings aria-hidden="true" className="mb-3 size-[22px] text-[#98989f]" strokeWidth={1.9} />
       </div>
 
-      <div aria-hidden="true" className={cn("flex w-[clamp(190px,32%,240px)] shrink-0 flex-col overflow-hidden rounded-[14px] bg-[#1c1c1e]", LIST)}>
+      <div aria-hidden="true" className={cn("flex w-[clamp(190px,32%,240px)] shrink-0 flex-col overflow-hidden rounded-[8px] bg-[#1c1c1e]", LIST)}>
         <div data-drag="" className="flex h-11 shrink-0 items-center justify-between px-3.5">
           <span className="text-[17px] font-bold">Chats</span>
           <SquarePen className="size-[18px] text-[#4e9ef8]" />
@@ -148,7 +148,7 @@ function TelegramDesktop({ lines, typing, fresh, lights }: Props) {
       </div>
 
       {/* The conversation: a rounded surface with floating controls. */}
-      <div className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden rounded-[14px]" style={tgVars("dark")}>
+      <div className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden rounded-[8px]" style={tgVars("dark")}>
         <Doodles stroke={TG.doodle("dark")} />
         <div data-drag="" className="relative z-10 flex shrink-0 items-center gap-2 px-3 pt-2.5">
           <span className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-[#1c1c1e]/90 pr-4 pl-1.5 shadow-[0_2px_10px_rgb(0_0_0/0.35)] backdrop-blur-md">

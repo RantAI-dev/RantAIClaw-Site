@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next"
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google"
+import { Geist, JetBrains_Mono } from "next/font/google"
 
 import "./landing.css"
 import { TopBar } from "@/components/home/top-bar"
 import { SiteFooter } from "@/components/home/site-footer"
 
-const grotesk = Space_Grotesk({
+// Geist, as on rantai.dev, so the family reads as one.
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-grotesk",
+  variable: "--font-geist",
   display: "swap",
 })
 
@@ -39,7 +40,7 @@ export const viewport: Viewport = {
 
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${grotesk.variable} ${jbMono.variable} min-h-dvh bg-page font-sans text-fg`}>
+    <div className={`${geist.variable} ${jbMono.variable} min-h-dvh bg-page font-sans text-fg`}>
       <a
         href="#main"
         className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-fg px-4 py-2 text-sm font-medium text-page transition-transform focus:translate-y-0"
