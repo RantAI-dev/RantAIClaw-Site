@@ -403,16 +403,20 @@ export function HeroA() {
 
   return (
     <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 pt-28 pb-[12vh] text-center sm:px-8 lg:pt-28 lg:pb-[14vh]">
-        <Headline align="center" />
-        <Lead className="mx-auto" />
-        <Ctas className="justify-center" />
-        <Reassure />
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-stretch px-5 pt-28 pb-[12vh] text-left sm:px-8 lg:pt-28 lg:pb-[14vh]">
+        <div className="flex flex-col gap-1 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <Headline />
+          <div className="lg:max-w-[26rem] lg:pb-2">
+            <Lead className="mt-4 lg:mt-0" />
+            <Ctas />
+            <Reassure />
+          </div>
+        </div>
 
         {/* The stage: on a desktop it fits the screen under the bar, with room above and below. */}
         <div
           ref={stageRef}
-          className="relative mt-10 w-full scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(5_10_48/0.35)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-12 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
+          className="relative mt-10 w-full self-center scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(5_10_48/0.35)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-10 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
           onDoubleClick={(e) => {
             if (e.target === e.currentTarget && !anyOpen) reset()
           }}

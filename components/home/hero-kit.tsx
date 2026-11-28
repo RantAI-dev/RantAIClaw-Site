@@ -101,12 +101,12 @@ export function useHeroCycle() {
  */
 function AppName({ idx, prev, animate }: { idx: number; prev: number; animate: boolean }) {
   return (
-    <span className="inline-grid h-[1.05em] items-center">
+    <span className="grid items-center leading-[0.9]">
       {SKINS.map((skin, n) => (
         <span
           key={skin.id}
           className={cn(
-            "col-start-1 row-start-1 flex items-center justify-self-center gap-[0.18em] whitespace-nowrap md:justify-self-start",
+            "col-start-1 row-start-1 flex items-center gap-[0.16em] whitespace-nowrap",
             n === idx ? (animate ? "cl-name-in" : "") : n === prev && animate ? "cl-name-out" : "invisible"
           )}
         >
@@ -125,7 +125,7 @@ const NAME_MS = 2400 // how long each app name stays in the headline
  * clock, independent of which window the stage shows; it holds still under
  * reduced motion and while the hero is off screen or the tab is hidden.
  */
-export function Headline({ align = "responsive", size = "lg" }: { align?: "responsive" | "center"; size?: "lg" | "xl" }) {
+export function Headline({ size = "lg" }: { size?: "lg" | "xl" }) {
   const reduce = useReducedMotion()
   const [i, setI] = useState(0)
   const [prev, setPrev] = useState(-1)
@@ -165,7 +165,6 @@ export function Headline({ align = "responsive", size = "lg" }: { align?: "respo
       document.removeEventListener("visibilitychange", onVis)
     }
   }, [reduce])
-  const justify = align === "center" ? "justify-center" : "justify-center lg:justify-start"
   return (
     <h1 ref={ref} id="hero-title" className="text-fg">
       <span className="sr-only">Lightweight AI agents that speak to Telegram, Discord, Slack, WhatsApp and Lark</span>
@@ -175,14 +174,11 @@ export function Headline({ align = "responsive", size = "lg" }: { align?: "respo
       <span
         aria-hidden="true"
         className={cn(
-          "mt-1 flex flex-wrap items-center gap-x-[0.28em] leading-[1.02] font-medium tracking-[-0.045em]",
-          justify,
+          "mt-1 block leading-[1.02] font-medium tracking-[-0.045em]",
           size === "xl" ? "text-[2.75rem] sm:text-[4rem] lg:text-[5.25rem] xl:text-[6rem]" : "text-[2.75rem] sm:text-[3.75rem] lg:text-[4.5rem] xl:text-[5rem]"
         )}
       >
-        <span>Speaks to</span>
-        {/* Below 768 px the app always starts its own line, so the headline keeps two lines for every name. */}
-        <span aria-hidden="true" className="basis-full md:hidden" />
+        <span className="block">Speaks to</span>
         <AppName idx={i} prev={prev} animate={animate} />
       </span>
     </h1>
