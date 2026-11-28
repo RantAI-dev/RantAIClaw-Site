@@ -36,10 +36,10 @@ export const SOCIAL_LINKS = [
 export type SocialId = (typeof SOCIAL_LINKS)[number]["id"]
 
 export const RANTAI_PRODUCTS = [
-  { id: "agents", label: "RantAI Agents", href: "https://agents.rantai.dev/", logo: "/logo/agents-dark.svg", ratio: 130 / 100 },
-  { id: "claw", label: "RantAI Claw", href: null, logo: "/logo/claw-dark.svg", ratio: 106 / 100 },
-  { id: "llmops", label: "RantAI LLMOps", href: "https://llmops.rantai.dev/", logo: "/logo/llmops-dark.svg", ratio: 1 },
-  { id: "lakehouse", label: "RantAI Lakehouse", href: "https://lakehouse.rantai.dev/", logo: "/logo/lakehouse-dark.svg", ratio: 196 / 167 },
+  { id: "agents", label: "RantAI Agents", href: "https://agents.rantai.dev/", logo: "/logo/agents-light.svg", ratio: 130 / 100 },
+  { id: "claw", label: "RantAI Claw", href: null, logo: "/logo/claw-light.svg", ratio: 106 / 100 },
+  { id: "llmops", label: "RantAI LLMOps", href: "https://llmops.rantai.dev/", logo: "/logo/llmops-light.svg", ratio: 1 },
+  { id: "lakehouse", label: "RantAI Lakehouse", href: "https://lakehouse.rantai.dev/", logo: "/logo/lakehouse-light.svg", ratio: 196 / 167 },
 ] as const
 
 /** Top bar anchors, in page order. `spy` = the sections that light the item. */

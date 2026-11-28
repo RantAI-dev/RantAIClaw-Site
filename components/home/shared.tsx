@@ -58,14 +58,14 @@ export function SectionHead({
     <div className={cn(align === "center" && "mx-auto text-center", className)}>
       <h2
         id={id}
-        className="text-balance text-[2rem] leading-[1.05] font-medium tracking-[-0.035em] text-cream sm:text-[2.75rem] lg:text-[3.25rem]"
+        className="text-balance text-[2rem] leading-[1.05] font-medium tracking-[-0.035em] text-fg sm:text-[2.75rem] lg:text-[3.25rem]"
       >
         {title}
       </h2>
       {lead && (
         <p
           className={cn(
-            "mt-4 max-w-[34rem] text-pretty text-[15px] leading-relaxed text-cream/65 sm:text-[17px]",
+            "mt-4 max-w-[34rem] text-pretty text-[15px] leading-relaxed text-fg/65 sm:text-[17px]",
             align === "center" && "mx-auto"
           )}
         >
@@ -78,8 +78,7 @@ export function SectionHead({
 
 /**
  * The family's pill button (rantai-page `shared/pill-link.tsx`), in Claw's
- * colours: `solid` is ember with white text, `ink` is the dark pill used on
- * the dusk sky, `outline` the quiet one.
+ * colours: `solid` is the logo's navy with white text, `outline` the quiet one.
  */
 export function PillLink({
   href,
@@ -92,7 +91,7 @@ export function PillLink({
 }: {
   href: string
   children: React.ReactNode
-  variant?: "solid" | "ink" | "outline" | "outline-ink"
+  variant?: "solid" | "outline"
   icon?: "arrow" | "down" | "external" | "none"
   external?: boolean
   className?: string
@@ -105,12 +104,8 @@ export function PillLink({
       {...rest}
       className={cn(
         "group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none",
-        variant === "solid" && "bg-ember-deep text-white hover:bg-ember-deeper",
-        variant === "ink" && "bg-ink text-[#fff7ef] hover:bg-ink/85",
-        variant === "outline" &&
-          "border border-cream/20 text-cream hover:border-cream/30 hover:bg-cream/[0.07] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]",
-        variant === "outline-ink" &&
-          "border border-ink/20 text-ink hover:border-ink/30 hover:bg-ink/[0.06] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.4)]",
+        variant === "solid" && "bg-navy text-white hover:bg-navy-2",
+        variant === "outline" && "border border-fg/20 text-fg hover:border-fg/35 hover:bg-fg/[0.05]",
         className
       )}
     >
@@ -132,7 +127,7 @@ export function PillLink({
 
 /** A small caption under a mock. */
 export function Note({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("text-[12px] text-cream/55", className)}>{children}</p>
+  return <p className={cn("text-[12px] text-fg/60", className)}>{children}</p>
 }
 
 /**
@@ -145,7 +140,7 @@ export function Tip({ label, children, className }: { label: string; children: R
       {children}
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 translate-y-1 rounded-lg bg-[#2a211d] px-2.5 py-1.5 text-[12px] leading-none font-medium whitespace-nowrap text-cream opacity-0 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)] transition-[opacity,translate] delay-0 duration-150 ease-out group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-[:focus-visible]/tip:translate-y-0 group-has-[:focus-visible]/tip:opacity-100"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 translate-y-1 rounded-lg bg-navy px-2.5 py-1.5 text-[12px] leading-none font-medium whitespace-nowrap text-white opacity-0 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)] transition-[opacity,translate] delay-0 duration-150 ease-out group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-[:focus-visible]/tip:translate-y-0 group-has-[:focus-visible]/tip:opacity-100"
       >
         {label}
       </span>
@@ -160,13 +155,14 @@ export function Tip({ label, children, className }: { label: string; children: R
  * hyphen or inside a word, so nothing scrolls sideways (DESIGN.md §7).
  * Copying still copies the plain text: the colours are spans, the breaks <wbr>.
  */
+/** Syntax colours for commands on the light page (each at least 4.5:1 on a card). */
 export const CMD_COLORS = {
-  command: "#ffd59e",
-  sub: "#ffb48a",
-  flag: "#9ecbff",
-  string: "#a8e3b4",
-  pipe: "rgb(247 239 232 / 0.55)",
-  text: "#f7efe8",
+  command: "#0b1026",
+  sub: "#1769a6",
+  flag: "#8a4b0f",
+  string: "#166544",
+  pipe: "rgb(11 16 38 / 0.6)",
+  text: "#0b1026",
 }
 
 export function Cmd({ text }: { text: string }) {

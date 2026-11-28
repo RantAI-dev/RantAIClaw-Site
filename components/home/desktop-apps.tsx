@@ -84,8 +84,8 @@ type Row = { name: string; text: string; time: string; av: [string, string, stri
 /* ------------------------------------------------------------------ */
 
 const TG_ROWS: Row[] = [
-  { name: "Atlas", text: "Done. I'll message you here at 09:00…", time: "18:41", av: ["A", "#ffcd6a", "#ffa85c"], on: true },
-  { name: "Family", text: "Mum: Dinner on Sunday?", time: "18:12", av: ["F", "#72d5fd", "#2a9ef1"], unread: 3 },
+  { name: "Atlas", text: "Done. I'll message you here at 09:00…", time: "18:41", av: ["A", "#72d5fd", "#2a9ef1"], on: true },
+  { name: "Family", text: "Mum: Dinner on Sunday?", time: "18:12", av: ["F", "#ffcd6a", "#ffa85c"], unread: 3 },
   { name: "Nadia", text: "Sent the slides", time: "17:40", av: ["N", "#a0de7e", "#54cb68"] },
   { name: "Book club", text: "Next pick: anything by Le Guin", time: "Tue", av: ["B", "#e0a2f3", "#d669ed"], unread: 1 },
   { name: "Saved Messages", text: "Passport renewal checklist", time: "Mon", av: ["S", "#72d5fd", "#2a9ef1"] },
@@ -96,7 +96,7 @@ function TelegramDesktop({ lines, typing, fresh, lights }: Props) {
     <span className={cn("relative flex w-full flex-col items-center gap-0.5 py-1.5 text-[10.5px] font-medium", on ? "text-[#4e9ef8]" : "text-[#98989f]")}>
       <Icon className="size-[22px]" strokeWidth={1.9} />
       {label}
-      {n ? <Badge n={n} className="absolute top-0.5 right-2 bg-[#4e9ef8] text-white" /> : null}
+      {n ? <Badge n={n} className="absolute top-0.5 right-2 bg-[#1f6fd0] text-white" /> : null}
     </span>
   )
   return (
@@ -125,16 +125,16 @@ function TelegramDesktop({ lines, typing, fresh, lights }: Props) {
         </span>
         <ul className="min-h-0 flex-1 overflow-hidden px-1.5">
           {TG_ROWS.map((r) => (
-            <li key={r.name} className={cn("flex items-center gap-2.5 rounded-[10px] px-2 py-[7px]", r.on && "bg-[#3478f6]")}>
+            <li key={r.name} className={cn("flex items-center gap-2.5 rounded-[10px] px-2 py-[7px]", r.on && "bg-[#1f5fd6]")}>
               <TgAvatar text={r.av[0]} from={r.av[1]} to={r.av[2]} size={40} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
-                  <span className="truncate text-[14px] font-semibold">{r.name}</span>
-                  <span className={cn("ml-auto shrink-0 text-[11.5px]", r.on ? "text-white/80" : "text-[#98989f]")}>{r.time}</span>
+                  <span className={cn("truncate text-[14px] font-semibold", r.on && "text-white")}>{r.name}</span>
+                  <span className={cn("ml-auto shrink-0 text-[11.5px]", r.on ? "text-white/90" : "text-[#98989f]")}>{r.time}</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className={cn("truncate text-[13px]", r.on ? "text-white/85" : "text-[#98989f]")}>{r.text}</span>
-                  {r.unread ? <Badge n={r.unread} className="ml-auto bg-[#4e9ef8] text-white" /> : null}
+                  <span className={cn("truncate text-[13px]", r.on ? "text-white/90" : "text-[#98989f]")}>{r.text}</span>
+                  {r.unread ? <Badge n={r.unread} className="ml-auto bg-[#1f6fd0] text-white" /> : null}
                 </span>
               </span>
             </li>
@@ -152,7 +152,7 @@ function TelegramDesktop({ lines, typing, fresh, lights }: Props) {
         <Doodles stroke={TG.doodle("dark")} />
         <div data-drag="" className="relative z-10 flex shrink-0 items-center gap-2 px-3 pt-2.5">
           <span className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-[#1c1c1e]/90 pr-4 pl-1.5 shadow-[0_2px_10px_rgb(0_0_0/0.35)] backdrop-blur-md">
-            <TgAvatar text="A" from="#ffcd6a" to="#ffa85c" size={34} />
+            <TgAvatar text="A" from="#72d5fd" to="#2a9ef1" size={34} />
             <span className="min-w-0">
               <span className="block truncate text-[14.5px] leading-tight font-semibold">Atlas</span>
               <span className="block truncate text-[12.5px] leading-tight" style={{ color: typing ? "var(--tg-accent)" : "var(--tg-sub)" }}>
@@ -255,7 +255,7 @@ function WhatsAppDesktop({ lines, typing, fresh, lights }: Props) {
                   <span className={cn("ml-auto shrink-0 text-[11.5px]", r.unread ? "text-[#21c063]" : "text-[#8696a0]")}>{r.time}</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="truncate text-[13px] text-[#8696a0]">{r.text}</span>
+                  <span className={cn("truncate text-[13px]", r.on ? "text-[#aebac1]" : "text-[#8696a0]")}>{r.text}</span>
                   {r.unread ? <Badge n={r.unread} className="ml-auto bg-[#21c063] text-[#111b21]" /> : null}
                 </span>
               </span>
@@ -403,7 +403,7 @@ function SlackDesktop({ lines, typing, fresh, lights }: Props) {
               {ch("random")}
               <span className="flex items-center gap-1 px-4 pt-3 pb-1 text-[14px]"><ChevronDown className="size-3.5" />Apps</span>
               <span className="mx-2 flex h-7 items-center gap-2 px-2.5 text-[14.5px]">
-                <span className="size-4 rounded-[4px] bg-[#c2410c]" />
+                <span className="size-4 rounded-[4px] bg-[#1769a6]" />
                 Atlas
               </span>
             </div>
@@ -430,7 +430,7 @@ function LarkDesktop({ lines, typing, fresh, lights }: Props) {
   const nav = (Icon: typeof House, on?: boolean, n?: number) => (
     <span className={cn("relative grid size-10 place-items-center rounded-[10px]", on ? "bg-[#4c88ff]/20 text-[#4c88ff]" : "text-[#a6a6a6]")}>
       <Icon className="size-[21px]" strokeWidth={1.9} />
-      {n ? <Badge n={n} className="absolute -top-0.5 -right-0.5 bg-[#f54a45] text-white" /> : null}
+      {n ? <Badge n={n} className="absolute -top-0.5 -right-0.5 bg-[#d83931] text-white" /> : null}
     </span>
   )
   return (
@@ -471,7 +471,7 @@ function LarkDesktop({ lines, typing, fresh, lights }: Props) {
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="truncate text-[12.5px] text-[#a6a6a6]">{r.text}</span>
-                  {r.unread ? <Badge n={r.unread} className="ml-auto bg-[#f54a45] text-white" /> : null}
+                  {r.unread ? <Badge n={r.unread} className="ml-auto bg-[#d83931] text-white" /> : null}
                 </span>
               </span>
             </li>

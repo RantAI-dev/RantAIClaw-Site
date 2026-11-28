@@ -22,9 +22,9 @@ const jsonLd = [
 ]
 
 /**
- * The landing page: one evening, from dusk to just before midnight. The sky
- * sets behind the hero, and the rest of the page is the night the agent
- * keeps working through; the chats' clocks run from 18:41 to 23:58.
+ * The landing page: a neutral light page with the logo's navy and blue; the
+ * colour lives in the hero stage's painting. The chats' clocks still run
+ * through one evening, from 18:41 to 23:58.
  */
 export default function HomePage() {
   return (

@@ -4,7 +4,9 @@
  * The landing page's own stylesheet. The docs keep app/docs/global.css
  * (Nextra's theme), so neither page loads the other's CSS.
  *
- * Palette, by role. Dusk at the top of the page, a warm night below it.
+ * Palette, by role: a neutral light page, the logo's navy for text and the
+ * main button, the logo's blue as the accent. The colour lives in the hero
+ * stage's painting.
  */
 /* `inline`: the font variables are set by next/font on the page wrapper, so
    the utilities must read them there, not at :root. */
@@ -14,19 +16,17 @@
 }
 
 @theme {
-
-  --color-ink: #1d120c; /* text on the dusk sky */
-  --color-ink-soft: #4b2f20;
-  --color-night: #100b09; /* page background below the sky */
-  --color-night-2: #0b0807; /* the deepest night, by the footer */
-  --color-panel: #1b1411; /* cards and panels on the night */
-  --color-panel-2: #241b17; /* a raised element inside a panel */
-  --color-panel-3: #2e2420;
-  --color-cream: #f7efe8; /* text on the night */
-  --color-ember: #ff8a4c; /* accent on the night: links, highlights, data */
-  --color-ember-deep: #c2410c; /* filled buttons, white text 5.2:1 */
-  --color-ember-deeper: #a8380a;
-  --color-sky: #5cb6f9; /* the logo's own blue, used sparingly */
+  --color-page: #f7f7f4; /* the page: a warm white */
+  --color-page-2: #f1f1ed; /* the footer */
+  --color-card: #efefea; /* cards and panels, a little darker than the page */
+  --color-card-2: #e7e7e1; /* a raised element inside a card */
+  --color-card-3: #deded7;
+  --color-fg: #0b1026; /* text: a near-black from the logo's navy; /60 is the lightest text (4.6:1 on cards) */
+  --color-fg-soft: #3b4157;
+  --color-navy: #050a30; /* the logo's navy: the main button, white text 19:1 */
+  --color-navy-2: #1b2152; /* its hover */
+  --color-accent: #5cb6f9; /* the logo's blue: marks, highlights, focus, chart fills (not text) */
+  --color-link: #1769a6; /* the same blue, dark enough for text: 5.4:1 on the page, 5:1 on cards */
 }
 
 /* Lato for the Slack look-alike only: declared here, fetched by the browser only
@@ -52,17 +52,17 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    background: var(--color-night);
-    color: var(--color-cream);
+    background: var(--color-page);
+    color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   ::selection {
-    background: rgb(255 138 76 / 0.35);
+    background: rgb(92 182 249 / 0.32);
   }
   :focus-visible {
-    outline: 2px solid var(--color-ember);
+    outline: 2px solid var(--color-link);
     outline-offset: 3px;
   }
   /* In-page anchors land below the fixed bar. */
@@ -77,52 +77,10 @@
   }
 }
 
-/* ---------------------------------------------------------------- */
-/* The sky: dusk behind the hero, sinking into the night.           */
-/* ---------------------------------------------------------------- */
-
-.cl-sky {
-  /* A cream sky that warms to orange at the horizon, then the light goes. */
-  background:
-    radial-gradient(90% 60% at 78% 64%, rgb(255 98 26 / 0.85) 0%, rgb(255 132 54 / 0.55) 30%, rgb(255 190 120 / 0) 65%),
-    linear-gradient(
-      180deg,
-      #fffaf2 0%,
-      #fff1dc 22%,
-      #ffd9ad 42%,
-      #ffab69 56%,
-      #f2692a 66%,
-      #b8400f 74%,
-      #5a2009 82%,
-      #261109 90%,
-      var(--color-night) 100%
-    );
-}
+/* Film grain over the hero stage's painting, drawn instead of downloaded. */
 .cl-grain {
-  /* Film grain, as on the current site's photo, drawn instead of downloaded. */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: 0.09;
-}
-.cl-sun {
-  /* The setting sun: it sinks and dims as the page scrolls (--sink, 0 → 1, sky.tsx). */
-  background: radial-gradient(circle at 50% 50%, #fff6e0 0%, #ffd08a 22%, rgb(255 140 60 / 0.75) 42%, rgb(255 100 30 / 0) 70%);
-  transform: translate3d(0, calc(var(--sink, 0) * 38vh), 0) scale(calc(1 - var(--sink, 0) * 0.25));
-  opacity: calc(1 - var(--sink, 0) * 0.9);
-  will-change: transform, opacity;
-}
-.cl-stars {
-  /* A few faint stars over the night sections; they fade in from the top. */
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, rgb(255 236 220 / 0.55), transparent 60%),
-    radial-gradient(1px 1px at 33% 72%, rgb(255 236 220 / 0.4), transparent 60%),
-    radial-gradient(1.5px 1.5px at 58% 34%, rgb(255 236 220 / 0.5), transparent 60%),
-    radial-gradient(1px 1px at 81% 61%, rgb(255 236 220 / 0.45), transparent 60%),
-    radial-gradient(1px 1px at 91% 12%, rgb(255 236 220 / 0.35), transparent 60%),
-    radial-gradient(1px 1px at 46% 92%, rgb(255 236 220 / 0.35), transparent 60%),
-    radial-gradient(1.5px 1.5px at 70% 84%, rgb(255 236 220 / 0.3), transparent 60%),
-    radial-gradient(1px 1px at 22% 47%, rgb(255 236 220 / 0.3), transparent 60%);
-  background-size: 620px 540px;
-  opacity: 0.8;
 }
 /* ---------------------------------------------------------------- */
 /* Chat and terminal motion                                          */

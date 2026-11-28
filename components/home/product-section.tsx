@@ -61,7 +61,7 @@ export function ProductSection() {
   }
 
   return (
-    <section id="product" aria-labelledby="product-title" data-nav-dark className="relative px-5 py-20 sm:px-8 lg:py-28">
+    <section id="product" aria-labelledby="product-title" className="relative px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-[1200px]">
         <SectionHead
           id="product-title"
@@ -73,7 +73,7 @@ export function ProductSection() {
         <div
           role="tablist"
           aria-label="Ways to use RantAI Claw"
-          className="mx-auto mt-10 flex w-full max-w-md rounded-full bg-panel p-1"
+          className="mx-auto mt-10 flex w-full max-w-md rounded-full bg-card p-1"
         >
           {TABS.map((t, i) => {
             const on = t.id === active
@@ -94,7 +94,7 @@ export function ProductSection() {
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
                   "flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] sm:text-sm",
-                  on ? "bg-cream text-night" : "text-cream/65 hover:bg-cream/[0.06] hover:text-cream"
+                  on ? "bg-fg text-page" : "text-fg/65 hover:bg-fg/[0.06] hover:text-fg"
                 )}
               >
                 <Icon aria-hidden="true" className="size-4 shrink-0 max-[399px]:hidden" />
@@ -109,7 +109,7 @@ export function ProductSection() {
           id="product-panel"
           role="tabpanel"
           aria-labelledby={`product-tab-${tab.id}`}
-          className="mx-auto mt-6 max-w-[1080px] overflow-hidden rounded-[20px] bg-panel shadow-[0_40px_120px_-40px_rgb(0_0_0/0.8)] sm:rounded-[24px]"
+          className="mx-auto mt-6 max-w-[1080px] overflow-hidden rounded-[20px] bg-card shadow-[0_40px_120px_-44px_rgb(5_10_48/0.45)] sm:rounded-[24px]"
         >
           <div className={cn("relative w-full", active === "terminal" ? "h-[480px] sm:h-[520px] lg:h-auto lg:aspect-[1456/860]" : "sm:aspect-[1456/906]")}>
             {active === "terminal" && <TuiDemo active={visible} />}
@@ -117,7 +117,7 @@ export function ProductSection() {
             {active === "skills" && <SkillsDemo active={visible} />}
           </div>
         </div>
-        <p className="mx-auto mt-5 max-w-[40rem] text-center text-[14px] leading-relaxed text-cream/55">{tab.caption}</p>
+        <p className="mx-auto mt-5 max-w-[40rem] text-center text-[14px] leading-relaxed text-fg/60">{tab.caption}</p>
       </div>
     </section>
   )

@@ -37,8 +37,8 @@ import { cn } from "@/lib/utils"
 /**
  * Look-alikes of each chat app's own chat screen, drawn in HTML/CSS (no app
  * images are copied; the wallpapers are our own doodles). Each app has its
- * light and dark default theme as a palette of CSS variables; the page uses
- * dark, which suits the dusk-into-night story. Values are each app's own,
+ * light and dark default theme as a palette of CSS variables (Telegram also
+ * its blue Day theme, used on the light page; the hero desktop uses dark). Values are each app's own,
  * except small meta text lifted to pass WCAG AA (noted as "AA").
  *
  * - Telegram Night (Desktop/Android): header #17212b, wallpaper #0e1621,
@@ -61,7 +61,7 @@ import { cn } from "@/lib/utils"
  * CSS does: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial.
  */
 
-export type Theme = "light" | "dark"
+export type Theme = "light" | "dark" | "day"
 
 export const SYSTEM_FONT = '-apple-system, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
 export const DISCORD_FONT = '"gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif'
@@ -121,12 +121,20 @@ export type ChatLine = {
 /* ------------------------------------------------------------------ */
 
 const TG_DAY_GRADIENT = `radial-gradient(120% 90% at 0% 0%, #dbddbb 0%, rgba(219,221,187,0) 60%), radial-gradient(110% 80% at 100% 20%, #6ba587 0%, rgba(107,165,135,0) 60%), radial-gradient(100% 90% at 20% 100%, #d5d88d 0%, rgba(213,216,141,0) 60%), linear-gradient(160deg, #c6d4a0, #88b884)`
+const TG_DAY_BLUE = `radial-gradient(120% 90% at 0% 0%, #d7eaf8 0%, rgba(215,234,248,0) 60%), radial-gradient(110% 80% at 100% 20%, #a7cfef 0%, rgba(167,207,239,0) 60%), radial-gradient(100% 90% at 20% 100%, #c4e0f5 0%, rgba(196,224,245,0) 60%), linear-gradient(160deg, #c2dcf2, #a3c9ea)`
 const TG_PALETTE = {
   light: {
     "--tg-header": "#ffffff", "--tg-title": "#000000", "--tg-sub": "#707579", "--tg-accent": "#3390ec", "--tg-icon": "#707579",
     "--tg-in": "#ffffff", "--tg-out": "#eeffde", "--tg-text": "#000000", "--tg-meta-in": "#686c72", "--tg-meta-out": "#27772a", "--tg-tick": "#27772a",
     "--tg-pill": "rgba(65,92,60,0.42)", "--tg-pill-fg": "#ffffff", "--tg-field": "#ffffff", "--tg-field-fg": "#707579", "--tg-shadow": "rgba(16,35,47,0.15)",
     "--tg-wall": TG_DAY_GRADIENT, "--tg-doodle": "rgba(46,84,44,0.13)", "--tg-title-meta": "#686c72",
+  },
+  // Telegram's Day theme (blue accents and blue outgoing bubbles) on a light blue wallpaper.
+  day: {
+    "--tg-header": "#ffffff", "--tg-title": "#000000", "--tg-sub": "#707579", "--tg-accent": "#3390ec", "--tg-icon": "#707579",
+    "--tg-in": "#ffffff", "--tg-out": "#e1f0fd", "--tg-text": "#000000", "--tg-meta-in": "#686c72", "--tg-meta-out": "#2f6ea6", "--tg-tick": "#3390ec",
+    "--tg-pill": "rgba(24,62,104,0.62)", "--tg-pill-fg": "#ffffff", "--tg-field": "#ffffff", "--tg-field-fg": "#707579", "--tg-shadow": "rgba(16,35,47,0.14)",
+    "--tg-wall": TG_DAY_BLUE, "--tg-doodle": "rgba(28,78,128,0.11)", "--tg-title-meta": "#686c72",
   },
   dark: {
     "--tg-header": "#17212b", "--tg-title": "#f5f5f5", "--tg-sub": "#8a9aa9", "--tg-accent": "#6ab2f2", "--tg-icon": "#8a9aa9",
@@ -144,6 +152,7 @@ export const TG = { doodle: (theme: Theme = "dark") => TG_PALETTE[theme]["--tg-d
 export const TG_NAMES = {
   light: { violet: "#8544d6", orange: "#b35814", green: "#4fad2d", blue: "#168acd" },
   dark: { violet: "#b38cff", orange: "#f5a254", green: "#7ad05c", blue: "#6ec1f7" },
+  day: { violet: "#8544d6", orange: "#b35814", green: "#3f8f22", blue: "#168acd" },
 } as const
 
 function TgTail({ side, color }: { side: "in" | "out"; color: string }) {
@@ -453,7 +462,7 @@ export function ChatScreen({
         title="Atlas"
         subtitle="bot"
         typing={typing ? "typing…" : null}
-        avatar={<TgAvatar text="A" from="#ffcd6a" to="#ffa85c" size={40} />}
+        avatar={<TgAvatar text="A" from="#72d5fd" to="#2a9ef1" size={40} />}
       >
         {list(
           <>

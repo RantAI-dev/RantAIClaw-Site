@@ -168,11 +168,11 @@ export function FooterWordmark({ text, className }: { text: string; className?: 
         {Array.from(text).map((char, i) => (
           <span key={`${char}-${i}`} data-reveal="letter" className="inline-block" style={{ "--i": i } as React.CSSProperties}>
             <span data-wave className="relative inline-block">
-              <span className={`${letterClass} from-[#f7efe8]/[0.09] to-transparent`}>{char}</span>
-              <span className="absolute inset-0 inline-block text-[#f7efe8]/[0.12]" style={{ opacity: "var(--pull, 0)" }}>
+              <span className={`${letterClass} from-[#0b1026]/[0.07] to-transparent`}>{char}</span>
+              <span className="absolute inset-0 inline-block text-[#0b1026]/[0.1]" style={{ opacity: "var(--pull, 0)" }}>
                 {char}
               </span>
-              <span data-wave-ink className={`${letterClass} absolute inset-0 from-[#ffb48a]/[0.5] to-[#f7efe8]/[0.06]`} style={{ opacity: 0 }}>
+              <span data-wave-ink className={`${letterClass} absolute inset-0 from-[#5cb6f9]/[0.6] to-[#0b1026]/[0.05]`} style={{ opacity: 0 }}>
                 {char}
               </span>
             </span>
@@ -192,10 +192,10 @@ export function BackToTop() {
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })
         document.getElementById("main")?.focus({ preventScroll: true })
       }}
-      className="group inline-flex items-center gap-2 rounded-full whitespace-nowrap transition-colors hover:text-cream max-sm:min-h-10"
+      className="group inline-flex items-center gap-2 rounded-full whitespace-nowrap transition-colors hover:text-fg max-sm:min-h-10"
     >
       Back to top
-      <span className="grid size-7 place-items-center rounded-full border border-cream/15 transition-colors group-hover:border-cream group-hover:bg-cream group-hover:text-night">
+      <span className="grid size-7 place-items-center rounded-full border border-fg/15 transition-colors group-hover:border-fg group-hover:bg-fg group-hover:text-page">
         <ArrowUp aria-hidden="true" className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
       </span>
     </button>

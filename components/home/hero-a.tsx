@@ -12,7 +12,7 @@ import { SKINS } from "@/components/home/channel-skins"
 import { AppIcon } from "@/components/home/app-icon"
 import { DesktopApp } from "@/components/home/desktop-apps"
 import { MacDock, type DockItem } from "@/components/home/mac-dock"
-import { Ctas, Headline, Lead, Reassure, Sky, useHeroCycle } from "@/components/home/hero-kit"
+import { Ctas, Headline, Lead, Reassure, useHeroCycle } from "@/components/home/hero-kit"
 
 const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then((m) => m.ConsoleDemo), {
   ssr: false,
@@ -20,7 +20,7 @@ const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then(
 })
 
 /**
- * The hero: the headline above a desktop painted in our dusk. On the
+ * The hero: the headline above a desktop painted in the logo's blues. On the
  * desktop sit real windows a visitor can use: the active chat app (its own
  * dark skin under a title bar), a Terminal running `rantaiclaw daemon` that
  * logs the same message (the agent runs on your machine), and a browser with
@@ -108,43 +108,61 @@ function DaemonLog({ step, app }: { step: number; app: (typeof SKINS)[number] })
   )
 }
 
-/** The stage's art: a painted dusk, drawn in SVG, with soft brushed edges and grain. */
-function DuskArt() {
+/**
+ * The stage's art: a calm lake morning painted in the logo's blues, drawn in
+ * SVG with soft brushed edges (the grain lies over it). Light sky, a low
+ * sun on the left, ranges fading into the haze, still water, a near shore.
+ */
+function StageArt() {
   return (
     <svg aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
       <defs>
-        <linearGradient id="dk-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff4e2" />
-          <stop offset="0.36" stopColor="#ffe0b6" />
-          <stop offset="0.58" stopColor="#ffb878" />
-          <stop offset="0.74" stopColor="#f58a4a" />
-          <stop offset="1" stopColor="#c45524" />
+        <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d3e6f8" />
+          <stop offset="0.3" stopColor="#c6dff6" />
+          <stop offset="0.52" stopColor="#b0d4f3" />
+          <stop offset="0.66" stopColor="#9cc8f0" />
+          <stop offset="1" stopColor="#78b0e4" />
         </linearGradient>
-        <radialGradient id="dk-sun" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fff8e6" />
-          <stop offset="0.35" stopColor="#ffdf9e" />
-          <stop offset="0.7" stopColor="#ffb36b" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#ff9a52" stopOpacity="0" />
+        <radialGradient id="st-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.3" stopColor="#fbfdff" stopOpacity="0.9" />
+          <stop offset="0.65" stopColor="#e4f1fd" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#d2e8fb" stopOpacity="0" />
         </radialGradient>
-        <filter id="dk-brush" x="-10%" y="-30%" width="120%" height="160%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.03" numOctaves="3" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="46" />
+        <linearGradient id="st-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#9cc8ee" />
+          <stop offset="1" stopColor="#5d99d2" />
+        </linearGradient>
+        <filter id="st-brush" x="-10%" y="-30%" width="120%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.03" numOctaves="3" seed="11" />
+          <feDisplacementMap in="SourceGraphic" scale="42" />
         </filter>
       </defs>
-      <rect width="1600" height="1000" fill="url(#dk-sky)" />
-      <circle cx="1180" cy="660" r="300" fill="url(#dk-sun)" />
+      <rect width="1600" height="1000" fill="url(#st-sky)" />
+      <circle cx="420" cy="560" r="330" fill="url(#st-sun)" />
       {/* Brushed clouds. */}
-      <g filter="url(#dk-brush)" opacity="0.7">
-        <path d="M80 250 C 320 205, 560 230, 760 262 C 560 288, 300 292, 80 250 Z" fill="#ffffff" opacity="0.55" />
-        <path d="M900 170 C 1120 140, 1350 160, 1540 190 C 1340 210, 1100 214, 900 170 Z" fill="#fff6ea" opacity="0.6" />
-        <path d="M300 420 C 620 380, 980 400, 1260 440 C 960 466, 620 470, 300 420 Z" fill="#ffd6a8" opacity="0.55" />
-        <path d="M-40 560 C 240 520, 560 540, 820 572 C 520 598, 200 600, -40 560 Z" fill="#ffc28a" opacity="0.5" />
+      <g filter="url(#st-brush)" opacity="0.8">
+        <path d="M60 230 C 300 190, 540 210, 760 240 C 540 266, 280 270, 60 230 Z" fill="#ffffff" opacity="0.7" />
+        <path d="M920 150 C 1140 122, 1360 140, 1560 170 C 1360 190, 1120 194, 920 150 Z" fill="#ffffff" opacity="0.65" />
+        <path d="M720 380 C 980 350, 1260 366, 1500 396 C 1240 418, 960 420, 720 380 Z" fill="#f2f8fe" opacity="0.6" />
       </g>
-      {/* Painted hills, darkest in front. */}
-      <g filter="url(#dk-brush)">
-        <path d="M-60 760 C 220 700, 420 720, 640 748 C 900 780, 1160 700, 1660 742 L 1660 1060 L -60 1060 Z" fill="#e47a3e" opacity="0.85" />
-        <path d="M-60 840 C 260 790, 520 820, 820 846 C 1100 870, 1340 800, 1660 830 L 1660 1060 L -60 1060 Z" fill="#c4592a" />
-        <path d="M-60 920 C 300 880, 640 910, 980 930 C 1240 945, 1440 900, 1660 912 L 1660 1060 L -60 1060 Z" fill="#8e3a1b" />
+      {/* Ranges fading into the haze, nearer ones deeper. */}
+      <g filter="url(#st-brush)">
+        <path d="M-60 640 C 120 560, 260 520, 420 556 C 560 588, 640 500, 820 470 C 1000 440, 1120 530, 1260 512 C 1400 494, 1500 540, 1660 560 L 1660 720 L -60 720 Z" fill="#a2c8ec" />
+        <path d="M-60 690 C 160 620, 340 650, 520 628 C 700 606, 800 560, 980 590 C 1160 620, 1300 580, 1660 610 L 1660 740 L -60 740 Z" fill="#7eafde" />
+        <path d="M-60 720 C 200 690, 420 706, 700 700 C 980 694, 1260 680, 1660 692 L 1660 760 L -60 760 Z" fill="#5f94ca" />
+      </g>
+      {/* Still water with a few light strokes. */}
+      <rect y="716" width="1600" height="300" fill="url(#st-water)" />
+      <g filter="url(#st-brush)" opacity="0.55">
+        <path d="M120 770 C 360 760, 620 764, 860 772 C 620 780, 360 782, 120 770 Z" fill="#ffffff" />
+        <path d="M300 820 C 560 812, 820 814, 1080 822 C 820 830, 560 832, 300 820 Z" fill="#e8f3fd" />
+      </g>
+      {/* The near shore. */}
+      <g filter="url(#st-brush)">
+        <path d="M-60 900 C 260 860, 600 884, 940 900 C 1220 914, 1440 876, 1660 884 L 1660 1060 L -60 1060 Z" fill="#4a80ba" />
+        <path d="M-60 950 C 320 922, 700 944, 1040 956 C 1300 966, 1480 940, 1660 946 L 1660 1060 L -60 1060 Z" fill="#33679f" />
       </g>
     </svg>
   )
@@ -169,7 +187,7 @@ function Lights({ name, onClose, onMin, onZoom }: { name: string; onClose: () =>
 }
 
 export function HeroA() {
-  const { idx, skin, shown, typing, animate, pick, sectionRef, sunRef, paused, setPaused, play } = useHeroCycle()
+  const { idx, skin, shown, typing, animate, pick, sectionRef, paused, setPaused, play } = useHeroCycle()
   const reduce = useReducedMotion()
   const [wins, setWins] = useState(initialWins)
   const winsRef = useRef(wins)
@@ -360,7 +378,7 @@ export function HeroA() {
           if (isHandle(e)) zoomWin(id)
         }}
         className={cn(
-          "@container absolute flex flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7),0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.14)] select-none",
+          "@container absolute flex flex-col overflow-hidden rounded-[12px] shadow-[0_30px_70px_-20px_rgb(5_10_48/0.45),0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.14)] select-none",
           w.min && "invisible",
           dragging !== id && "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         )}
@@ -385,8 +403,6 @@ export function HeroA() {
 
   return (
     <section ref={sectionRef} id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      <Sky sunRef={sunRef} navDarkFrom="80%" sunClass="w-[150vw] left-[-25vw] top-[40%] max-w-none lg:w-[70vw] lg:left-[15vw] lg:top-[30%]" />
-
       <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 pt-28 pb-[12vh] text-center sm:px-8 lg:pt-28 lg:pb-[14vh]">
         <Headline align="center" />
         <Lead className="mx-auto" />
@@ -396,12 +412,12 @@ export function HeroA() {
         {/* The stage: on a desktop it fits the screen under the bar, with room above and below. */}
         <div
           ref={stageRef}
-          className="relative mt-10 w-full scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(40_10_0/0.75)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-12 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
+          className="relative mt-10 w-full scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(5_10_48/0.35)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-12 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
           onDoubleClick={(e) => {
             if (e.target === e.currentTarget && !anyOpen) reset()
           }}
         >
-          <DuskArt />
+          <StageArt />
           <div aria-hidden="true" className="cl-grain pointer-events-none absolute inset-0" />
 
           <div className="absolute top-2.5 right-2.5 z-[60] flex gap-1.5">
@@ -409,7 +425,7 @@ export function HeroA() {
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1d120c]/45 px-3 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-[#1d120c]/65 max-lg:hidden"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy/45 px-3 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-navy/65 max-lg:hidden"
               >
                 <RotateCcw aria-hidden="true" className="size-3.5" />
                 Reset
@@ -419,7 +435,7 @@ export function HeroA() {
               type="button"
               onClick={() => setPaused(!paused)}
               aria-label={isPaused ? "Play the demo" : "Pause the demo"}
-              className="grid size-9 place-items-center rounded-full bg-[#1d120c]/45 text-white backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[#1d120c]/65 active:scale-95 max-lg:size-8"
+              className="grid size-9 place-items-center rounded-full bg-navy/45 text-white backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-navy/65 active:scale-95 max-lg:size-8"
             >
               {isPaused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
             </button>
@@ -429,7 +445,7 @@ export function HeroA() {
           <div className="absolute inset-0 max-lg:hidden">
             {!anyOpen && (
               <div className="absolute inset-0 grid place-items-center pb-[12%] text-center">
-                <p className="rounded-full bg-[#1d120c]/40 px-4 py-2 text-[13px] text-white backdrop-blur-md">Open an app from the dock</p>
+                <p className="rounded-full bg-navy/40 px-4 py-2 text-[13px] text-white backdrop-blur-md">Open an app from the dock</p>
               </div>
             )}
 
@@ -502,7 +518,7 @@ export function HeroA() {
 
           {/* Phones and tablets: a phone screen with the active chat app and an iOS-style dock. */}
           <div className="absolute inset-0 flex items-center justify-center px-5 pt-14 pb-5 lg:hidden">
-            <div className="flex h-full w-full max-w-[320px] flex-col overflow-hidden rounded-[40px] bg-black shadow-[0_30px_70px_-20px_rgb(30_8_0/0.7)] ring-[6px] ring-[#1d120c]/85">
+            <div className="flex h-full w-full max-w-[320px] flex-col overflow-hidden rounded-[40px] bg-black shadow-[0_30px_70px_-20px_rgb(5_10_48/0.45)] ring-[6px] ring-fg/85">
               <div className="relative flex h-9 shrink-0 items-center justify-between bg-black px-6 text-[13px] font-semibold text-white">
                 <span>19:30</span>
                 <span aria-hidden="true" className="absolute top-2 left-1/2 h-5 w-20 -translate-x-1/2 rounded-full bg-[#111]" />
@@ -510,13 +526,13 @@ export function HeroA() {
               </div>
               <div className="relative isolate min-h-0 flex-1 overflow-hidden">
                 <div className="absolute inset-0 flex flex-col">
-                  <DuskArt />
+                  <StageArt />
                   <ul className="relative grid grid-cols-4 gap-x-2 gap-y-5 px-4 pt-8">
                     {SKINS.map((s, i) => (
                       <li key={s.id}>
                         <button type="button" tabIndex={phoneHome ? 0 : -1} onClick={() => openPhoneApp(i)} className="flex w-full flex-col items-center gap-1">
                           <AppIcon app={s.id} className="size-[52px]" />
-                          <span className="text-[11px] font-medium text-[#1d120c]">{s.name}</span>
+                          <span className="text-[11px] font-medium text-fg">{s.name}</span>
                         </button>
                       </li>
                     ))}

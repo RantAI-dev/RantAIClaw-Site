@@ -10,10 +10,8 @@ import { AppIcon } from "@/components/home/app-icon"
 import { SKINS, type HeroSkin } from "@/components/home/channel-skins"
 
 /**
- * The pieces every hero layout shares: the cycle through the chat apps,
- * the dusk sky with its sinking sun, the headline, the description, the
- * buttons, the one-line reassurance and the app dock. The layouts
- * (hero.tsx and hero-a/b/c.tsx) only arrange them.
+ * The pieces the hero is made of: the cycle through the chat apps, the
+ * headline, the description, the buttons and the one-line reassurance.
  */
 
 const HOLD_MS = 4200 // how long a finished conversation stays before the next app
@@ -35,7 +33,6 @@ export function useHeroCycle() {
   const [play, setPlay] = useState(0)
   const [paused, setPaused] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
-  const sunRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const el = sectionRef.current
@@ -83,28 +80,6 @@ export function useHeroCycle() {
     return () => clearTimeout(t)
   }, [auto, paused, reduce, onScreen, idx, play])
 
-  // The sun sinks as the page scrolls (one CSS variable, no re-render).
-  useEffect(() => {
-    const sun = sunRef.current
-    const section = sectionRef.current
-    if (!sun || !section || reduce) return
-    let frame = 0
-    const apply = () => {
-      frame = 0
-      const k = Math.min(1, Math.max(0, window.scrollY / (section.offsetHeight * 0.75)))
-      sun.style.setProperty("--sink", k.toFixed(3))
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(apply)
-    }
-    apply()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", onScroll)
-    }
-  }, [reduce])
-
   const pick = (i: number) => {
     setAuto(false)
     setAnimate(!reduce)
@@ -114,20 +89,7 @@ export function useHeroCycle() {
     setPlay((p) => p + 1)
   }
 
-  return { reduce, idx, skin: SKINS[idx], shown, typing, animate, pick, sectionRef, sunRef, onScreen, paused, setPaused, play }
-}
-
-/** The dusk sky: gradient, the sinking sun, grain, the fade into the night, and the bar's dark marker. */
-export function Sky({ sunRef, sunClass, navDarkFrom = "68%" }: { sunRef: React.RefObject<HTMLDivElement | null>; sunClass: string; navDarkFrom?: string }) {
-  return (
-    <>
-      <div aria-hidden="true" className="cl-sky absolute inset-0 -z-10" />
-      <div ref={sunRef} aria-hidden="true" className={cn("cl-sun absolute -z-10 aspect-square rounded-full", sunClass)} />
-      <div aria-hidden="true" className="cl-grain pointer-events-none absolute inset-0 -z-10" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[34vh] bg-gradient-to-b from-night/0 via-night/80 to-night" />
-      <div aria-hidden="true" data-nav-dark className="pointer-events-none absolute inset-x-0 bottom-0" style={{ top: navDarkFrom }} />
-    </>
-  )
+  return { reduce, idx, skin: SKINS[idx], shown, typing, animate, pick, sectionRef, onScreen, paused, setPaused, play }
 }
 
 /**
@@ -159,7 +121,7 @@ function AppName({ skin, animate }: { skin: HeroSkin; animate: boolean }) {
         key={skin.id}
         className={cn("flex items-center gap-[0.18em] whitespace-nowrap", w != null && "absolute inset-y-0 left-0", animate && "cl-word-in")}
       >
-        <AppIcon app={skin.id} className="size-[0.82em] shadow-[0_4px_14px_-6px_rgb(60_20_0/0.45)]" />
+        <AppIcon app={skin.id} className="size-[0.82em] shadow-[0_4px_14px_-6px_rgb(5_10_48/0.35)]" />
         <span>{skin.name}</span>
       </span>
     </span>
@@ -212,9 +174,9 @@ export function Headline({ align = "responsive", size = "lg" }: { align?: "respo
   const skin = SKINS[i]
   const justify = align === "center" ? "justify-center" : "justify-center lg:justify-start"
   return (
-    <h1 ref={ref} id="hero-title" className="text-ink">
+    <h1 ref={ref} id="hero-title" className="text-fg">
       <span className="sr-only">Lightweight AI agents that speak to Telegram, Discord, Slack, WhatsApp and Lark</span>
-      <span aria-hidden="true" className="block text-[1.125rem] font-medium tracking-[-0.015em] text-ink-soft sm:text-[1.25rem] lg:text-[1.375rem]">
+      <span aria-hidden="true" className="block text-[1.125rem] font-medium tracking-[-0.015em] text-fg-soft sm:text-[1.25rem] lg:text-[1.375rem]">
         Lightweight AI agents
       </span>
       <span
@@ -236,17 +198,17 @@ export function Headline({ align = "responsive", size = "lg" }: { align?: "respo
 
 export function Lead({ className }: { className?: string }) {
   return (
-    <p className={cn("mt-4 text-pretty text-[15px] leading-relaxed text-ink/80 sm:text-[18px]", className)}>One small Rust binary on your laptop or server.</p>
+    <p className={cn("mt-4 text-pretty text-[15px] leading-relaxed text-fg/80 sm:text-[18px]", className)}>One small Rust binary on your laptop or server.</p>
   )
 }
 
 export function Ctas({ className }: { className?: string }) {
   return (
     <div className={cn("mt-6 flex flex-wrap items-center gap-3", className)}>
-      <PillLink href="#install" variant="ink" icon="down">
+      <PillLink href="#install" variant="solid" icon="down">
         Install
       </PillLink>
-      <PillLink href={LINKS.docs} variant="outline-ink">
+      <PillLink href={LINKS.docs} variant="outline">
         Read the docs
       </PillLink>
     </div>
@@ -255,41 +217,5 @@ export function Ctas({ className }: { className?: string }) {
 
 /** One short line that fits every width, so a "·" never ends a line. */
 export function Reassure({ className }: { className?: string }) {
-  return <p className={cn("mt-4 text-[13px] whitespace-nowrap text-ink/75", className)}>Free and open source · Linux, macOS, Windows</p>
-}
-
-/** The app dock: real icons, always full colour; the selected one is lifted and ringed. */
-export function Dock({ idx, pick, className, labels = false }: { idx: number; pick: (i: number) => void; className?: string; labels?: boolean }) {
-  return (
-    <div className={cn("flex w-fit items-center justify-center gap-1 rounded-[20px] bg-ink/75 p-1 backdrop-blur-md", className)} role="group" aria-label="Show the agent in another chat app">
-      {SKINS.map((s, i) => {
-        const button = (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => pick(i)}
-            aria-pressed={i === idx}
-            aria-label={s.name}
-            className={cn(
-              "group flex h-11 items-center gap-2 rounded-2xl transition-[transform,background-color] duration-200 ease-out active:scale-95",
-              labels ? "justify-center px-1.5 max-md:w-11 md:pr-3 md:aria-pressed:bg-white/10" : "w-11 justify-center"
-            )}
-          >
-            <AppIcon
-              app={s.id}
-              className="size-8 ring-0 ring-white/90 ring-offset-2 ring-offset-[#2a1a12] transition-[transform,box-shadow] duration-200 ease-out group-hover:-translate-y-0.5 group-aria-pressed:-translate-y-1 group-aria-pressed:ring-2"
-            />
-            {labels && <span className="text-[13px] font-medium whitespace-nowrap text-cream/80 group-aria-pressed:text-cream max-md:hidden">{s.name}</span>}
-          </button>
-        )
-        return labels ? (
-          button
-        ) : (
-          <Tip key={s.id} label={s.name}>
-            {button}
-          </Tip>
-        )
-      })}
-    </div>
-  )
+  return <p className={cn("mt-4 text-[13px] whitespace-nowrap text-fg/75", className)}>Free and open source · Linux, macOS, Windows</p>
 }

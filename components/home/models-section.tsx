@@ -35,12 +35,12 @@ import { Doodles, TG, TgBubble, tgVars } from "@/components/home/chat-skins"
 const MARKS = [
   { name: "Anthropic", path: si_anthropic, hex: "#d4a27f" },
   { name: "Google Gemini", path: si_googlegemini, hex: "#8E75B2" },
-  { name: "Ollama", path: si_ollama, hex: "#ffffff" },
-  { name: "OpenRouter", path: si_openrouter, hex: "#94A3B8" },
+  { name: "Ollama", path: si_ollama, hex: "#0b1026" },
+  { name: "OpenRouter", path: si_openrouter, hex: "#64748b" },
   { name: "Mistral AI", path: si_mistralai, hex: "#FA520F" },
   { name: "DeepSeek", path: si_deepseek, hex: "#5786FE" },
   { name: "Qwen", path: si_qwen, hex: "#7c6cf6" },
-  { name: "Moonshot AI", path: si_moonshotai, hex: "#ffffff" },
+  { name: "Moonshot AI", path: si_moonshotai, hex: "#0b1026" },
   { name: "MiniMax", path: si_minimax, hex: "#E73562" },
   { name: "Perplexity", path: si_perplexity, hex: "#1FB8CD" },
   { name: "NVIDIA", path: si_nvidia, hex: "#76B900" },
@@ -79,10 +79,10 @@ function useLoop(steps: number[], visible: boolean, reduce: boolean) {
  * bottom like a real chat: it never jumps, and it is never half empty.
  */
 function ChatStage({ items, shown }: { items: React.ReactNode[]; shown: number }) {
-  // Telegram's Night theme, like the rest of the night sections.
+  // Telegram's Day theme, like the group chat above.
   return (
-    <div className="relative isolate overflow-hidden rounded-2xl" style={tgVars("dark")}>
-      <Doodles stroke={TG.doodle("dark")} />
+    <div className="relative isolate overflow-hidden rounded-2xl" style={tgVars("day")}>
+      <Doodles stroke={TG.doodle("day")} />
       <div aria-hidden="true" className="invisible flex flex-col gap-1.5 p-3">
         {items.map((it, i) => (
           <div key={i}>{it}</div>
@@ -105,8 +105,8 @@ function ChatStage({ items, shown }: { items: React.ReactNode[]; shown: number }
 
 const CHAIN = [
   { name: "Anthropic", path: si_anthropic, hex: "#d4a27f" },
-  { name: "OpenRouter", path: si_openrouter, hex: "#94A3B8" },
-  { name: "Ollama · local", path: si_ollama, hex: "#ffffff" },
+  { name: "OpenRouter", path: si_openrouter, hex: "#64748b" },
+  { name: "Ollama · local", path: si_ollama, hex: "#0b1026" },
 ]
 
 /**
@@ -136,14 +136,14 @@ function FallbackDemo() {
       </div>
 
       {/* The fallback order, top to bottom. */}
-      <div className="relative rounded-2xl bg-night/60 p-3">
-        <p className="mb-2 px-1 text-[12px] text-cream/60">Fallback order</p>
+      <div className="relative rounded-2xl bg-page/60 p-3">
+        <p className="mb-2 px-1 text-[12px] text-fg/60">Fallback order</p>
         <ol className="relative space-y-2">
           {/* The route through the providers, and the travelling message. */}
-          <span aria-hidden="true" className="absolute top-6 bottom-6 left-[21px] w-px bg-cream/12" />
+          <span aria-hidden="true" className="absolute top-6 bottom-6 left-[21px] w-px bg-fg/12" />
           <span
             aria-hidden="true"
-            className={cn("absolute left-[17px] z-10 size-[9px] rounded-full bg-ember shadow-[0_0_0_4px_rgb(255_138_76/0.2)] transition-[top,opacity] duration-700 ease-in-out", dotOn ? "opacity-100" : "opacity-0")}
+            className={cn("absolute left-[17px] z-10 size-[9px] rounded-full bg-accent shadow-[0_0_0_4px_rgb(92_182_249/0.28)] transition-[top,opacity] duration-700 ease-in-out", dotOn ? "opacity-100" : "opacity-0")}
             style={{ top: `calc(${dotRow} * (3rem + 0.5rem) + 1.5rem - 4.5px)` }}
           />
           {CHAIN.map((p, i) => {
@@ -155,20 +155,20 @@ function FallbackDemo() {
                 key={p.name}
                 className={cn(
                   "relative flex h-12 items-center gap-3 rounded-xl px-2 transition-[background-color,box-shadow] duration-300",
-                  answered ? "bg-ember-deep/20 shadow-[inset_0_0_0_1px_rgb(255_138_76/0.45)]" : failed ? "bg-[#ff7b7b]/[0.07]" : asking ? "bg-cream/[0.08]" : "bg-cream/[0.03]"
+                  answered ? "bg-accent/15 shadow-[inset_0_0_0_1px_rgb(92_182_249/0.6)]" : failed ? "bg-[#d92d20]/[0.06]" : asking ? "bg-fg/[0.08]" : "bg-fg/[0.03]"
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className={cn("relative z-20 grid size-7 shrink-0 place-items-center rounded-lg bg-panel-3 transition-opacity duration-300", failed && "opacity-60")}
+                  className={cn("relative z-20 grid size-7 shrink-0 place-items-center rounded-lg bg-card-3 transition-opacity duration-300", failed && "opacity-60")}
                   style={{ color: p.hex }}
                 >
                   <BrandGlyph path={p.path} className="size-4" />
                 </span>
                 {/* The name never truncates; the status sits under it. */}
                 <span className="min-w-0 flex-1">
-                <span className={cn("block text-[13.5px] leading-tight font-medium whitespace-nowrap", failed ? "text-cream/60 line-through decoration-[#ff7b7b]/60" : "text-cream")}>{p.name}</span>
-                <span className={cn("mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight whitespace-nowrap", failed ? "text-[#ff9c8a]" : answered ? "text-ember" : "text-cream/55")}>
+                <span className={cn("block text-[13.5px] leading-tight font-medium whitespace-nowrap", failed ? "text-fg/60 line-through decoration-[#d92d20]/60" : "text-fg")}>{p.name}</span>
+                <span className={cn("mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight whitespace-nowrap", failed ? "text-[#b42318]" : answered ? "text-link" : "text-fg/60")}>
                   {failed ? (
                     <>
                       <X aria-hidden="true" className="size-3" />
@@ -224,20 +224,20 @@ function KnowledgeDemo() {
   return (
     <div ref={ref} className="flex flex-col gap-2.5">
       {/* 0. The real command that puts a file in. */}
-      <p className="flex items-center gap-2 rounded-xl bg-night/70 px-3 py-2 font-mono text-[12px] leading-[1.6]">
-        <span aria-hidden="true" className="text-ember select-none">$</span>
+      <p className="flex items-center gap-2 rounded-xl bg-page/70 px-3 py-2 font-mono text-[12px] leading-[1.6]">
+        <span aria-hidden="true" className="text-link select-none">$</span>
         <span className="min-w-0">
           <Cmd text="rantaiclaw kb ingest ./docs" />
         </span>
       </p>
       {/* 1. Files go in. */}
-      <div className="rounded-2xl bg-night/60 p-3">
+      <div className="rounded-2xl bg-page/60 p-3">
         <div className="flex items-center justify-between gap-3 px-1">
-          <p className="flex items-center gap-1.5 text-[12px] text-cream/60">
+          <p className="flex items-center gap-1.5 text-[12px] text-fg/60">
             <Database aria-hidden="true" className="size-3.5 shrink-0" />
             Knowledge base
           </p>
-          <p className="text-[12px] text-cream/60 tabular-nums">
+          <p className="text-[12px] text-fg/60 tabular-nums">
             {indexed} files · {chunks} chunks
           </p>
         </div>
@@ -251,10 +251,10 @@ function KnowledgeDemo() {
                 key={f.name}
                 className={cn(
                   "flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition-[background-color,color,box-shadow] duration-300",
-                  hit ? "bg-ember-deep/25 text-cream shadow-[inset_0_0_0_1px_rgb(255_138_76/0.55)]" : on ? "bg-cream/[0.06] text-cream/85" : "bg-cream/[0.02] text-cream/50"
+                  hit ? "bg-accent/20 text-fg shadow-[inset_0_0_0_1px_rgb(92_182_249/0.7)]" : on ? "bg-fg/[0.06] text-fg/85" : "bg-fg/[0.02] text-fg/60"
                 )}
               >
-                <Icon aria-hidden="true" className={cn("size-3.5 shrink-0", on ? "text-ember" : "")} />
+                <Icon aria-hidden="true" className={cn("size-3.5 shrink-0", on ? "text-link" : "")} />
                 <span className="sm:truncate">{f.name}</span>
               </li>
             )
@@ -263,7 +263,7 @@ function KnowledgeDemo() {
       </div>
 
       {/* Retrieval: the step that links the files to the answer. */}
-      <p className={cn("flex items-center gap-2 px-2 text-[12px] transition-colors duration-300", phase >= 6 ? "text-ember" : "text-cream/55")}>
+      <p className={cn("flex items-center gap-2 px-2 text-[12px] transition-colors duration-300", phase >= 6 ? "text-link" : "text-fg/60")}>
         <span aria-hidden="true" className="h-4 w-px bg-current" />
         {phase >= 6 ? "Best match: Refund Policy — Returns" : phase === 5 ? "Searching 31 chunks on this machine…" : "Indexed on this machine"}
       </p>
@@ -272,13 +272,13 @@ function KnowledgeDemo() {
         shown={phase >= 8 ? 3 : phase >= 7 ? 2 : phase >= 5 ? 1 : 0}
         items={[
           <TgBubble key="q" asDiv line={{ side: "out", body: "Can I get a refund after 3 weeks?", time: "21:40" }} />,
-          <div key="p" className="mx-auto w-[92%] rounded-xl bg-[#1e2c3a] px-3 py-2 text-[12.5px] leading-snug text-[#e4ecf2] shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
-            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#8a9aa9]">
+          <div key="p" className="mx-auto w-[92%] rounded-xl bg-white px-3 py-2 text-[12.5px] leading-snug text-black shadow-[0_1px_2px_rgba(16,35,47,0.15)]">
+            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#686c72]">
               <Quote aria-hidden="true" className="size-3 shrink-0" />
               refund-policy.pdf · Returns
             </p>
             <p className="mt-1">
-              …unused items can be returned. <mark className="rounded-[3px] bg-[#ffd8a8] px-0.5 text-[#1d120c]">Refunds are accepted within 30 days of purchase with a receipt.</mark>
+              …unused items can be returned. <mark className="rounded-[3px] bg-[#cfe6fb] px-0.5 text-black">Refunds are accepted within 30 days of purchase with a receipt.</mark>
             </p>
           </div>,
           <TgBubble
@@ -290,7 +290,7 @@ function KnowledgeDemo() {
               body: (
                 <>
                   Yes. Refunds are accepted within 30 days with a receipt, so 3 weeks is fine.{" "}
-                  <span className="rounded-[4px] bg-[#6ab2f2]/15 px-1 text-[13px] whitespace-nowrap text-[#8cc8ff]">[Refund Policy — Returns]</span>
+                  <span className="rounded-[4px] bg-[#3390ec]/12 px-1 text-[13px] whitespace-nowrap text-[#1769a6]">[Refund Policy — Returns]</span>
                 </>
               ),
             }}
@@ -303,23 +303,23 @@ function KnowledgeDemo() {
 
 export function ModelsSection() {
   return (
-    <section id="models" aria-labelledby="models-title" data-nav-dark className="relative px-5 py-20 sm:px-8 lg:py-28">
+    <section id="models" aria-labelledby="models-title" className="relative px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-[1200px]">
         <SectionHead id="models-title" title="Your models. Your documents." lead="Bring a key from any provider, or run models locally. Give the agent your files and it answers from them." />
 
         <div className="mt-12 grid gap-3 lg:grid-cols-2">
-          <article className="flex min-w-0 flex-col rounded-[24px] bg-panel p-5 sm:p-8">
-            <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-cream sm:text-[1.625rem]">{PROVIDER_COUNT} providers, one switch</h3>
-            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-cream/60">
-              Change <code className="font-mono text-[13px] text-cream/85">provider:model</code> and keep everything else.
+          <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">
+            <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-fg sm:text-[1.625rem]">{PROVIDER_COUNT} providers, one switch</h3>
+            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">
+              Change <code className="font-mono text-[13px] text-fg/85">provider:model</code> and keep everything else.
             </p>
             <ul className="mt-6 grid grid-cols-6 gap-2" aria-label="Some of the supported providers">
               {MARKS.map((m) => (
                 <li key={m.name} className="flex">
                   <Tip label={m.name} className="w-full">
-                    <span className="group grid aspect-square w-full place-items-center rounded-xl bg-cream/[0.04] transition-colors duration-200 hover:bg-cream/[0.08]">
+                    <span className="group grid aspect-square w-full place-items-center rounded-xl bg-fg/[0.04] transition-colors duration-200 hover:bg-fg/[0.08]">
                       <span className="sr-only">{m.name}</span>
-                      <span className="text-cream/60 transition-colors duration-200 group-hover:[color:var(--hex)]" style={{ "--hex": m.hex } as React.CSSProperties}>
+                      <span className="text-fg/60 transition-colors duration-200 group-hover:[color:var(--hex)]" style={{ "--hex": m.hex } as React.CSSProperties}>
                         <BrandGlyph path={m.path} className="size-5 sm:size-6" />
                       </span>
                     </span>
@@ -327,29 +327,29 @@ export function ModelsSection() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[12.5px] leading-snug text-cream/60">Plus OpenAI, Bedrock, Groq, xAI and any OpenAI-compatible URL.</p>
+            <p className="mt-3 text-[12.5px] leading-snug text-fg/60">Plus OpenAI, Bedrock, Groq, xAI and any OpenAI-compatible URL.</p>
 
-            <div className="mt-8 border-t border-cream/10 pt-6">
-              <h4 className="text-[15px] font-medium text-cream">If a provider fails, the next one answers</h4>
-              <p className="mt-1 text-[13px] text-cream/60">
-                Set the order in <code className="font-mono text-[12.5px] text-cream/85">reliability.fallback_providers</code>.
+            <div className="mt-8 border-t border-fg/10 pt-6">
+              <h4 className="text-[15px] font-medium text-fg">If a provider fails, the next one answers</h4>
+              <p className="mt-1 text-[13px] text-fg/60">
+                Set the order in <code className="font-mono text-[12.5px] text-fg/85">reliability.fallback_providers</code>.
               </p>
               <div className="mt-4">
                 <FallbackDemo />
               </div>
             </div>
-            <a href={`${LINKS.providersDocs}`} className="mt-5 inline-flex min-h-10 items-center self-start text-[13px] text-ember underline decoration-ember/30 underline-offset-4 transition-colors hover:text-cream">
+            <a href={`${LINKS.providersDocs}`} className="mt-5 inline-flex min-h-10 items-center self-start text-[13px] text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg">
               See all {PROVIDER_COUNT} providers →
             </a>
           </article>
 
-          <article className="flex min-w-0 flex-col rounded-[24px] bg-panel p-5 sm:p-8">
-            <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-cream sm:text-[1.625rem]">Answers from your files, with the source</h3>
-            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-cream/60">Files go into a knowledge base on your machine. The agent answers from them and says where.</p>
+          <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">
+            <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-fg sm:text-[1.625rem]">Answers from your files, with the source</h3>
+            <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">Files go into a knowledge base on your machine. The agent answers from them and says where.</p>
             <div className="mt-6 flex flex-1 flex-col justify-center">
               <KnowledgeDemo />
             </div>
-            <a href={LINKS.kbDocs} className="mt-5 inline-flex min-h-10 items-center self-start text-[13px] text-ember underline decoration-ember/30 underline-offset-4 transition-colors hover:text-cream">
+            <a href={LINKS.kbDocs} className="mt-5 inline-flex min-h-10 items-center self-start text-[13px] text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg">
               How the knowledge base works →
             </a>
           </article>

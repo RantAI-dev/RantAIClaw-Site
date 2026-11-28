@@ -14,7 +14,7 @@ import { ClawMark, Tip } from "@/components/home/shared"
  * <dialog> sheet, scroll spy, no per-scroll re-render).
  *
  * Like rantai.dev's bar it turns dark while a dark section sits under it
- * (`[data-nav-dark]`); here that is everything after the dusk sky. All
+ * (`[data-nav-dark]`); the Claw page has no dark section, so it stays light. All
  * state is written as attributes on the header, so scrolling never
  * re-renders React.
  */
@@ -23,7 +23,7 @@ const pill =
   "inline-block rounded-full px-3.5 py-2 text-sm text-[var(--bar-fg)]/70 transition-[background-color,color,transform] duration-200 ease-out hover:bg-[var(--bar-fg)]/[0.08] hover:text-[var(--bar-fg)] active:scale-[0.97] aria-[current]:bg-[var(--bar-fg)]/[0.1] aria-[current]:text-[var(--bar-fg)] motion-reduce:transition-none"
 
 const sheetLink =
-  "group flex min-h-14 items-center justify-between border-b border-cream/10 text-lg font-medium text-cream/60 transition-colors duration-200 hover:text-cream aria-[current]:text-cream"
+  "group flex min-h-14 items-center justify-between border-b border-fg/10 text-lg font-medium text-fg/60 transition-colors duration-200 hover:text-fg aria-[current]:text-fg"
 
 const links = [
   ...NAV_ANCHORS.map((a) => ({ href: a.href, label: a.label, spy: a.href as string | undefined })),
@@ -156,7 +156,7 @@ export function TopBar() {
   return (
     <header
       ref={headerRef}
-      className="group/bar fixed inset-x-0 top-0 z-50 border-b border-transparent [--bar-bg:#fff7ee] [--bar-fg:#1d120c] text-[var(--bar-fg)] transition-[background-color,border-color,color] duration-500 data-[dark]:[--bar-bg:#100b09] data-[dark]:[--bar-fg:#f7efe8] data-[scrolled]:border-[var(--bar-fg)]/10 data-[scrolled]:bg-[var(--bar-bg)]/80 data-[scrolled]:backdrop-blur-xl"
+      className="group/bar fixed inset-x-0 top-0 z-50 border-b border-transparent [--bar-bg:#f7f7f4] [--bar-fg:#0b1026] text-[var(--bar-fg)] transition-[background-color,border-color,color] duration-500 data-[dark]:[--bar-bg:#0b1026] data-[dark]:[--bar-fg:#f7f7f4] data-[scrolled]:border-[var(--bar-fg)]/10 data-[scrolled]:bg-[var(--bar-bg)]/80 data-[scrolled]:backdrop-blur-xl"
     >
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-10">
@@ -208,19 +208,19 @@ export function TopBar() {
         ref={dialogRef}
         id={sheetId}
         aria-labelledby={`${sheetId}-title`}
-        className="cl-sheet fixed inset-y-0 right-0 left-auto m-0 h-[100dvh] max-h-none w-3/4 max-w-none flex-col gap-4 overflow-y-auto border-l border-cream/10 bg-panel p-0 text-sm text-cream [--bar-bg:#1b1411] [--bar-fg:#f7efe8] backdrop:bg-black/50 backdrop:backdrop-blur-xs sm:max-w-sm"
+        className="cl-sheet fixed inset-y-0 right-0 left-auto m-0 h-[100dvh] max-h-none w-3/4 max-w-none flex-col gap-4 overflow-y-auto border-l border-fg/10 bg-page p-0 text-sm text-fg [--bar-bg:#f7f7f4] [--bar-fg:#0b1026] backdrop:bg-black/50 backdrop:backdrop-blur-xs sm:max-w-sm"
       >
         <div className="flex flex-col gap-0.5 p-4 pr-14">
-          <p id={`${sheetId}-title`} className="text-base font-medium text-cream">
+          <p id={`${sheetId}-title`} className="text-base font-medium text-fg">
             RantAI Claw
           </p>
-          <p className="text-sm text-cream/60">A Rust runtime for AI agents.</p>
+          <p className="text-sm text-fg/60">A Rust runtime for AI agents.</p>
         </div>
         <button
           type="button"
           onClick={closeSheet}
           aria-label="Close menu"
-          className="absolute top-2 right-2 grid size-10 place-items-center rounded-full text-cream/75 transition-[background-color,color,transform] duration-200 hover:bg-cream/[0.08] hover:text-cream active:scale-90"
+          className="absolute top-2 right-2 grid size-10 place-items-center rounded-full text-fg/75 transition-[background-color,color,transform] duration-200 hover:bg-fg/[0.08] hover:text-fg active:scale-90"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -232,7 +232,7 @@ export function TopBar() {
                   {l.label}
                   <span
                     aria-hidden="true"
-                    className="mr-1 size-1.5 rounded-full bg-ember opacity-0 transition-opacity duration-200 group-aria-[current]:opacity-100"
+                    className="mr-1 size-1.5 rounded-full bg-accent opacity-0 transition-opacity duration-200 group-aria-[current]:opacity-100"
                   />
                 </a>
               </li>

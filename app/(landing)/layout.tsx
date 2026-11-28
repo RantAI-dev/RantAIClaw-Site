@@ -34,15 +34,15 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#100b09",
+  themeColor: "#f7f7f4",
 }
 
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${grotesk.variable} ${jbMono.variable} min-h-dvh bg-night font-sans text-cream`}>
+    <div className={`${grotesk.variable} ${jbMono.variable} min-h-dvh bg-page font-sans text-fg`}>
       <a
         href="#main"
-        className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-cream px-4 py-2 text-sm font-medium text-night transition-transform focus:translate-y-0"
+        className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-fg px-4 py-2 text-sm font-medium text-page transition-transform focus:translate-y-0"
       >
         Skip to content
       </a>

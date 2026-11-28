@@ -37,19 +37,19 @@ export const FAQ = [
 
 export function FaqSection() {
   return (
-    <section id="faq" aria-labelledby="faq-title" data-nav-dark className="relative px-5 py-20 sm:px-8 lg:py-28">
+    <section id="faq" aria-labelledby="faq-title" className="relative px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
         <SectionHead id="faq-title" title="Questions, answered." />
-        <div className="divide-y divide-cream/10 border-y border-cream/10">
+        <div className="divide-y divide-fg/10 border-y border-fg/10">
           {FAQ.map((item) => (
             <details key={item.q} className="cl-faq group">
-              <summary className="flex min-h-16 cursor-pointer items-start justify-between gap-6 py-4 leading-[1.5] text-[16px] font-medium text-cream transition-colors duration-200 hover:text-ember sm:text-[17px]">
+              <summary className="flex min-h-16 cursor-pointer items-start justify-between gap-6 py-4 leading-[1.5] text-[16px] font-medium text-fg transition-colors duration-200 hover:text-link sm:text-[17px]">
                 {item.q}
-                <span aria-hidden="true" className="-my-[3px] grid size-8 shrink-0 place-items-center rounded-full bg-cream/[0.06] transition-colors duration-200 group-hover:bg-cream/[0.1]">
+                <span aria-hidden="true" className="-my-[3px] grid size-8 shrink-0 place-items-center rounded-full bg-fg/[0.06] transition-colors duration-200 group-hover:bg-fg/[0.1]">
                   <Plus className="cl-faq-icon size-4 transition-transform duration-300 ease-out" />
                 </span>
               </summary>
-              <p className="max-w-[40rem] pb-5 text-[15px] leading-relaxed text-cream/60">{item.a}</p>
+              <p className="max-w-[40rem] pb-5 text-[15px] leading-relaxed text-fg/60">{item.a}</p>
             </details>
           ))}
         </div>

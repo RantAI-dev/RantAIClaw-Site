@@ -22,17 +22,17 @@ import { TelegramWindow, TgAvatar, TgBubble, TgServicePill, type ChatLine } from
 
 const code = (t: string) => <code className="font-mono text-[0.92em]">{t}</code>
 
-const DANA = { text: "D", from: "#82b1ff", to: "#665fff" }
-const ATLAS = { text: "A", from: "#ffcd6a", to: "#ffa85c" }
+const DANA = { text: "D", from: "#e0a2f3", to: "#d669ed" }
+const ATLAS = { text: "A", from: "#72d5fd", to: "#2a9ef1" }
 
 const OPENING: ChatLine[] = [
-  { side: "in", name: "Dana", nameColor: "#b38cff", avatar: DANA, body: "@atlas restart the api server", time: "20:14" },
-  { side: "in", name: "Atlas", nameColor: "#f5a254", avatar: ATLAS, body: "Only an owner can run that, Dana. I left it alone.", time: "20:14" },
+  { side: "in", name: "Dana", nameColor: "#8544d6", avatar: DANA, body: "@atlas restart the api server", time: "20:14" },
+  { side: "in", name: "Atlas", nameColor: "#146ea6", avatar: ATLAS, body: "Only an owner can run that, Dana. I left it alone.", time: "20:14" },
   { side: "out", body: "@atlas go ahead, restart it", time: "20:16" },
   {
     side: "in",
     name: "Atlas",
-    nameColor: "#f5a254",
+    nameColor: "#146ea6",
     avatar: ATLAS,
     time: "20:16",
     body: (
@@ -57,12 +57,12 @@ type Answer = "approve" | "deny"
 const REPLIES: Record<Answer, ChatLine[]> = {
   approve: [
     { side: "out", body: "/approve shell", time: "20:17" },
-    { side: "in", name: "Atlas", nameColor: "#f5a254", avatar: ATLAS, body: <>✅ Approved {code("shell")} for one call only — the agent will run it now.</>, time: "20:17" },
-    { side: "in", name: "Atlas", nameColor: "#f5a254", avatar: ATLAS, body: "Done. The api service restarted and is answering again.", time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#146ea6", avatar: ATLAS, body: <>✅ Approved {code("shell")} for one call only — the agent will run it now.</>, time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#146ea6", avatar: ATLAS, body: "Done. The api service restarted and is answering again.", time: "20:17" },
   ],
   deny: [
     { side: "out", body: "/deny shell", time: "20:17" },
-    { side: "in", name: "Atlas", nameColor: "#f5a254", avatar: ATLAS, body: <>🚫 Denied {code("shell")}. The tool call will fail.</>, time: "20:17" },
+    { side: "in", name: "Atlas", nameColor: "#146ea6", avatar: ATLAS, body: <>🚫 Denied {code("shell")}. The tool call will fail.</>, time: "20:17" },
   ],
 }
 
@@ -131,13 +131,14 @@ export function GroupChat() {
 
   return (
     <div ref={ref}>
-      <div className="overflow-hidden rounded-[22px] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)]">
+      <div className="overflow-hidden rounded-[22px] shadow-[0_30px_80px_-34px_rgb(5_10_48/0.45)]">
         <TelegramWindow
+          theme="day"
           className="h-[540px] sm:h-[560px]"
           title="ops-team"
           subtitle="3 members"
           typing={botTyping ? "Atlas is typing…" : null}
-          avatar={<TgAvatar text="O" from="#72d5fd" to="#2a9ef1" size={40} />}
+          avatar={<TgAvatar text="O" from="#a0de7e" to="#54cb68" size={40} />}
           draft={draft || undefined}
         >
           <ol aria-live="polite" className="flex min-h-0 flex-1 flex-col justify-end gap-1 overflow-hidden px-2.5 pt-3 pb-2">
@@ -149,7 +150,7 @@ export function GroupChat() {
         </TelegramWindow>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 max-lg:justify-center">
-        <span className="text-[13px] text-cream/60">Reply as the owner:</span>
+        <span className="text-[13px] text-fg/60">Reply as the owner:</span>
         {(["approve", "deny"] as const).map((a) => (
           <button
             key={a}
@@ -158,7 +159,7 @@ export function GroupChat() {
             onClick={() => respond(a)}
             className={cn(
               "inline-flex h-10 items-center rounded-full px-4 font-mono text-[13px] transition-[background-color,border-color,transform,opacity] duration-200 active:scale-[0.97] disabled:cursor-default disabled:opacity-45",
-              a === "approve" ? "bg-ember-deep text-white hover:bg-ember-deeper" : "border border-cream/20 text-cream hover:border-cream/35 hover:bg-cream/[0.06]"
+              a === "approve" ? "bg-navy text-white hover:bg-navy-2" : "border border-fg/20 text-fg hover:border-fg/35 hover:bg-fg/[0.06]"
             )}
           >
             /{a} shell
@@ -168,7 +169,7 @@ export function GroupChat() {
           <button
             type="button"
             onClick={replay}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] text-cream/75 transition-[background-color,color] duration-200 hover:bg-cream/[0.07] hover:text-cream"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] text-fg/75 transition-[background-color,color] duration-200 hover:bg-fg/[0.07] hover:text-fg"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             Replay

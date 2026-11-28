@@ -10,8 +10,8 @@ import { BackToTop, FooterReveal, FooterWordmark } from "@/components/home/foote
 /**
  * S8 — the family footer: rantai-page `components/layout/footer.tsx`,
  * 1:1 in markup, spacing and type (by way of the Lakehouse site's copy),
- * with Claw's night colours by role (foreground → cream, muted → cream at
- * 65 %) and Claw's content. The call to action above it is Claw's own.
+ * light like rantai.dev, with Claw's colours by role (foreground → fg,
+ * muted → fg at 60–65 %) and Claw's content. The call to action above it is Claw's own.
  */
 
 type FooterLink = { label: string; href: string; external?: boolean; logo?: React.ReactNode; current?: boolean }
@@ -50,14 +50,14 @@ const columns: { title: string; links: FooterLink[] }[] = [
               // eslint-disable-next-line @next/next/no-img-element -- a static SVG mark
               logo: <img src={withBase(p.logo)} alt="" width={Math.round(14 * p.ratio)} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0" />,
             }
-          : { label: p.label, href: "#top", current: true, logo: <ClawMark className="h-3.5 w-auto max-w-5 shrink-0 text-white" /> }
+          : { label: p.label, href: "#top", current: true, logo: <ClawMark className="h-3.5 w-auto max-w-5 shrink-0 text-[#050a30]" /> }
       ),
       {
         label: "rantai.dev",
         href: LINKS.rantai,
         external: true,
         // eslint-disable-next-line @next/next/no-img-element -- a static mark
-        logo: <img src={withBase("/logo/rantai.png")} alt="" width={14} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0 brightness-0 invert" />,
+        logo: <img src={withBase("/logo/rantai.png")} alt="" width={14} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0 brightness-0" />,
       },
     ],
   },
@@ -70,18 +70,18 @@ const socials = [
 
 export function SiteFooter() {
   return (
-    <footer data-nav-dark className="relative z-[1] flex flex-col gap-3 bg-night-2 px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4">
+    <footer className="relative z-[1] flex flex-col gap-3 bg-page-2 px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4">
       <FooterReveal />
       <FooterCta />
 
       <div className="relative overflow-clip px-6 pt-14 sm:px-10 lg:px-16 lg:pt-20">
         <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-20">
           <div data-reveal className="max-w-sm">
-            <a href="#top" aria-label="RantAI Claw, back to the top" className="inline-flex items-center gap-2.5 text-cream transition-opacity hover:opacity-75 max-sm:-my-1.5 max-sm:min-h-10">
+            <a href="#top" aria-label="RantAI Claw, back to the top" className="inline-flex items-center gap-2.5 text-fg transition-opacity hover:opacity-75 max-sm:-my-1.5 max-sm:min-h-10">
               <ClawMark className="h-7 w-auto" />
               <span className="text-[19px] font-semibold tracking-[-0.03em]">RantAI Claw</span>
             </a>
-            <p className="mt-4 text-sm leading-relaxed text-cream/65">A lightweight Rust runtime for AI agents that live in your chats. Open source, by RantAI.</p>
+            <p className="mt-4 text-sm leading-relaxed text-fg/65">A lightweight Rust runtime for AI agents that live in your chats. Open source, by RantAI.</p>
             <ul className="mt-5 -ml-2 flex items-center gap-1">
               {socials.map((s) => (
                 <li key={s.label}>
@@ -89,7 +89,7 @@ export function SiteFooter() {
                     href={s.href}
                     aria-label={s.label}
                     {...(s.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="grid size-9 place-items-center rounded-full text-cream/55 transition-colors hover:bg-cream/5 hover:text-cream max-sm:size-10"
+                    className="grid size-9 place-items-center rounded-full text-fg/60 transition-colors hover:bg-fg/5 hover:text-fg max-sm:size-10"
                   >
                     {s.icon}
                   </a>
@@ -101,7 +101,7 @@ export function SiteFooter() {
           <nav aria-label="Footer" className="grid grid-cols-[auto_auto] gap-x-2 gap-y-9 max-sm:justify-between sm:grid-cols-3 sm:gap-x-10 sm:gap-y-10 lg:gap-x-16">
             {columns.map((column, i) => (
               <div key={column.title} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className={i === 2 ? "max-sm:col-span-2" : undefined}>
-                <p className="text-sm font-medium text-cream">{column.title}</p>
+                <p className="text-sm font-medium text-fg">{column.title}</p>
                 <ul className="mt-2 sm:mt-4 sm:space-y-3">
                   {column.links.map((link) => (
                     <li key={link.label}>
@@ -109,11 +109,11 @@ export function SiteFooter() {
                         href={link.href}
                         aria-current={link.current ? "page" : undefined}
                         {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className={`group inline-flex items-center gap-1 text-sm text-cream/65 transition-colors hover:text-cream max-sm:min-h-10 max-sm:bg-none max-sm:text-[15px] ${linkUnderline}`}
+                        className={`group inline-flex items-center gap-1 text-sm text-fg/65 transition-colors hover:text-fg max-sm:min-h-10 max-sm:bg-none max-sm:text-[15px] ${linkUnderline}`}
                       >
                         {link.logo && <span className="mr-1 inline-flex w-5 shrink-0 justify-center">{link.logo}</span>}
                         {link.label}
-                        {link.current && <span className="ml-1 rounded-full bg-ember/15 px-2 py-0.5 text-[11px] leading-4 font-medium text-ember max-sm:text-[12px]">This site</span>}
+                        {link.current && <span className="ml-1 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] leading-4 font-medium text-link max-sm:text-[12px]">This site</span>}
                         {link.external && (
                           <ArrowUpRight
                             aria-hidden="true"
@@ -129,14 +129,14 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-cream/10 pt-6 text-sm text-cream/65 sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="mt-12 flex flex-col gap-2 border-t border-fg/10 pt-6 text-sm text-fg/65 sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p>
             © {new Date().getFullYear()} RantAI
             <span className="mx-1.5 opacity-50">·</span>
             Open source, AGPL-3.0
           </p>
           <div className="flex items-center justify-between gap-x-6 sm:justify-start">
-            <a href={LINKS.email} className={`hover:text-cream max-sm:inline-flex max-sm:min-h-10 max-sm:items-center max-sm:bg-none ${linkUnderline}`}>
+            <a href={LINKS.email} className={`hover:text-fg max-sm:inline-flex max-sm:min-h-10 max-sm:items-center max-sm:bg-none ${linkUnderline}`}>
               {CONTACT_EMAIL}
             </a>
             <BackToTop />

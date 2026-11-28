@@ -5,12 +5,11 @@ import { ModelsSection } from "@/components/home/models-section"
 import { InstallSection } from "@/components/home/install-section"
 import { FaqSection } from "@/components/home/faq-section"
 
-/** Everything after the hero: the night, with its faint stars. */
+/** Everything after the hero, on the plain page. */
 export function PageRest() {
   return (
     <div className="relative">
-      <div aria-hidden="true" className="cl-stars pointer-events-none absolute inset-0" />
-      <div className="relative">
+      <div>
         <ChannelsSection />
         <ProductSection />
         <LightSection />

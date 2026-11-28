@@ -18,7 +18,7 @@ import { ArrowUpRight } from "lucide-react"
 
 /** OS marks: Apple and Tux from Simple Icons (CC0); Windows from Microsoft Learn's own file. */
 const OS = {
-  mac: { path: si_apple, hex: "#f5f5f7" },
+  mac: { path: si_apple, hex: "#0b1026" },
   linux: { path: si_linux, hex: "#FCC624" },
   windows: { path: windows_mark, hex: "#3d9be9" },
 } as const
@@ -52,7 +52,7 @@ export function LightSection() {
   const rss = FOOTPRINT.idleRssMiB
 
   return (
-    <section id="light" aria-labelledby="light-title" data-nav-dark className="relative px-5 py-20 sm:px-8 lg:py-28">
+    <section id="light" aria-labelledby="light-title" className="relative px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-[1200px]">
         <SectionHead
           id="light-title"
@@ -72,24 +72,24 @@ export function LightSection() {
               { value: <>~<CountUp to={FOOTPRINT.coldStartMs} run={seen} /></>, unit: "ms", label: "to start", detail: "loads config and profile" },
               { value: <CountUp to={FOOTPRINT.targets.length} run={seen} />, unit: "builds", label: "per release", detail: "Linux, macOS, Windows · x64 and ARM" },
             ].map((s) => (
-              <div key={s.label} className="rounded-[20px] bg-panel p-4 sm:p-6">
+              <div key={s.label} className="rounded-[20px] bg-card p-4 sm:p-6">
                 <dt className="sr-only">{s.label}</dt>
                 <dd>
-                  <p className="text-[1.75rem] leading-none font-medium tracking-[-0.04em] text-cream tabular-nums sm:text-[2.75rem] lg:text-[3.25rem]">
+                  <p className="text-[1.75rem] leading-none font-medium tracking-[-0.04em] text-fg tabular-nums sm:text-[2.75rem] lg:text-[3.25rem]">
                     {s.value}
-                    <span className="ml-1 text-[0.45em] font-normal tracking-normal text-ember">{s.unit}</span>
+                    <span className="ml-1 text-[0.45em] font-normal tracking-normal text-link">{s.unit}</span>
                   </p>
-                  <p className="mt-2 text-[13px] text-cream/70 sm:text-[15px]">{s.label}</p>
-                  <p className="mt-1 text-[12px] leading-snug text-cream/55 max-sm:hidden">{s.detail}</p>
+                  <p className="mt-2 text-[13px] text-fg/70 sm:text-[15px]">{s.label}</p>
+                  <p className="mt-1 text-[12px] leading-snug text-fg/60 max-sm:hidden">{s.detail}</p>
                 </dd>
               </div>
             ))}
           </dl>
 
-          <figure className="flex flex-col rounded-[20px] bg-panel p-5 sm:p-8">
+          <figure className="flex flex-col rounded-[20px] bg-card p-5 sm:p-8">
             <figcaption className="flex items-baseline justify-between gap-4">
-              <span className="text-[15px] font-medium text-cream">Binary size, per platform</span>
-              <span className="text-[12px] text-cream/55">MiB</span>
+              <span className="text-[15px] font-medium text-fg">Binary size, per platform</span>
+              <span className="text-[12px] text-fg/60">MiB</span>
             </figcaption>
             <ul className="mt-6 flex flex-1 flex-col justify-between gap-3.5" onMouseLeave={() => setHover(null)}>
               {FOOTPRINT.targets.map((t, i) => (
@@ -98,7 +98,7 @@ export function LightSection() {
                   onMouseEnter={() => setHover(i)}
                   className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[13rem_1fr_3rem]"
                 >
-                  <span className={`flex min-w-0 items-start gap-2.5 transition-colors duration-200 ${hover === i ? "text-cream" : "text-cream/70"}`}>
+                  <span className={`flex min-w-0 items-start gap-2.5 transition-colors duration-200 ${hover === i ? "text-fg" : "text-fg/70"}`}>
                     {/* A fixed 16 px slot, so every label starts on the same line; brand colour on hover. */}
                     <span aria-hidden="true" className="inline-flex h-[1.25rem] w-4 shrink-0 items-center justify-center">
                       <span className="transition-colors duration-200" style={{ color: hover === i ? osOf(t.triple).hex : "currentColor" }}>
@@ -107,34 +107,34 @@ export function LightSection() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[13px] leading-[1.25rem] sm:text-[14px]">{t.target}</span>
-                      <span className="block text-[11.5px] leading-tight text-cream/55 max-sm:hidden">{t.triple}</span>
+                      <span className="block text-[11.5px] leading-tight text-fg/60 max-sm:hidden">{t.triple}</span>
                     </span>
                   </span>
-                  <span className="h-3 overflow-hidden rounded-full bg-cream/[0.05] max-sm:order-3 max-sm:col-span-2">
+                  <span className="h-3 overflow-hidden rounded-full bg-fg/[0.05] max-sm:order-3 max-sm:col-span-2">
                     <span
                       className="cl-grow block h-full rounded-full"
                       style={
                         {
                           "--to": t.mib / CAP_MIB,
                           "--delay": `${i * 70}ms`,
-                          background: hover === null || hover === i ? "linear-gradient(90deg, #a8380a, #ff8a4c)" : "rgb(255 138 76 / 0.3)",
+                          background: hover === null || hover === i ? "linear-gradient(90deg, #1769a6, #5cb6f9)" : "rgb(92 182 249 / 0.35)",
                         } as React.CSSProperties
                       }
                     />
                   </span>
-                  <span className={`text-right text-[13px] tabular-nums transition-colors duration-200 sm:text-[14px] ${hover === i ? "text-cream" : "text-cream/55"}`}>
+                  <span className={`text-right text-[13px] tabular-nums transition-colors duration-200 sm:text-[14px] ${hover === i ? "text-fg" : "text-fg/60"}`}>
                     {t.mib.toFixed(1)}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[12px] leading-relaxed text-cream/55">
+            <p className="mt-6 text-[12px] leading-relaxed text-fg/60">
               Shipped {FOOTPRINT.version} binaries, measured {FOOTPRINT.measured}. Yours depends on the channels, providers and MCP servers you turn on.{" "}
               <a
                 href={LINKS.footprint}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="whitespace-nowrap text-ember underline decoration-ember/30 underline-offset-4 transition-colors hover:text-cream"
+                className="whitespace-nowrap text-link underline decoration-accent/30 underline-offset-4 transition-colors hover:text-fg"
               >
                 Measurement notes on GitHub
                 <ArrowUpRight aria-hidden="true" className="ml-0.5 inline size-3.5 align-[-2px]" />
