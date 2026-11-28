@@ -201,7 +201,7 @@ export function TopBar() {
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-10">
           <a href="#top" aria-label="RantAI Claw home" className="flex shrink-0 items-center gap-2.5 text-(--bar-fg) transition-opacity hover:opacity-75">
-            <ClawMark className="h-7 w-auto" />
+            <ClawMark className="h-[22px] w-auto" />
             <span className="text-[19px] font-semibold tracking-[-0.03em] whitespace-nowrap max-[359px]:text-[17px]">RantAI Claw</span>
           </a>
 
