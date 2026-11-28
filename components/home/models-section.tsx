@@ -436,7 +436,7 @@ export function ModelsSection() {
           <article className="flex min-w-0 flex-col rounded-[24px] bg-card p-5 sm:p-8">
             <h3 className="text-[1.375rem] font-medium tracking-[-0.025em] text-fg sm:text-[1.625rem]">Answers from your files, with the source</h3>
             <p className="mt-2 max-w-[28rem] text-[14px] leading-relaxed text-fg/60">
-              <span className="sm:hidden">Answers come from your own files, with the source.</span>
+              <span className="sm:hidden">Your files stay on your machine.</span>
               <span className="max-sm:hidden">Files go into a knowledge base on your machine. The agent answers from them and says where.</span>
             </p>
             <div className="mt-6 flex flex-1 flex-col justify-center">
