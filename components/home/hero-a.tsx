@@ -500,7 +500,13 @@ export function HeroA() {
           }}
         >
           <StageArt />
-          <div aria-hidden="true" className="cl-grain pointer-events-none absolute inset-0" />
+          <svg aria-hidden="true" focusable="false" className="cl-grain pointer-events-none absolute inset-0 size-full">
+            <filter id="cl-grain-noise">
+              <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={2} stitchTiles="stitch" />
+              <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#cl-grain-noise)" />
+          </svg>
 
           <div className="absolute top-2.5 right-2.5 z-[60] flex gap-1.5">
             {touched && (

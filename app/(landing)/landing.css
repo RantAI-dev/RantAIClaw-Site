@@ -75,9 +75,13 @@
    (components/home/smooth-scroll.tsx, as on rantai.dev), not CSS. */
 
 /* Film grain over the hero stage's painting, drawn instead of downloaded. */
+/* The paper grain is an inline SVG filter (hero-a.tsx), not a background
+   image: as a url() background, on the div or its ::after, it counted as the
+   hero's largest paint and held LCP back (3.3 s on phones). Its own layer, so
+   it is rasterised once and windows move over it without repainting it. */
 .cl-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: 0.09;
+  will-change: transform;
 }
 /* ---------------------------------------------------------------- */
 /* Chat and terminal motion                                          */
