@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Head } from 'nextra/components'
 
 
@@ -24,7 +25,14 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <Head />
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script
+          src="https://www.rantai.dev/a.js"
+          data-site="claw"
+          strategy="afterInteractive"
+        />
+      </body>
     </html>
   )
 }
