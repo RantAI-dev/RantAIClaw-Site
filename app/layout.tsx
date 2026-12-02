@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Head } from 'nextra/components'
-import './global.css'
+
 
 export const metadata: Metadata = {
   title: {

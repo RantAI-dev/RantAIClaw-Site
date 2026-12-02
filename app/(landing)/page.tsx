@@ -1,34 +1,37 @@
-import { withBase } from "@/lib/path"
-import { HomeHero } from "@/components/home/hero"
-import { HomeShowcase } from "@/components/home/showcase"
-import { HomeFeatures } from "@/components/home/features"
-import { HomeInstall } from "@/components/home/install"
-import { HomeCta } from "@/components/home/cta"
+import { HeroA } from "@/components/home/hero-a"
+import { FAQ } from "@/components/home/faq-section"
+import { PageRest } from "@/components/home/page-rest"
 
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "RantAI Claw",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Linux, macOS, Windows",
+    license: "https://www.gnu.org/licenses/agpl-3.0.html",
+    url: "https://claw.rantai.dev/",
+    codeRepository: "https://github.com/RantAI-dev/RantAIClaw",
+    publisher: { "@type": "Organization", name: "RantAI", url: "https://rantai.dev" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+]
+
+/**
+ * The landing page: a neutral light page with the logo's navy and blue; the
+ * colour lives in the hero stage's painting. The chats' clocks still run
+ * through one evening, from 18:41 to 23:58.
+ */
 export default function HomePage() {
   return (
     <>
-      {/* Hero + showcase share the studio-gradient backdrop that fades to dark */}
-      <div className="relative overflow-x-clip">
-        <div className="absolute inset-x-0 top-0 h-[640px] sm:h-[820px] lg:h-[1080px]">
-          <img
-            src={withBase("/home/hero-gradient.jpg")}
-            alt=""
-            className="size-full object-cover"
-            aria-hidden
-          />
-          <div className="absolute inset-x-0 bottom-0 h-[200px] bg-gradient-to-b from-transparent to-[#0c0a09]" />
-        </div>
-        <HomeHero />
-        <HomeShowcase />
-      </div>
-
-      <HomeFeatures />
-      <HomeInstall />
-
-      <div className="bg-[linear-gradient(180deg,#0c0a09_0%,#050a30_25%,#5cb6f9_75%,#ffffff_100%)]">
-        <HomeCta />
-      </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <HeroA />
+      <PageRest />
     </>
   )
 }

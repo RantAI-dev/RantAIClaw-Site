@@ -1,0 +1,506 @@
+@import "tailwindcss";
+
+/*
+ * The landing page's own stylesheet. The docs keep app/docs/global.css
+ * (Nextra's theme), so neither page loads the other's CSS.
+ *
+ * Palette, by role: a neutral light page, the logo's navy for text and the
+ * main button, the logo's blue as the accent. The colour lives in the hero
+ * stage's painting.
+ */
+/* `inline`: the font variables are set by next/font on the page wrapper, so
+   the utilities must read them there, not at :root. */
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme {
+  --color-page: #f7f7f4; /* the page: a warm white */
+  --color-page-2: #f1f1ed; /* the footer */
+  --color-card: #efefea; /* cards and panels, a little darker than the page */
+  --color-card-2: #e7e7e1; /* a raised element inside a card */
+  --color-card-3: #deded7;
+  --color-fg: #0b1026; /* text: a near-black from the logo's navy; /60 is the lightest text (4.6:1 on cards) */
+  --color-fg-soft: #3b4157;
+  --color-navy: #050a30; /* the logo's navy: the main button, white text 19:1 */
+  --color-navy-2: #1b2152; /* its hover */
+  --color-accent: #5cb6f9; /* the logo's blue: marks, highlights, focus, chart fills (not text) */
+  --color-link: #1769a6; /* the same blue, dark enough for text: 5.4:1 on the page, 5:1 on cards */
+}
+
+/* Lato for the Slack look-alike only: declared here, fetched by the browser only
+   when the Slack skin is on screen (nothing preloads it). OFL-1.1, latin subset. */
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/lato-latin-700.woff2") format("woff2");
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: rgb(92 182 249 / 0.32);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+  }
+  /* In-page anchors land below the fixed bar. */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* Smooth scrolling is Lenis on a desktop and a scripted glide on a phone
+   (components/home/smooth-scroll.tsx, as on rantai.dev), not CSS. */
+
+/* Film grain over the hero stage's painting, drawn instead of downloaded. */
+/* The paper grain is an inline SVG filter (hero-a.tsx), not a background
+   image: as a url() background, on the div or its ::after, it counted as the
+   hero's largest paint and held LCP back (3.3 s on phones). Its own layer, so
+   it is rasterised once and windows move over it without repainting it. */
+.cl-grain {
+  opacity: 0.09;
+  will-change: transform;
+}
+/* ---------------------------------------------------------------- */
+/* Chat and terminal motion                                          */
+/* ---------------------------------------------------------------- */
+
+@keyframes cl-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cl-msg-in {
+  animation: cl-msg-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cl-typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+.cl-typing > span {
+  animation: cl-typing 1.1s ease-in-out infinite;
+}
+.cl-typing > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.cl-typing > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes cl-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.cl-caret {
+  animation: cl-caret 1s steps(1) infinite;
+}
+@keyframes cl-name-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cl-name-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.3em);
+    visibility: hidden;
+  }
+}
+.cl-name-in {
+  animation: cl-name-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+.cl-name-out {
+  opacity: 0;
+  animation: cl-name-out 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-name-in,
+  .cl-name-out {
+    animation: none;
+  }
+}
+
+/* Bars and fills that grow once their card is in view ([data-seen], use-seen.ts). */
+.cl-grow {
+  transform-origin: left center;
+  transform: scaleX(var(--to, 1));
+}
+[data-seen="false"] .cl-grow {
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cl-grow {
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--delay, 0ms);
+  }
+}
+
+/* Comparison bars: width, not scale, so the shortest bar keeps a 3 px sliver
+   and its rounded ends stay round. Full width before JavaScript. */
+.cl-bar {
+  width: max(3px, calc(var(--to, 1) * 100%));
+}
+[data-seen="false"] .cl-bar {
+  width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cl-bar {
+    transition:
+      width 1000ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+      background-color 200ms ease-out;
+  }
+}
+
+/* The navbar's colours by role (top-bar.tsx): rantai.dev's foreground,
+   background, muted, border and solid pill, in Claw's palette. Dark while a
+   [data-nav-dark] section is under the bar, as on rantai.dev. */
+.cl-bar-colors {
+  --bar-fg: var(--color-fg);
+  --bar-bg: var(--color-page);
+  --bar-muted: var(--color-card);
+  --bar-border: rgb(11 16 38 / 0.1);
+  --bar-cta: var(--color-navy);
+  --bar-cta-fg: #fff;
+  --bar-cta-hover: var(--color-navy-2);
+}
+.cl-bar-colors[data-dark] {
+  --bar-fg: var(--color-page);
+  --bar-bg: var(--color-fg);
+  --bar-muted: rgb(255 255 255 / 0.1);
+  --bar-border: rgb(255 255 255 / 0.1);
+  --bar-cta: var(--color-page);
+  --bar-cta-fg: var(--color-fg);
+  --bar-cta-hover: rgb(247 247 244 / 0.85);
+}
+
+/* The phone menu sheet: rantai.dev's Radix sheet (fade + 2.5rem slide from
+   the right, 200 ms ease-in-out, both ways; overlay black/10 with a 4 px
+   blur, 100 ms) on a native <dialog>. */
+.fam-sheet {
+  display: none;
+}
+.fam-sheet[open] {
+  display: flex;
+  animation: fam-sheet-in 200ms ease-in-out;
+}
+.fam-sheet[data-closing] {
+  animation: fam-sheet-out 200ms ease-in-out forwards;
+}
+.fam-sheet::backdrop {
+  background: rgb(0 0 0 / 0.1);
+  animation: fam-fade-in 100ms ease-in-out;
+}
+@supports (backdrop-filter: blur(4px)) {
+  .fam-sheet::backdrop {
+    backdrop-filter: blur(4px);
+  }
+}
+.fam-sheet[data-closing]::backdrop {
+  animation: fam-fade-out 100ms ease-in-out forwards;
+}
+@keyframes fam-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+@keyframes fam-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+@keyframes fam-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fam-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ASCII art in the terminal replay: decoration, drawn from a data attribute. */
+.cl-deco::before {
+  content: attr(data-t);
+}
+
+/* Scrollable areas fade where content is hidden (DESIGN.md §3). */
+.cl-fade-y {
+  mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+
+/* FAQ disclosure */
+.cl-faq summary::-webkit-details-marker {
+  display: none;
+}
+.cl-faq summary {
+  list-style: none;
+}
+.cl-faq[open] .cl-faq-icon {
+  transform: rotate(45deg);
+}
+@supports (interpolate-size: allow-keywords) {
+  .cl-faq {
+    interpolate-size: allow-keywords;
+  }
+  .cl-faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 280ms allow-discrete;
+  }
+  .cl-faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .cl-sun {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Footer reveal (footer-motion.tsx). Only pieces the script has armed (below the fold) hide. */
+footer [data-reveal] {
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+footer [data-reveal="letter"] {
+  transition-duration: 1100ms;
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+footer [data-reveal][data-armed]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+}
+footer [data-reveal="letter"][data-armed]:not([data-shown]) {
+  transform: translateY(45%);
+  filter: none;
+}
+@media (max-width: 767px) {
+  footer [data-reveal][data-armed]:not([data-shown]) {
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer [data-reveal][data-armed]:not([data-shown]) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Hero A: a window opening from the dock, macOS-like. */
+@keyframes cl-win-open {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cl-win-open {
+  transform-origin: 50% 100%;
+  animation: cl-win-open 320ms cubic-bezier(0.2, 0.9, 0.3, 1.05) both;
+}
+
+/* The macOS dock: magnification eases in fast while the pointer moves and
+   back slowly when it leaves; a launched app bounces twice. */
+.cl-dock [data-dock-item],
+.cl-dock .cl-dock-icon {
+  transition:
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cl-dock[data-mag="on"] [data-dock-item],
+.cl-dock[data-mag="on"] .cl-dock-icon {
+  transition-duration: 70ms;
+}
+/* The grown dock slides so the icon under the pointer stays under it. */
+.cl-dock {
+  transform: translateX(var(--dock-shift, 0px));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cl-dock[data-mag="on"] {
+  transition-duration: 70ms;
+}
+@keyframes cl-dock-bounce {
+  0%,
+  40%,
+  76%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  20% {
+    transform: translateY(-26px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  58% {
+    transform: translateY(-13px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+}
+.cl-dock-bounce {
+  animation: cl-dock-bounce 1s 1;
+}
+
+/* iOS: an app zooms out of its icon. */
+@keyframes cl-ios-open {
+  from {
+    opacity: 0;
+    transform: scale(0.12);
+    border-radius: 40px;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    border-radius: 0;
+  }
+}
+.cl-ios-open {
+  overflow: hidden;
+  animation: cl-ios-open 420ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-dock-bounce,
+  .cl-ios-open {
+    animation: none;
+  }
+  .cl-dock [data-dock-item],
+  .cl-dock .cl-dock-icon {
+    transition: none;
+  }
+}
+
+/* The product window is sized from the screen's height, so the tabs above it
+   and the whole window fit on one screen together. All three tabs share one
+   height (no jump when switching); the width follows from the console's
+   proportions (1456/906) under the Chrome bar (76px). */
+@media (min-width: 640px) {
+  .cl-product-window {
+    --win-h: min(748px, max(480px, calc(100dvh - 12rem)));
+    height: var(--win-h);
+    max-width: min(1080px, calc((var(--win-h) - 76px) * 1.607));
+  }
+}
+
+/* Knowledge card (models-section.tsx): the cited sentence is highlighted
+   line by line. */
+.cl-hl {
+  border-radius: 2px;
+  padding: 1px 0;
+  color: inherit;
+  background: linear-gradient(rgb(92 182 249 / 0.42), rgb(92 182 249 / 0.42)) no-repeat 0 0 / 0% 100%;
+  transition:
+    background-size 800ms cubic-bezier(0.45, 0, 0.2, 1),
+    color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cl-hl[data-on="true"] {
+  background-size: 100% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-hl {
+    transition: none;
+  }
+}
+
+/* Provider wall (models section): two rows drift in opposite directions,
+   the list is doubled so -50% lands on the same picture. Paused on hover and
+   off screen (--play); still under reduced motion. */
+@keyframes cl-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.cl-marquee {
+  animation: cl-marquee 48s linear infinite;
+  animation-play-state: var(--play, running);
+}
+.cl-marquee-rev {
+  animation-duration: 56s;
+  animation-direction: reverse;
+}
+.group\/wall:hover .cl-marquee,
+.group\/wall:has(:focus-visible) .cl-marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-marquee {
+    animation: none;
+  }
+}
