@@ -131,7 +131,7 @@ export function GroupChat() {
 
   return (
     <div ref={ref}>
-      <div className="relative overflow-hidden rounded-[22px] shadow-[0_30px_80px_-34px_rgb(5_10_48/0.45)]">
+      <div className="relative overflow-hidden rounded-[22px] shadow-[0_30px_80px_-34px_color-mix(in_srgb,var(--color-shade)_45%,transparent)]">
         <TelegramWindow
           theme="day"
           className="h-[540px] sm:h-[560px]"
@@ -163,7 +163,7 @@ export function GroupChat() {
           aria-label="Reply as the owner"
           inert={!ready || !!answer}
           className={cn(
-            "absolute inset-x-3 bottom-[64px] z-10 rounded-2xl bg-white/95 p-3 shadow-[0_18px_44px_-14px_rgb(5_10_48/0.35),0_0_0_0.5px_rgb(5_10_48/0.08)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inset-x-auto sm:right-4 sm:left-4 motion-reduce:transition-none",
+            "absolute inset-x-3 bottom-[64px] z-10 rounded-2xl bg-white/95 p-3 shadow-[0_18px_44px_-14px_color-mix(in_srgb,var(--color-shade)_35%,transparent),0_0_0_0.5px_color-mix(in_srgb,var(--color-shade)_8%,transparent)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inset-x-auto sm:right-4 sm:left-4 motion-reduce:transition-none",
             ready && !answer ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
           )}
         >
@@ -186,7 +186,7 @@ export function GroupChat() {
               </button>
             ))}
           </div>
-          <span aria-hidden="true" className="absolute -bottom-[6px] left-10 size-3 rotate-45 bg-white/95 shadow-[1px_1px_0_0_rgb(5_10_48/0.06)]" />
+          <span aria-hidden="true" className="absolute -bottom-[6px] left-10 size-3 rotate-45 bg-white/95 shadow-[1px_1px_0_0_color-mix(in_srgb,var(--color-shade)_6%,transparent)]" />
         </div>
       </div>
       <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2 max-lg:justify-center">

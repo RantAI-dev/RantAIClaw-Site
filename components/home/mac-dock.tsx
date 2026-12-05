@@ -106,7 +106,7 @@ export function MacDock({ items, refFor }: { items: DockItem[]; refFor?: (key: s
       ref={dockRef}
       role="toolbar"
       aria-label="Dock"
-      className="cl-dock flex items-end rounded-[22px] bg-white/[0.26] px-[7px] pt-[7px] pb-[3px] shadow-[0_14px_34px_-14px_rgb(5_10_48/0.45),inset_0_0_0_0.5px_rgb(255_255_255/0.55),0_0_0_0.5px_rgb(5_10_48/0.14)] backdrop-blur-2xl backdrop-saturate-150"
+      className="cl-dock flex items-end rounded-[22px] bg-white/[0.26] px-[7px] pt-[7px] pb-[3px] shadow-[0_14px_34px_-14px_color-mix(in_srgb,var(--color-shade)_45%,transparent),inset_0_0_0_0.5px_rgb(255_255_255/0.55),0_0_0_0.5px_color-mix(in_srgb,var(--color-shade)_14%,transparent)] backdrop-blur-2xl backdrop-saturate-150"
       style={{ gap: GAP }}
     >
       {items.map((it) => (
@@ -132,7 +132,7 @@ export function MacDock({ items, refFor }: { items: DockItem[]; refFor?: (key: s
           </span>
           <span
             key={`${it.key}-${it.bounce ?? 0}`}
-            className={cn("cl-dock-icon block shrink-0 rounded-[24%] group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#2f6aa3]", it.bounce ? "cl-dock-bounce" : "")}
+            className={cn("cl-dock-icon block shrink-0 rounded-[24%] group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-stage-deep", it.bounce ? "cl-dock-bounce" : "")}
             style={{ width: `calc(${BASE}px * var(--s, 1))`, height: `calc(${BASE}px * var(--s, 1))` }}
           >
             <AppIcon app={it.app} className="size-full transition-[filter] duration-75 group-active:brightness-[0.62]" />

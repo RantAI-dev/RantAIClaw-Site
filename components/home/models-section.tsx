@@ -183,14 +183,14 @@ function FallbackList({ phase, card }: { phase: number; card?: boolean }) {
   const dotRow = phase <= 2 ? 0 : 1
   const dotOn = phase === 1 || phase === 3
   return (
-    <div className={cn("relative", card ? "rounded-[8px] bg-white p-2.5 shadow-[0_1px_2px_rgb(11_16_38/0.06),0_10px_28px_-14px_rgb(11_16_38/0.22)]" : "rounded-2xl bg-page/60 p-3")}>
+    <div className={cn("relative", card ? "rounded-[8px] bg-white p-2.5 shadow-[0_1px_2px_color-mix(in_srgb,var(--color-fg)_6%,transparent),0_10px_28px_-14px_color-mix(in_srgb,var(--color-fg)_22%,transparent)]" : "rounded-2xl bg-page/60 p-3")}>
       <p className="mb-2 px-1 text-[12px] text-fg/60">Fallback order</p>
       <ol className="relative space-y-2">
         {/* The route through the providers, and the travelling message. */}
         <span aria-hidden="true" className="absolute top-6 bottom-6 left-[21px] w-px bg-fg/12" />
         <span
           aria-hidden="true"
-          className={cn("absolute left-[17px] z-10 size-[9px] rounded-full bg-accent shadow-[0_0_0_4px_rgb(92_182_249/0.28)] transition-[top,opacity] duration-700 ease-in-out", dotOn ? "opacity-100" : "opacity-0")}
+          className={cn("absolute left-[17px] z-10 size-[9px] rounded-full bg-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_28%,transparent)] transition-[top,opacity] duration-700 ease-in-out", dotOn ? "opacity-100" : "opacity-0")}
           style={{ top: `calc(${dotRow} * (3rem + 0.5rem) + 1.5rem - 4.5px)` }}
         />
         {CHAIN.map((p, i) => {
@@ -202,7 +202,7 @@ function FallbackList({ phase, card }: { phase: number; card?: boolean }) {
               key={p.name}
               className={cn(
                 "relative flex h-12 items-center gap-3 rounded-xl px-2 transition-[background-color,box-shadow] duration-300",
-                answered ? "bg-accent/15 shadow-[inset_0_0_0_1px_rgb(92_182_249/0.6)]" : failed ? "bg-[#d92d20]/[0.06]" : asking ? "bg-fg/[0.08]" : "bg-fg/[0.03]"
+                answered ? "bg-ok-bg shadow-[inset_0_0_0_1px_var(--color-ok-ring)]" : failed ? "bg-[#d92d20]/[0.06]" : asking ? "bg-fg/[0.08]" : "bg-fg/[0.03]"
               )}
             >
               <span
@@ -215,7 +215,7 @@ function FallbackList({ phase, card }: { phase: number; card?: boolean }) {
               {/* The name never truncates; the status sits under it. */}
               <span className="min-w-0 flex-1">
                 <span className={cn("block text-[13.5px] leading-tight font-medium whitespace-nowrap", failed ? "text-fg/60 line-through decoration-[#d92d20]/60" : "text-fg")}>{p.name}</span>
-                <span className={cn("mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight whitespace-nowrap", failed ? "text-[#b42318]" : answered ? "text-link" : "text-fg/60")}>
+                <span className={cn("mt-0.5 flex items-center gap-1 text-[11.5px] leading-tight whitespace-nowrap", failed ? "text-[#b42318]" : answered ? "text-ok" : "text-fg/60")}>
                   {failed ? (
                     <>
                       <X aria-hidden="true" className="size-3" />
@@ -275,7 +275,7 @@ function FallbackDemo() {
           subtitle="bot"
           typing={typing}
           avatar={<TgAvatar text="C" from="#72d5fd" to="#2a9ef1" size={38} />}
-          className="absolute top-0 left-0 z-[1] h-full w-[58%] rounded-[10px] shadow-[0_1px_2px_rgb(11_16_38/0.05)]"
+          className="absolute top-0 left-0 z-[1] h-full w-[58%] rounded-[10px] shadow-[0_1px_2px_color-mix(in_srgb,var(--color-fg)_5%,transparent)]"
         >
           <div className="relative flex min-h-0 flex-1 flex-col justify-end gap-1.5 px-2.5 pt-2.5 pb-1.5">
             <span className="mb-auto self-center rounded-full bg-[var(--tg-pill)] px-2.5 py-0.5 text-[13px] leading-[1.4] font-medium text-[var(--tg-pill-fg)]">Today</span>
@@ -364,7 +364,7 @@ function KbChat({ phase, citeRef }: { phase: number; citeRef?: React.Ref<HTMLSpa
             className={cn(
               "rounded-[3px] whitespace-nowrap transition-[background-color,box-shadow] duration-300",
               EASE,
-              glow ? "bg-[rgb(92_182_249/0.42)] shadow-[0_0_0_3px_rgb(92_182_249/0.25)]" : "bg-[rgb(92_182_249/0.16)]"
+              glow ? "bg-[color-mix(in_srgb,var(--color-accent)_42%,transparent)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_25%,transparent)]" : "bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
             )}
           >
             [Refund Policy — Returns]
@@ -435,7 +435,7 @@ function KnowledgeDemo() {
           typing={typing}
           avatar={avatar}
           className={cn(
-            "absolute top-0 left-0 z-[2] h-full w-[58%] rounded-[10px] shadow-[0_1px_2px_rgb(11_16_38/0.05)] transition-transform duration-[650ms]",
+            "absolute top-0 left-0 z-[2] h-full w-[58%] rounded-[10px] shadow-[0_1px_2px_color-mix(in_srgb,var(--color-fg)_5%,transparent)] transition-transform duration-[650ms]",
             EASE,
             open ? "translate-x-0" : "translate-x-[36.2%]"
           )}
@@ -445,7 +445,7 @@ function KnowledgeDemo() {
         <div
           ref={docRef}
           className={cn(
-            "absolute top-[34px] right-0 z-[1] w-[39%] overflow-hidden rounded-[8px] bg-white shadow-[0_1px_2px_rgb(11_16_38/0.06),0_10px_28px_-14px_rgb(11_16_38/0.22)] transition-[transform,opacity] duration-[650ms]",
+            "absolute top-[34px] right-0 z-[1] w-[39%] overflow-hidden rounded-[8px] bg-white shadow-[0_1px_2px_color-mix(in_srgb,var(--color-fg)_6%,transparent),0_10px_28px_-14px_color-mix(in_srgb,var(--color-fg)_22%,transparent)] transition-[transform,opacity] duration-[650ms]",
             EASE,
             open ? "opacity-100" : "-translate-x-[105%] scale-[0.96] opacity-0"
           )}
@@ -454,22 +454,22 @@ function KnowledgeDemo() {
             <DocPage hl={hl} markRef={markRef} />
           </div>
         </div>
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] size-full overflow-visible">
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] size-full overflow-visible text-accent">
           {link && (
             <>
               <path
                 d={link.d}
                 pathLength={1}
                 fill="none"
-                stroke="#5cb6f9"
+                stroke="currentColor"
                 strokeWidth={1.6}
                 strokeLinecap="round"
                 strokeDasharray={1}
                 className={cn("transition-[stroke-dashoffset,opacity] duration-500", hl ? "opacity-100" : "opacity-0")}
                 style={{ strokeDashoffset: hl ? 0 : 1 }}
               />
-              <circle cx={link.a[0]} cy={link.a[1]} r={3} fill="#5cb6f9" className={cn("transition-opacity duration-300", hl ? "opacity-100" : "opacity-0")} />
-              <circle cx={link.b[0]} cy={link.b[1]} r={3} fill="#5cb6f9" className={cn("transition-opacity duration-300", hl ? "opacity-100 delay-[450ms]" : "opacity-0")} />
+              <circle cx={link.a[0]} cy={link.a[1]} r={3} fill="currentColor" className={cn("transition-opacity duration-300", hl ? "opacity-100" : "opacity-0")} />
+              <circle cx={link.b[0]} cy={link.b[1]} r={3} fill="currentColor" className={cn("transition-opacity duration-300", hl ? "opacity-100 delay-[450ms]" : "opacity-0")} />
             </>
           )}
         </svg>

@@ -4,19 +4,20 @@ import { cn } from "@/lib/utils"
 
 /**
  * The official RantAI Claw mark (rantai-page public/logo/RantAIClaw *.svg),
- * the same paths at the same 106:100 ratio. The brackets take the text
- * colour, which is the only difference between the Light (#050A30) and Dark
- * (white) files; the slashes keep the logo's blue.
+ * the same paths at the same 106:100 ratio. The brackets are the only
+ * difference between the Light (#050A30) and Dark (white) files: they take
+ * --claw-logo-ink (the logo's navy on the clay palette, never recoloured),
+ * else the text colour; the slashes keep the logo's blue.
  */
 export function ClawMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 106 100" fill="none" aria-hidden="true" focusable="false" className={className}>
       <path
-        fill="currentColor"
+        style={{ fill: "var(--claw-logo-ink, currentColor)" }}
         d="M35.9643 0C37.0097 0 37.8571 0.844746 37.8571 1.88679V10.3774C37.8571 11.4194 37.0097 12.2642 35.9643 12.2642H17.0357C15.9903 12.2642 15.1429 13.1089 15.1429 14.1509V85.8491C15.1429 86.8911 15.9903 87.7358 17.0357 87.7358H35.9643C37.0097 87.7358 37.8571 88.5806 37.8571 89.6226V98.1132C37.8571 99.1553 37.0097 100 35.9643 100H1.89286C0.847462 100 0 99.1553 0 98.1132V1.88679C0 0.844744 0.847461 0 1.89286 0H35.9643Z"
       />
       <path
-        fill="currentColor"
+        style={{ fill: "var(--claw-logo-ink, currentColor)" }}
         d="M104.107 0C105.153 0 106 0.844746 106 1.88679V98.1132C106 99.1553 105.153 100 104.107 100H70.0357C68.9903 100 68.1429 99.1553 68.1429 98.1132V89.6226C68.1429 88.5806 68.9903 87.7358 70.0357 87.7358H88.9643C90.0097 87.7358 90.8571 86.8911 90.8571 85.8491V14.1509C90.8571 13.1089 90.0097 12.2642 88.9643 12.2642H70.0357C68.9903 12.2642 68.1429 11.4194 68.1429 10.3774V1.88679C68.1429 0.844746 68.9903 0 70.0357 0H104.107Z"
       />
       <path
@@ -157,12 +158,12 @@ export function Tip({ label, children, className }: { label: string; children: R
  */
 /** Syntax colours for commands on the light page (each at least 4.5:1 on a card). */
 export const CMD_COLORS = {
-  command: "#0b1026",
-  sub: "#1769a6",
-  flag: "#8a4b0f",
+  command: "var(--color-fg)",
+  sub: "var(--color-link)",
+  flag: "var(--cmd-flag, #8a4b0f)",
   string: "#166544",
-  pipe: "rgb(11 16 38 / 0.6)",
-  text: "#0b1026",
+  pipe: "color-mix(in srgb, var(--color-fg) 60%, transparent)",
+  text: "var(--color-fg)",
 }
 
 export function Cmd({ text }: { text: string }) {

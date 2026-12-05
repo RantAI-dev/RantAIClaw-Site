@@ -11,8 +11,6 @@ import type { ChatLine, SkinId } from "@/components/home/chat-skins"
 
 export type HeroSkin = { id: SkinId; name: string; lines: ChatLine[] }
 
-const atlasTg = { text: "A", from: "#72d5fd", to: "#2a9ef1" }
-
 export const SKINS: HeroSkin[] = [
   {
     id: "telegram",
@@ -30,9 +28,9 @@ export const SKINS: HeroSkin[] = [
       {
         side: "in",
         name: "Atlas",
-        nameColor: "#5cb6f9",
+        nameColor: "var(--color-accent-on-dark)",
         bot: true,
-        avatar: { text: "A", from: "#1769a6", to: "#1769a6" },
+        avatar: { text: "A", from: "var(--color-link)", to: "var(--color-link)" },
         body: (
           <>
             Settings → API keys → Rotate. The old key stops working right away.{" "}
@@ -62,7 +60,7 @@ export const SKINS: HeroSkin[] = [
         side: "in",
         name: "Atlas",
         bot: true,
-        avatar: { text: "A", from: "#1769a6", to: "#1769a6" },
+        avatar: { text: "A", from: "var(--color-link)", to: "var(--color-link)" },
         body: (
           <>
             <b>3 pull requests merged</b>
@@ -95,7 +93,7 @@ export const SKINS: HeroSkin[] = [
         side: "in",
         name: "Atlas",
         bot: true,
-        avatar: { text: "A", from: atlasTg.to, to: "#1769a6" },
+        avatar: { text: "A", from: "var(--color-avatar-from)", to: "var(--color-link)" },
         body: "Ship v2 on the 14th. Rina owns the release notes.",
         time: "19:30",
       },
