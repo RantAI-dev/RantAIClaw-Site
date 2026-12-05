@@ -151,7 +151,7 @@ function BarRow({ k, row, i }: { k: Key; row: Row; i: number }) {
           <span
             className={cn(
               "cl-bar absolute inset-y-0 left-0 rounded-full",
-              claw ? "bg-link group-hover/row:bg-[#0f5a92]" : "bg-fg/20 group-hover/row:bg-fg/30 group-focus-visible/row:bg-fg/30"
+              claw ? "bg-link group-hover/row:bg-link-hover" : "bg-fg/20 group-hover/row:bg-fg/30 group-focus-visible/row:bg-fg/30"
             )}
             style={{ "--to": row.w, "--delay": `${i * 90}ms` } as React.CSSProperties}
           />

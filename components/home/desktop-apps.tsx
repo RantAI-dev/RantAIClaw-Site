@@ -403,7 +403,7 @@ function SlackDesktop({ lines, typing, fresh, lights }: Props) {
               {ch("random")}
               <span className="flex items-center gap-1 px-4 pt-3 pb-1 text-[14px]"><ChevronDown className="size-3.5" />Apps</span>
               <span className="mx-2 flex h-7 items-center gap-2 px-2.5 text-[14.5px]">
-                <span className="size-4 rounded-[4px] bg-[#1769a6]" />
+                <span className="size-4 rounded-[4px] bg-link" />
                 Atlas
               </span>
             </div>

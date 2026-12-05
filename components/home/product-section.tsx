@@ -79,7 +79,7 @@ export function ProductSection() {
           {/* One navy pill slides under the tabs (they share equal widths). */}
           <span
             aria-hidden="true"
-            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-fg transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-navy transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             style={{ transform: `translateX(${TABS.findIndex((t) => t.id === active) * 100}%)` }}
           />
           {TABS.map((t, i) => {
@@ -101,7 +101,7 @@ export function ProductSection() {
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
                   "relative z-[1] flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-300 ease-out active:scale-[0.97] sm:text-sm",
-                  on ? "text-page" : "text-fg/65 hover:bg-fg/[0.06] hover:text-fg"
+                  on ? "text-white" : "text-fg/65 hover:bg-fg/[0.06] hover:text-fg"
                 )}
               >
                 <Icon aria-hidden="true" className="size-4 shrink-0 max-[399px]:hidden" />
@@ -118,7 +118,7 @@ export function ProductSection() {
           aria-labelledby={`product-tab-${tab.id}`}
           // A macOS window (Sequoia's ~10px corners); the console and its
           // Skills page are web pages, so they sit inside Chrome.
-          className="cl-product-window mx-auto mt-6 flex max-w-[1080px] flex-col overflow-hidden rounded-[10px] bg-card shadow-[0_40px_120px_-44px_rgb(5_10_48/0.45),0_0_0_0.5px_rgb(0_0_0/0.35)]"
+          className="cl-product-window mx-auto mt-6 flex max-w-[1080px] flex-col overflow-hidden rounded-[10px] bg-card shadow-[0_40px_120px_-44px_color-mix(in_srgb,var(--color-shade)_45%,transparent),0_0_0_0.5px_rgb(0_0_0/0.35)]"
         >
           {active !== "terminal" && <ChromeBar title="RantaiClaw Console" url={active === "skills" ? "127.0.0.1:3939/skills" : "127.0.0.1:3939"} />}
           <div className={cn("relative w-full sm:min-h-0 sm:flex-1", active === "terminal" && "max-sm:h-[480px]")}>

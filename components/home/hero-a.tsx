@@ -21,7 +21,7 @@ const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then(
 })
 
 /**
- * The hero: the headline above a desktop painted in the logo's blues. On the
+ * The hero: the headline above a desktop painted in warm sandstone and clay. On the
  * desktop sit real windows a visitor can use: the active chat app (its own
  * dark skin under a title bar), a Terminal running `rantaiclaw daemon` that
  * logs the same message (the agent runs on your machine), and a browser with
@@ -110,7 +110,7 @@ function DaemonLog({ step, app }: { step: number; app: (typeof SKINS)[number] })
 }
 
 /**
- * The stage's art: a calm lake morning painted in the logo's blues, drawn in
+ * The stage's art: a calm lake morning in warm sandstone and clay (--st-* in landing.css), drawn in
  * SVG with soft brushed edges (the grain lies over it). Light sky, a low
  * sun on the left, ranges fading into the haze, still water, a near shore.
  */
@@ -119,21 +119,21 @@ function StageArt() {
     <svg aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
       <defs>
         <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d3e6f8" />
-          <stop offset="0.3" stopColor="#c6dff6" />
-          <stop offset="0.52" stopColor="#b0d4f3" />
-          <stop offset="0.66" stopColor="#9cc8f0" />
-          <stop offset="1" stopColor="#78b0e4" />
+          <stop offset="0" style={{ stopColor: "var(--st-0)" }} />
+          <stop offset="0.3" style={{ stopColor: "var(--st-1)" }} />
+          <stop offset="0.52" style={{ stopColor: "var(--st-2)" }} />
+          <stop offset="0.66" style={{ stopColor: "var(--st-3)" }} />
+          <stop offset="1" style={{ stopColor: "var(--st-4)" }} />
         </linearGradient>
         <radialGradient id="st-sun" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.3" stopColor="#fbfdff" stopOpacity="0.9" />
-          <stop offset="0.65" stopColor="#e4f1fd" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#d2e8fb" stopOpacity="0" />
+          <stop offset="0" style={{ stopColor: "var(--st-5)" }} />
+          <stop offset="0.3" style={{ stopColor: "var(--st-6)" }} stopOpacity="0.9" />
+          <stop offset="0.65" style={{ stopColor: "var(--st-7)" }} stopOpacity="0.45" />
+          <stop offset="1" style={{ stopColor: "var(--st-8)" }} stopOpacity="0" />
         </radialGradient>
         <linearGradient id="st-water" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#9cc8ee" />
-          <stop offset="1" stopColor="#5d99d2" />
+          <stop offset="0" style={{ stopColor: "var(--st-9)" }} />
+          <stop offset="1" style={{ stopColor: "var(--st-10)" }} />
         </linearGradient>
         <filter id="st-brush" x="-10%" y="-30%" width="120%" height="160%">
           <feTurbulence type="fractalNoise" baseFrequency="0.009 0.03" numOctaves="3" seed="11" />
@@ -144,26 +144,26 @@ function StageArt() {
       <circle cx="420" cy="560" r="330" fill="url(#st-sun)" />
       {/* Brushed clouds. */}
       <g filter="url(#st-brush)" opacity="0.8">
-        <path d="M60 230 C 300 190, 540 210, 760 240 C 540 266, 280 270, 60 230 Z" fill="#ffffff" opacity="0.7" />
-        <path d="M920 150 C 1140 122, 1360 140, 1560 170 C 1360 190, 1120 194, 920 150 Z" fill="#ffffff" opacity="0.65" />
-        <path d="M720 380 C 980 350, 1260 366, 1500 396 C 1240 418, 960 420, 720 380 Z" fill="#f2f8fe" opacity="0.6" />
+        <path d="M60 230 C 300 190, 540 210, 760 240 C 540 266, 280 270, 60 230 Z" style={{ fill: "var(--st-11)" }} opacity="0.7" />
+        <path d="M920 150 C 1140 122, 1360 140, 1560 170 C 1360 190, 1120 194, 920 150 Z" style={{ fill: "var(--st-12)" }} opacity="0.65" />
+        <path d="M720 380 C 980 350, 1260 366, 1500 396 C 1240 418, 960 420, 720 380 Z" style={{ fill: "var(--st-13)" }} opacity="0.6" />
       </g>
       {/* Ranges fading into the haze, nearer ones deeper. */}
       <g filter="url(#st-brush)">
-        <path d="M-60 640 C 120 560, 260 520, 420 556 C 560 588, 640 500, 820 470 C 1000 440, 1120 530, 1260 512 C 1400 494, 1500 540, 1660 560 L 1660 720 L -60 720 Z" fill="#a2c8ec" />
-        <path d="M-60 690 C 160 620, 340 650, 520 628 C 700 606, 800 560, 980 590 C 1160 620, 1300 580, 1660 610 L 1660 740 L -60 740 Z" fill="#7eafde" />
-        <path d="M-60 720 C 200 690, 420 706, 700 700 C 980 694, 1260 680, 1660 692 L 1660 760 L -60 760 Z" fill="#5f94ca" />
+        <path d="M-60 640 C 120 560, 260 520, 420 556 C 560 588, 640 500, 820 470 C 1000 440, 1120 530, 1260 512 C 1400 494, 1500 540, 1660 560 L 1660 720 L -60 720 Z" style={{ fill: "var(--st-14)" }} />
+        <path d="M-60 690 C 160 620, 340 650, 520 628 C 700 606, 800 560, 980 590 C 1160 620, 1300 580, 1660 610 L 1660 740 L -60 740 Z" style={{ fill: "var(--st-15)" }} />
+        <path d="M-60 720 C 200 690, 420 706, 700 700 C 980 694, 1260 680, 1660 692 L 1660 760 L -60 760 Z" style={{ fill: "var(--st-16)" }} />
       </g>
       {/* Still water with a few light strokes. */}
       <rect y="716" width="1600" height="300" fill="url(#st-water)" />
       <g filter="url(#st-brush)" opacity="0.55">
-        <path d="M120 770 C 360 760, 620 764, 860 772 C 620 780, 360 782, 120 770 Z" fill="#ffffff" />
-        <path d="M300 820 C 560 812, 820 814, 1080 822 C 820 830, 560 832, 300 820 Z" fill="#e8f3fd" />
+        <path d="M120 770 C 360 760, 620 764, 860 772 C 620 780, 360 782, 120 770 Z" style={{ fill: "var(--st-17)" }} />
+        <path d="M300 820 C 560 812, 820 814, 1080 822 C 820 830, 560 832, 300 820 Z" style={{ fill: "var(--st-18)" }} />
       </g>
       {/* The near shore. */}
       <g filter="url(#st-brush)">
-        <path d="M-60 900 C 260 860, 600 884, 940 900 C 1220 914, 1440 876, 1660 884 L 1660 1060 L -60 1060 Z" fill="#4a80ba" />
-        <path d="M-60 950 C 320 922, 700 944, 1040 956 C 1300 966, 1480 940, 1660 946 L 1660 1060 L -60 1060 Z" fill="#33679f" />
+        <path d="M-60 900 C 260 860, 600 884, 940 900 C 1220 914, 1440 876, 1660 884 L 1660 1060 L -60 1060 Z" style={{ fill: "var(--st-19)" }} />
+        <path d="M-60 950 C 320 922, 700 944, 1040 956 C 1300 966, 1480 940, 1660 946 L 1660 1060 L -60 1060 Z" style={{ fill: "var(--st-20)" }} />
       </g>
     </svg>
   )
@@ -445,7 +445,7 @@ export function HeroA() {
           if (isHandle(e)) zoomWin(id)
         }}
         className={cn(
-          "@container absolute flex flex-col overflow-hidden rounded-[10px] shadow-[0_30px_70px_-20px_rgb(5_10_48/0.45),0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.14)] select-none",
+          "@container absolute flex flex-col overflow-hidden rounded-[10px] shadow-[0_30px_70px_-20px_color-mix(in_srgb,var(--color-shade)_45%,transparent),0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.14)] select-none",
           w.min && "invisible",
           dragging !== id && "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         )}
@@ -494,7 +494,7 @@ export function HeroA() {
         {/* The stage: on a desktop it fits the screen under the bar, with room above and below. */}
         <div
           ref={stageRef}
-          className="relative mt-10 w-full self-center scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_rgb(5_10_48/0.35)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-10 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
+          className="relative mt-10 w-full self-center scroll-mt-[6.5rem] overflow-hidden rounded-[28px] text-left shadow-[0_40px_120px_-40px_color-mix(in_srgb,var(--color-shade)_35%,transparent)] max-lg:aspect-[9/14] max-lg:max-w-[440px] lg:mt-10 lg:aspect-[16/10] lg:h-[min(calc(100dvh-8.5rem),760px)] lg:w-auto lg:max-w-full"
           onDoubleClick={(e) => {
             if (e.target === e.currentTarget && !anyOpen) reset()
           }}
@@ -513,7 +513,7 @@ export function HeroA() {
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy/45 px-3 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-navy/65 max-lg:hidden"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-scrim/45 px-3 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-scrim/65 max-lg:hidden"
               >
                 <RotateCcw aria-hidden="true" className="size-3.5" />
                 Reset
@@ -523,7 +523,7 @@ export function HeroA() {
               type="button"
               onClick={() => setPaused(!paused)}
               aria-label={isPaused ? "Play the demo" : "Pause the demo"}
-              className="grid size-9 place-items-center rounded-full bg-navy/45 text-white backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-navy/65 active:scale-95 max-lg:size-8"
+              className="grid size-9 place-items-center rounded-full bg-scrim/45 text-white backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-scrim/65 active:scale-95 max-lg:size-8"
             >
               {isPaused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
             </button>
@@ -533,7 +533,7 @@ export function HeroA() {
           <div className="absolute inset-0 max-lg:hidden">
             {!anyOpen && (
               <div className="absolute inset-0 grid place-items-center pb-[12%] text-center">
-                <p className="rounded-full bg-navy/40 px-4 py-2 text-[13px] text-white backdrop-blur-md">Open an app from the dock</p>
+                <p className="rounded-full bg-scrim/40 px-4 py-2 text-[13px] text-white backdrop-blur-md">Open an app from the dock</p>
               </div>
             )}
 
@@ -585,7 +585,7 @@ export function HeroA() {
 
           {/* Phones and tablets: a phone screen with the active chat app and an iOS-style dock. */}
           <div className="absolute inset-0 flex items-center justify-center px-5 pt-14 pb-5 lg:hidden">
-            <div className="flex h-full w-full max-w-[320px] flex-col overflow-hidden rounded-[40px] bg-black shadow-[0_30px_70px_-20px_rgb(5_10_48/0.45)] ring-[6px] ring-fg/85">
+            <div className="flex h-full w-full max-w-[320px] flex-col overflow-hidden rounded-[40px] bg-black shadow-[0_30px_70px_-20px_color-mix(in_srgb,var(--color-shade)_45%,transparent)] ring-[6px] ring-fg/85">
               <div className="relative flex h-9 shrink-0 items-center justify-between bg-black px-6 text-[13px] font-semibold text-white">
                 <span>19:30</span>
                 <span aria-hidden="true" className="absolute top-2 left-1/2 h-5 w-20 -translate-x-1/2 rounded-full bg-[#111]" />

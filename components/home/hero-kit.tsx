@@ -259,7 +259,7 @@ export function InstallLine({ className }: { className?: string }) {
   const { state, copy } = useCopy()
   const full = INSTALL.unix
   return (
-    <div className={cn("inline-flex h-10 max-w-full items-center gap-1 rounded-full bg-fg/[0.035] pr-1 pl-4 shadow-[inset_0_0_0_1px_rgb(11_16_38/0.09)]", className)}>
+    <div className={cn("inline-flex h-10 max-w-full items-center gap-1 rounded-full bg-fg/[0.035] pr-1 pl-4 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-fg)_9%,transparent)]", className)}>
       <code title={full} className="truncate font-mono text-[12.5px] whitespace-nowrap">
         <span className="sr-only">{full}</span>
         <span aria-hidden="true">
