@@ -21,7 +21,7 @@ const ConsoleDemo = dynamic(() => import("@/components/home/console-demo").then(
 })
 
 /**
- * The hero: the headline above a desktop painted in the logo's blues. On the
+ * The hero: the headline above a desktop painted in warm sandstone and clay. On the
  * desktop sit real windows a visitor can use: the active chat app (its own
  * dark skin under a title bar), a Terminal running `rantaiclaw daemon` that
  * logs the same message (the agent runs on your machine), and a browser with
@@ -110,7 +110,7 @@ function DaemonLog({ step, app }: { step: number; app: (typeof SKINS)[number] })
 }
 
 /**
- * The stage's art: a calm lake morning painted in the logo's blues, drawn in
+ * The stage's art: a calm lake morning in warm sandstone and clay (--st-* in landing.css), drawn in
  * SVG with soft brushed edges (the grain lies over it). Light sky, a low
  * sun on the left, ranges fading into the haze, still water, a near shore.
  */

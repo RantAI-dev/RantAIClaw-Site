@@ -116,7 +116,7 @@ export function InstallSection() {
                 onClick={() => setOs(o.id)}
                 className={cn(
                   "inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] sm:px-4 font-medium whitespace-nowrap transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97]",
-                  os === o.id ? "bg-fg text-page" : "text-fg/65 hover:text-fg"
+                  os === o.id ? "bg-navy text-white" : "text-fg/65 hover:text-fg"
                 )}
               >
                 {/* Marks in fixed 14 px slots: Apple and Tux (Simple Icons), Windows (Microsoft Learn's file). */}

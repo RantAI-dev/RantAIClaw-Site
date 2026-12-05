@@ -4,9 +4,15 @@
  * The landing page's own stylesheet. The docs keep app/docs/global.css
  * (Nextra's theme), so neither page loads the other's CSS.
  *
- * Palette, by role: a neutral light page, the logo's navy for text and the
- * main button, the logo's blue as the accent. The colour lives in the hero
- * stage's painting.
+ * Palette, by role (the RantAI design system, 2026-12-01): warm paper and
+ * warm greys, a warm near-black for text, clay as Claw's accent, and the
+ * logo's navy for the main button and anything "selected". The colour lives
+ * in the hero stage's painting. The logo itself keeps its official colours.
+ *
+ * Contrast (WCAG): fg/60, the lightest text, 4.9:1 on the page and
+ * 4.8 / 4.7 / 4.5:1 on card, card-2, card-3; link 6.7:1 on the page and
+ * 6.2 / 5.8 / 5.3:1 on the cards; white on clay 5.0:1, on navy 19:1;
+ * clay as a mark 4.5:1 on the page, 4.2:1 on cards.
  */
 /* `inline`: the font variables are set by next/font on the page wrapper, so
    the utilities must read them there, not at :root. */
@@ -16,96 +22,36 @@
 }
 
 @theme {
-  --color-page: #f7f7f4; /* the page: a warm white */
-  --color-page-2: #f1f1ed; /* the footer */
-  --color-card: #efefea; /* cards and panels, a little darker than the page */
-  --color-card-2: #e7e7e1; /* a raised element inside a card */
-  --color-card-3: #deded7;
-  --color-fg: #0b1026; /* text: a near-black from the logo's navy; /60 is the lightest text (4.6:1 on cards) */
-  --color-fg-soft: #3b4157;
-  --color-navy: #050a30; /* the logo's navy: the main button, white text 19:1 */
-  --color-navy-2: #1b2152; /* its hover */
-  --color-accent: #5cb6f9; /* the logo's blue: marks, highlights, focus, chart fills (not text) */
-  --color-link: #1769a6; /* the same blue, dark enough for text: 5.4:1 on the page, 5:1 on cards */
-  --color-link-hover: #0f5a92; /* a filled bar or mark in the link colour, hovered */
-  --color-accent-on-dark: #5cb6f9; /* the agent's name in a dark chat app (Discord) */
-  --color-avatar-from: #2a9ef1; /* top of the agent's avatar gradient (Lark) */
-  --color-shade: #050a30; /* tint of drop shadows */
-  --color-scrim: #050a30; /* the see-through pills over the hero painting */
-  --color-stage-deep: #2f6aa3; /* the painting's deepest tone, behind dock focus rings */
-  /* "It worked" next to an error (the fallback list): the accent on blue. */
-  --color-ok: #1769a6;
-  --color-ok-bg: rgb(92 182 249 / 0.15);
-  --color-ok-ring: rgb(92 182 249 / 0.6);
-}
-
-/*
- * PREVIEW_PALETTE_SWITCH (lib/preview.ts): the clay palette from the RantAI
- * design system (2026-12-01): warm paper, warm greys, clay #B4532A as the
- * accent, the navy main button kept. It is the default; `data-palette="blue"`
- * on <html> (the preview switcher) brings back the blue palette above.
- * If clay is chosen: move these values into @theme above and delete the
- * switcher. If blue is chosen: delete this block and the --st-* clay values.
- *
- * Contrast (WCAG): fg/60 4.9:1 on the page, 4.8 / 4.7 / 4.5:1 on card,
- * card-2, card-3; link 6.7:1 on the page, 6.2 / 5.8 / 5.3:1 on the cards;
- * white on clay 5.0:1; clay as a mark 4.5:1 on the page, 4.2:1 on cards.
- */
-:root:not([data-palette="blue"]) {
-  --color-page: #f7f4ee; /* warm paper */
-  --color-page-2: #f2eee7;
-  --color-card: #f0ebe3;
-  --color-card-2: #e9e3d9;
+  --color-page: #f7f4ee; /* the page: warm paper */
+  --color-page-2: #f2eee7; /* the footer */
+  --color-card: #f0ebe3; /* cards and panels, a little darker than the page */
+  --color-card-2: #e9e3d9; /* a raised element inside a card */
   --color-card-3: #e0d9cd;
-  --color-fg: #120e0a; /* warm near-black */
+  --color-fg: #120e0a; /* text: a warm near-black */
   --color-fg-soft: #463c33;
-  --color-accent: #b4532a; /* clay: marks, highlights, focus, chart fills */
+  --color-navy: #050a30; /* the logo's navy: the main button and selected controls, white text 19:1 */
+  --color-navy-2: #1b2152; /* its hover */
+  --color-accent: #b4532a; /* clay: marks, highlights, focus, chart fills (not text) */
   --color-link: #8f3d1d; /* clay, dark enough for text */
-  --color-link-hover: #743016;
-  --color-accent-on-dark: #e8946c; /* 5.4:1 on Discord's #313338 */
-  --color-avatar-from: #c8673c;
-  --color-shade: #2a160b;
-  --color-scrim: #2a160b;
-  --color-stage-deep: #7a3f24;
-  /* The logo keeps its official navy brackets on any palette. */
-  --claw-logo-ink: #050a30;
-  /* Command colours: the subcommand takes the clay link, so flags move to a slate blue. */
-  --cmd-flag: #3d5a80;
-  /* Clay sits too close to the error red to mean "it worked": use the
-     design system's success colours there instead (#0C7D4D on #E3F3EA). */
+  --color-link-hover: #743016; /* a filled bar or mark in the link colour, hovered */
+  --color-accent-on-dark: #e8946c; /* the agent's name in a dark chat app (Discord): 5.4:1 on #313338 */
+  --color-avatar-from: #c8673c; /* top of the agent's avatar gradient (Lark) */
+  --color-shade: #2a160b; /* tint of drop shadows */
+  --color-scrim: #2a160b; /* the see-through pills over the hero painting */
+  --color-stage-deep: #7a3f24; /* the painting's deepest tone, behind dock focus rings */
+  /* "It worked" next to an error (the fallback list): clay sits too close to
+     the error red, so this is the design system's success pair. */
   --color-ok: #0c7d4d;
   --color-ok-bg: #e3f3ea;
   --color-ok-ring: rgb(12 125 77 / 0.45);
 }
 
-/* The hero stage's painting (StageArt in hero-a.tsx), by layer. */
 :root {
-  /* Blue: a lake morning in the logo's blues. */
-  --st-0: #d3e6f8; /* sky */
-  --st-1: #c6dff6;
-  --st-2: #b0d4f3;
-  --st-3: #9cc8f0;
-  --st-4: #78b0e4; /* horizon */
-  --st-5: #ffffff; /* sun */
-  --st-6: #fbfdff;
-  --st-7: #e4f1fd;
-  --st-8: #d2e8fb;
-  --st-9: #9cc8ee; /* water */
-  --st-10: #5d99d2;
-  --st-11: #ffffff; /* cloud */
-  --st-12: #ffffff;
-  --st-13: #f2f8fe;
-  --st-14: #a2c8ec; /* far range */
-  --st-15: #7eafde;
-  --st-16: #5f94ca; /* near range */
-  --st-17: #ffffff; /* water strokes */
-  --st-18: #e8f3fd;
-  --st-19: #4a80ba; /* shore */
-  --st-20: #33679f;
-}
+  /* The logo's brackets: the official navy, whatever the text colour is. */
+  --claw-logo-ink: #050a30;
 
-:root:not([data-palette="blue"]) {
-  /* Clay (PREVIEW_PALETTE_SWITCH): the same morning in warm sandstone and clay. */
+  /* The hero stage's painting (StageArt in hero-a.tsx), by layer: a calm
+     morning in warm sandstone and clay. */
   --st-0: #f4e4d2; /* sky */
   --st-1: #f1dcc6;
   --st-2: #ecceb2;

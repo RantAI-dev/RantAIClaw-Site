@@ -5,8 +5,6 @@ import "./landing.css"
 import { TopBar } from "@/components/home/top-bar"
 import { SiteFooter } from "@/components/home/site-footer"
 import { SmoothScroll } from "@/components/home/smooth-scroll"
-import { PaletteSwitch } from "@/components/home/palette-switch"
-import { PALETTE_BOOT_SCRIPT, PALETTE_THEME_COLOR, PREVIEW_PALETTE_SWITCH } from "@/lib/preview"
 
 // Geist, as on rantai.dev, so the family reads as one.
 const geist = Geist({
@@ -38,17 +36,15 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: PREVIEW_PALETTE_SWITCH ? PALETTE_THEME_COLOR.clay : "#f7f7f4",
+  themeColor: "#f7f4ee",
 }
 
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${geist.variable} ${jbMono.variable} min-h-dvh bg-page font-sans text-fg`}>
-      {/* PREVIEW_PALETTE_SWITCH: pick the palette before the first paint. */}
-      {PREVIEW_PALETTE_SWITCH && <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT }} />}
       <a
         href="#main"
-        className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-fg px-4 py-2 text-sm font-medium text-page transition-transform focus:translate-y-0"
+        className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white transition-transform focus:translate-y-0"
       >
         Skip to content
       </a>
@@ -58,7 +54,6 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
         {children}
       </main>
       <SiteFooter />
-      {PREVIEW_PALETTE_SWITCH && <PaletteSwitch />}
     </div>
   )
 }

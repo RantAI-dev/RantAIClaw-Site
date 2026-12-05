@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
  * The official RantAI Claw mark (rantai-page public/logo/RantAIClaw *.svg),
  * the same paths at the same 106:100 ratio. The brackets are the only
  * difference between the Light (#050A30) and Dark (white) files: they take
- * --claw-logo-ink (the logo's navy on the clay palette, never recoloured),
- * else the text colour; the slashes keep the logo's blue.
+ * --claw-logo-ink (the logo's navy; the dark navbar sets it to the text
+ * colour), never the page's palette; the slashes keep the logo's blue.
  */
 export function ClawMark({ className }: { className?: string }) {
   return (
@@ -160,7 +160,7 @@ export function Tip({ label, children, className }: { label: string; children: R
 export const CMD_COLORS = {
   command: "var(--color-fg)",
   sub: "var(--color-link)",
-  flag: "var(--cmd-flag, #8a4b0f)",
+  flag: "#3d5a80",
   string: "#166544",
   pipe: "color-mix(in srgb, var(--color-fg) 60%, transparent)",
   text: "var(--color-fg)",

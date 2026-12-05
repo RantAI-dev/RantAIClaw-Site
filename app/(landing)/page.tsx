@@ -22,7 +22,7 @@ const jsonLd = [
 ]
 
 /**
- * The landing page: a neutral light page with the logo's navy and blue; the
+ * The landing page: warm paper with clay and the logo's navy; the
  * colour lives in the hero stage's painting. The chats' clocks still run
  * through one evening, from 18:41 to 23:58.
  */
